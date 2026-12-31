@@ -13,6 +13,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.SpeedChangeEffect
 import androidx.media3.transformer.*
 import com.vitrinevideo.engine.api.EngineConfig
+import com.vitrinevideo.engine.api.RenderTimingLog
 import com.vitrinevideo.engine.audio.VitrineAudioProcessor
 import com.vitrinevideo.engine.graphics.VitrineBitmapTextOverlay
 import com.vitrinevideo.engine.graphics.VitrineDeclarativeFinalOverlay
@@ -40,7 +41,8 @@ import kotlin.math.min
 @OptIn(UnstableApi::class)
 class Media3RenderPipeline(
     private val context: Context,
-    private val config: EngineConfig
+    private val config: EngineConfig,
+    private val timingLog: RenderTimingLog? = null
 ) {
     private val activeTransformer = AtomicReference<Transformer?>(null)
     private val cancelled = AtomicBoolean(false)
@@ -199,6 +201,7 @@ class Media3RenderPipeline(
 
             handler.post {
                 if (!cancelled.get()) {
+                    timingLog?.mark("transformer_start")
                     transformer.start(composition, tempMp4Out.absolutePath)
                     handler.postDelayed(progressTicker, 200L)
                 } else {

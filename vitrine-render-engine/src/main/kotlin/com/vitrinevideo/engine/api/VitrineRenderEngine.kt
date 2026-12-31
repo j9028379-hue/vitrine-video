@@ -26,6 +26,7 @@ import com.vitrinevideo.engine.pkg.TemplatePackageException
 import com.vitrinevideo.engine.pkg.TemplatePackageLoader
 import com.vitrinevideo.engine.timeline.PreFlightException
 import com.vitrinevideo.engine.timeline.PreFlightValidator
+import com.vitrinevideo.engine.timeline.FrameLedger
 import java.io.File
 import java.util.UUID
 
@@ -38,6 +39,16 @@ class VitrineRenderEngine(
     private val config: EngineConfig = EngineConfig()
 ) {
     private var activePipeline: Media3RenderPipeline? = null
+
+    /** Phase 0 Motion Design : dernière mesure technique locale (null si mesure désactivée). */
+    @Volatile
+    var lastTimingSnapshot: RenderTimingLog.TimingSnapshot? = null
+        private set
+
+    /** Phase 0 Motion Design : ledger de frames du dernier plan mesuré (null si mesure désactivée). */
+    @Volatile
+    var lastFrameLedger: FrameLedger? = null
+        private set
 
     fun supportedCapabilities(): List<Pair<String, String>> = EngineCapabilities.catalogSummary()
 
@@ -229,9 +240,23 @@ class VitrineRenderEngine(
         val workDir = File(request.outputDir, ".vitrine_work_${UUID.randomUUID()}")
         workDir.mkdirs()
 
+        // Phase 0 Motion Design : mesure locale désactivée par défaut (aucun effet si null).
+        val timing = if (config.renderTimingEnabled) RenderTimingLog() else null
+        timing?.mark("render_start")
+
         try {
             listener?.onProgress(RenderProgress(RenderStage.INTERPRETER, 5, "Interprétation de la partition JSON"))
-            val plan = request.preparsedPlan ?: UniversalJsonInterpreter.parsePartition(request.partitionJsonFile)
+            val plan = if (timing != null) {
+                timing.measure("interpreter") {
+                    request.preparsedPlan ?: UniversalJsonInterpreter.parsePartition(request.partitionJsonFile)
+                }
+            } else {
+                request.preparsedPlan ?: UniversalJsonInterpreter.parsePartition(request.partitionJsonFile)
+            }
+            if (timing != null) {
+                lastFrameLedger = FrameLedger.from(plan)
+                timing.mark("plan_parsed")
+            }
             val founderApprovalJson = runCatching {
                 context.assets.open("config/founder-audio-approvals.json").use { stream ->
                     stream.readBytes().toString(Charsets.UTF_8)
@@ -245,7 +270,13 @@ class VitrineRenderEngine(
             )
 
             listener?.onProgress(RenderProgress(RenderStage.PREFLIGHT, 12, "Validation intégrité captures et stockage"))
-            val preFlight = PreFlightValidator.validate(context, request, plan, audioProfile, config)
+            val preFlight = if (timing != null) {
+                timing.measure("preflight") {
+                    PreFlightValidator.validate(context, request, plan, audioProfile, config)
+                }
+            } else {
+                PreFlightValidator.validate(context, request, plan, audioProfile, config)
+            }
 
             val rotationStore = AndroidSqliteRotationStore(context, request.rotationDbFile)
             val rotationCoordinator = TrackRotationCoordinator(rotationStore, request.resourcesDir)
@@ -266,14 +297,27 @@ class VitrineRenderEngine(
                 selectedTrackNumber = externalMusicTrackNumber
                 selectedTrackCredit = externalMusicCredit
                 musicPcmFile = File(workDir, "music_48k_stereo.pcm")
-                PcmTrackDecoder.decodeTo48kStereoPcm(
-                    sourceFile = externalMusicFile,
-                    destPcmFile = musicPcmFile,
-                    sourceStartSec = externalMusicSourceStartSec,
-                    targetSampleRate = config.audioSampleRateHz,
-                    targetChannels = config.audioChannels,
-                    maxDurationSec = plan.durationSec + 2.0
-                )
+                if (timing != null) {
+                    timing.measure("audio_decode") {
+                        PcmTrackDecoder.decodeTo48kStereoPcm(
+                            sourceFile = externalMusicFile,
+                            destPcmFile = musicPcmFile,
+                            sourceStartSec = externalMusicSourceStartSec,
+                            targetSampleRate = config.audioSampleRateHz,
+                            targetChannels = config.audioChannels,
+                            maxDurationSec = plan.durationSec + 2.0
+                        )
+                    }
+                } else {
+                    PcmTrackDecoder.decodeTo48kStereoPcm(
+                        sourceFile = externalMusicFile,
+                        destPcmFile = musicPcmFile,
+                        sourceStartSec = externalMusicSourceStartSec,
+                        targetSampleRate = config.audioSampleRateHz,
+                        targetChannels = config.audioChannels,
+                        maxDurationSec = plan.durationSec + 2.0
+                    )
+                }
             } else if (audioProfile != null) {
                 listener?.onProgress(RenderProgress(RenderStage.AUDIO_DECODE, 20, "Sélection et décodage piste musicale"))
                 val (track, trackFile) = rotationCoordinator.selectTrackForRender(audioProfile, preFlight.runId)
@@ -290,21 +334,35 @@ class VitrineRenderEngine(
                     musicDurationMs = (plan.durationSec * 1_000.0).toInt()
                 )
                 musicPcmFile = File(workDir, "music_48k_stereo.pcm")
-                PcmTrackDecoder.decodeTo48kStereoPcm(
-                    sourceFile = trackFile,
-                    destPcmFile = musicPcmFile,
-                    sourceStartSec = track.sourceStartSec,
-                    targetSampleRate = config.audioSampleRateHz,
-                    targetChannels = config.audioChannels,
-                    maxDurationSec = plan.durationSec + 2.0
-                )
+                if (timing != null) {
+                    timing.measure("audio_decode") {
+                        PcmTrackDecoder.decodeTo48kStereoPcm(
+                            sourceFile = trackFile,
+                            destPcmFile = musicPcmFile,
+                            sourceStartSec = track.sourceStartSec,
+                            targetSampleRate = config.audioSampleRateHz,
+                            targetChannels = config.audioChannels,
+                            maxDurationSec = plan.durationSec + 2.0
+                        )
+                    }
+                } else {
+                    PcmTrackDecoder.decodeTo48kStereoPcm(
+                        sourceFile = trackFile,
+                        destPcmFile = musicPcmFile,
+                        sourceStartSec = track.sourceStartSec,
+                        targetSampleRate = config.audioSampleRateHz,
+                        targetChannels = config.audioChannels,
+                        maxDurationSec = plan.durationSec + 2.0
+                    )
+                }
             }
 
             val tempMp4 = File(workDir, "export_tmp.mp4")
-            val pipeline = Media3RenderPipeline(context, config)
+            val pipeline = Media3RenderPipeline(context, config, timing)
             activePipeline = pipeline
 
             listener?.onProgress(RenderProgress(RenderStage.VIDEO_RENDER, 30, "Rendu vidéo Media3 en cours"))
+            timing?.mark("pipeline_start")
             val usedHardware = pipeline.execute(
                 plan = plan,
                 preFlight = preFlight,
@@ -317,20 +375,36 @@ class VitrineRenderEngine(
                 val scaled = 30 + (pct * 58) / 100
                 listener?.onProgress(RenderProgress(RenderStage.VIDEO_RENDER, scaled, "Encodage MP4 ($pct%)"))
             }
+            timing?.mark("pipeline_end")
 
             listener?.onProgress(RenderProgress(RenderStage.POST_VERIFY, 90, "Vérification du MP4 produit"))
             val priceDisplayed = !request.responses["prix"].isNullOrBlank()
-            val report = PostRenderVerifier.verifyAndBuildReport(
-                mp4File = tempMp4,
-                plan = plan,
-                preFlight = preFlight,
-                config = config,
-                priceDisplayed = priceDisplayed,
-                usedHardwareEncoder = usedHardware,
-                renderDurationMs = System.currentTimeMillis() - startMs
-            )
+            val report = if (timing != null) {
+                timing.measure("post_verify") {
+                    PostRenderVerifier.verifyAndBuildReport(
+                        mp4File = tempMp4,
+                        plan = plan,
+                        preFlight = preFlight,
+                        config = config,
+                        priceDisplayed = priceDisplayed,
+                        usedHardwareEncoder = usedHardware,
+                        renderDurationMs = System.currentTimeMillis() - startMs
+                    )
+                }
+            } else {
+                PostRenderVerifier.verifyAndBuildReport(
+                    mp4File = tempMp4,
+                    plan = plan,
+                    preFlight = preFlight,
+                    config = config,
+                    priceDisplayed = priceDisplayed,
+                    usedHardwareEncoder = usedHardware,
+                    renderDurationMs = System.currentTimeMillis() - startMs
+                )
+            }
 
             listener?.onProgress(RenderProgress(RenderStage.FINALIZE, 96, "Finalisation atomique"))
+            timing?.mark("finalize_start")
             val finalFileName = "Film.mp4"
             val finalMp4 = File(request.outputDir, finalFileName)
             if (finalMp4.exists()) finalMp4.delete()
@@ -362,6 +436,7 @@ class VitrineRenderEngine(
             selectedTrackCredit?.let { File(request.outputDir, "CREDITS.txt").writeText(it) }
 
             listener?.onProgress(RenderProgress(RenderStage.FINALIZE, 100, "Rendu terminé"))
+            timing?.mark("finalize_end")
             val outcome = RenderOutcome.Success(result, report)
             listener?.onCompleted(outcome)
             return outcome
@@ -376,6 +451,10 @@ class VitrineRenderEngine(
         } catch (t: Throwable) {
             return failFromThrowable(request.outputDir, t, listener)
         } finally {
+            if (timing != null) {
+                timing.mark("render_end")
+                lastTimingSnapshot = timing.snapshot()
+            }
             activePipeline = null
             workDir.deleteRecursively()
         }

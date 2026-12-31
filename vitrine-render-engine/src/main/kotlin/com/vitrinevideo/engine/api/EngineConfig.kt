@@ -12,5 +12,7 @@ data class EngineConfig(
     val audioBitrateBps: Int = 192_000,
     val videoBitrateBps: Int = 4_000_000,
     val durationToleranceSec: Double = 0.25,
-    val cleanTempOnStart: Boolean = true
+    val cleanTempOnStart: Boolean = true,
+    /** Phase 0 Motion Design : mesure locale des durées de rendu. Désactivée par défaut (comportement antérieur strict). */
+    val renderTimingEnabled: Boolean = false
 )
