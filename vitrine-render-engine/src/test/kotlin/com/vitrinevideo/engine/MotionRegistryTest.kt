@@ -327,4 +327,45 @@ class MotionRegistryTest {
         }
         assertTrue("Familles avancées sans chemin de rendu réel:$problems", problems.isEmpty())
     }
+
+    @Test
+    fun realizingComponentsArePinnedPerPackage() {
+        // Preuve §3 reproductible : chaque entrée avancée clé pointe vers le
+        // composant qui la dessine réellement (mode motion inséré/estampillé,
+        // ou géométrie du plan faisant autorité — jamais un no-op muet).
+        fun resolvedEntry(packageId: String, zipName: String, entryId: String) =
+            MotionRegistry.resolve(
+                deliveredProfile(packageId),
+                deliveredPlan(zipName, "motion-pin-$packageId-$entryId")
+            )!!.transitions.first { it.id == entryId }
+
+        val beauteZoom = resolvedEntry("BEAUTE-T1", "BEAUTE-T1-1.0.1.zip", "beaute_zoom_doux")
+        assertEquals("gl_motion_mode_zoom_radial_standard", beauteZoom.component)
+        assertEquals("profile_joint", beauteZoom.windowSource)
+        assertTrue(beauteZoom.supportedNow)
+
+        val beauteIris = resolvedEntry("BEAUTE-T1", "BEAUTE-T1-1.0.1.zip", "beaute_iris_vert")
+        // L'iris radial approuvé du contrat BEAUTÉ fait autorité sur le joint ;
+        // la déclaration ROTATING_MASK est supplantée et nommée, pas cachée.
+        assertEquals("gl_plan_type:RADIAL_IRIS", beauteIris.component)
+        assertEquals(MotionFamily.MASK_GEOMETRIC, beauteIris.effectiveFamily)
+        assertEquals("plan", beauteIris.windowSource)
+        assertTrue(beauteIris.supportedNow)
+
+        val ct3Zoom = resolvedEntry("COMMERCE-T3", "COMMERCE-T3-1.0.0.zip", "ct3_zoom_produit")
+        assertEquals("gl_plan_type:QUATRE_VOLETS", ct3Zoom.component)
+        assertEquals(MotionFamily.MASK_GEOMETRIC, ct3Zoom.effectiveFamily)
+        assertTrue(ct3Zoom.supportedNow)
+
+        val rt1Zooms = resolvedEntry("RESTAURATION-T1", "RESTAURATION-T1-1.0.0.zip", "rt1_zooms")
+        assertEquals("gl_motion_mode_zoom_radial_standard", rt1Zooms.component)
+        assertEquals("profile_joint", rt1Zooms.windowSource)
+        assertTrue(rt1Zooms.supportedNow)
+
+        val rt1Flou = resolvedEntry("RESTAURATION-T1", "RESTAURATION-T1-1.0.0.zip", "rt1_flou")
+        // P2 au plafond P1 : même famille en variante légère (5 taps), pas de coupe.
+        assertEquals("gl_motion_mode_radial_blur_light", rt1Flou.component)
+        assertEquals(MotionFamily.RADIAL_BLUR, rt1Flou.effectiveFamily)
+        assertTrue(rt1Flou.supportedNow)
+    }
 }
