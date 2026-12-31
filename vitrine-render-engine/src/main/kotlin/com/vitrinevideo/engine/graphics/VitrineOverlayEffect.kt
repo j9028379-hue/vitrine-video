@@ -136,8 +136,8 @@ class VitrineBitmapTextOverlay(
     @Volatile
     private var resolvedWindows: List<ResolvedTextWindow> = layoutAllWindows(responses)
 
-    private fun layoutAllWindows(resp: Map<String, String>): List<ResolvedTextWindow> =
-        spec.windows.mapNotNull { w ->
+    private fun layoutAllWindows(resp: Map<String, String>): List<ResolvedTextWindow> {
+        val laidOut = spec.windows.mapNotNull { w ->
             val primary = typefaceFor(w)
             val raw = TextFieldResolver.resolveFieldText(w, spec, resp)
             val fallback = w.fallbackFontRelativePath?.let { typefacesByPath[it] }
@@ -152,6 +152,16 @@ class VitrineBitmapTextOverlay(
                 fillPaint.measureText(txt)
             }
         }
+        // V2: separate simultaneous windows that demonstrably overlap at
+        // rest (minimal displacement, on this copy only; conforming
+        // templates are returned untouched).
+        return TextOverlapRepair.repair(laidOut, spec, plan.width.toFloat(), plan.height) { rw, txt ->
+            fillPaint.typeface = typefaceFor(rw.spec)
+            fillPaint.textSize = rw.fontSizePx
+            fillPaint.letterSpacing = if (rw.fontSizePx > 0f) (rw.spec.trackingPx / rw.fontSizePx).toFloat() else 0f
+            fillPaint.measureText(txt)
+        }
+    }
 
     /**
      * Thread-safe live text update for unlimited local previews without restarting ExoPlayer or rebuilding GlEffects.
@@ -184,8 +194,8 @@ class VitrineBitmapTextOverlay(
         for (rw in resolvedWindows) {
             val sz = rw.fontSizePx
             val lineStep = TextFieldResolver.lineSpacingPxAt(rw.spec, spec, sz)
-            val topNeeded = (rw.baseY - sz * 1.4f).toInt()
-            val botNeeded = (rw.baseY + max(0, rw.lines.size - 1) * lineStep + sz * 0.6f).toInt()
+            val topNeeded = (rw.baseY + rw.shiftYPx - sz * 1.4f).toInt()
+            val botNeeded = (rw.baseY + rw.shiftYPx + max(0, rw.lines.size - 1) * lineStep + sz * 0.6f).toInt()
             minTop = min(minTop, topNeeded)
             maxBottom = max(maxBottom, botNeeded)
         }
@@ -331,7 +341,7 @@ class VitrineBitmapTextOverlay(
         val centerOffsetLines = max(0, rw.lines.size - 2) / 2.0f
         rw.lines.forEachIndexed { li, line ->
             val priceSettle = if (window.fieldKey == "prix") sourceMotion?.priceSettleOffsetPx ?: 0f else 0f
-            val y = (rw.baseY - bandTopPx.toFloat()) + (li - centerOffsetLines) * lineStep + entryShiftY + priceSettle
+            val y = (rw.baseY + rw.shiftYPx - bandTopPx.toFloat()) + (li - centerOffsetLines) * lineStep + entryShiftY + priceSettle
             val currency = window.appendCurrencyWhenAbsent?.takeIf {
                 window.fieldKey == "prix" && window.priceCurrencyFontRelativePath != null && line.endsWith(it)
             }

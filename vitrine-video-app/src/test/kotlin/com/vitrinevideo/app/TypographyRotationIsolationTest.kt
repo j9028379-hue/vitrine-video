@@ -80,8 +80,9 @@ class TypographyRotationIsolationTest {
         val profileSpec = built.effectivePlan.textOverlay!!
         val adjusted = TypographyLegibilityPolicy.applyToSpec(profileSpec)
 
-        // La copie temporaire reçoit le relèvement au seuil de lisibilité (21 -> 28px)...
-        assertEquals(28.0, adjusted.windows.first { it.fieldKey == "prix" }.overrideStyle!!.fontSizePx, 0.001)
+        // La copie temporaire reçoit le relèvement V2 du rôle prix (21px -> plancher 44px,
+        // au-delà du seuil générique V1 de 28px)...
+        assertEquals(44.0, adjusted.windows.first { it.fieldKey == "prix" }.overrideStyle!!.fontSizePx, 0.001)
         // ...sans altérer ni la copie de profil source ni le maître.
         assertEquals(21.0, profileSpec.windows.first { it.fieldKey == "prix" }.overrideStyle!!.fontSizePx, 0.001)
         assertEquals(masterHash, RotationProfiles.planStructuralHash(master))

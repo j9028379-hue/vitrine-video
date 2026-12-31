@@ -109,12 +109,14 @@ class TypographyLegibilityTest {
         assertNotSame(master, copy)
         val byKey = copy.windows.associateBy { it.fieldKey }
 
-        // Petits textes ciblés : effectivement plus grands.
-        assertEquals(28.0, byKey.getValue("prix").overrideStyle!!.fontSizePx, 0.001)
-        assertEquals(28.0, byKey.getValue("nom").overrideStyle!!.fontSizePx, 0.001)
+        // Petits textes ciblés : effectivement plus grands. V2 : le plancher
+        // du rôle commercial prime sur le seuil générique V1 (prix -> 44px,
+        // nom de commerce -> 40px, quartier -> seuil V1 déjà au-dessus).
+        assertEquals(44.0, byKey.getValue("prix").overrideStyle!!.fontSizePx, 0.001)
+        assertEquals(40.0, byKey.getValue("nom").overrideStyle!!.fontSizePx, 0.001)
         assertEquals(31.0 * 1.15, byKey.getValue("quartier").overrideStyle!!.fontSizePx, 0.001)
-        // Interligne adapté proportionnellement (même facteur).
-        assertEquals(21.0 * 1.15 * (28.0 / 21.0), byKey.getValue("prix").overrideStyle!!.lineSpacingPx, 0.001)
+        // Interligne adapté proportionnellement (même facteur total).
+        assertEquals(21.0 * 1.15 * (44.0 / 21.0), byKey.getValue("prix").overrideStyle!!.lineSpacingPx, 0.001)
         assertEquals(31.0 * 1.15 * 1.15, byKey.getValue("quartier").overrideStyle!!.lineSpacingPx, 0.001)
 
         // Texte satisfaisant : pas d'agrandissement inutile (même instance de style).
@@ -227,7 +229,8 @@ class TypographyLegibilityTest {
         val before = TextFieldResolver.layoutWindow(master.windows.single(), master, mapOf("prix" to "PRIX"), fakeMeasure)!!
         val after = TextFieldResolver.layoutWindow(copy.windows.single(), copy, mapOf("prix" to "PRIX"), fakeMeasure)!!
         assertEquals(21f, before.fontSizePx, 0.001f)
-        assertEquals(28f, after.fontSizePx, 0.001f)
+        // V2 : le plancher du rôle PRICE (44px) prime sur le seuil V1 (28px).
+        assertEquals(44f, after.fontSizePx, 0.001f)
         assertTrue(after.fontSizePx > before.fontSizePx)
     }
 

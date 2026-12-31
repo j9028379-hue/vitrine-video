@@ -8,7 +8,10 @@ data class ResolvedTextWindow(
     val spec: TextWindowSpec,
     val lines: List<String>,
     val fontSizePx: Float,
-    val baseY: Float
+    val baseY: Float,
+    /** Minimal vertical displacement applied by [TextOverlapRepair] when this
+     *  window demonstrably overlapped a simultaneous neighbour (0 = untouched). */
+    val shiftYPx: Float = 0f
 )
 
 /**
@@ -29,6 +32,57 @@ object TextFieldResolver {
      * raises small declared sizes before layout.
      */
     const val ABSOLUTE_MIN_FONT_PX: Float = 24f
+
+    /**
+     * Precise diagnostic recorded when a legible size cannot fit the window
+     * (V2 safety rule): the field/window and the exact dimensions that do
+     * not fit are reported, instead of a silent overflow, an overlap or a
+     * microscopic shrinkage. Written by [layoutWindow]; read back by tests
+     * and overlay construction logs.
+     */
+    data class FittingDiagnostic(
+        val fieldKey: String,
+        val text: String,
+        val finalSizePx: Float,
+        val minimumSizePx: Float,
+        val maxWidthPx: Float,
+        val widestLinePx: Float,
+        val maxHeightPx: Float?,
+        val occupiedHeightPx: Float,
+        val frames: String
+    )
+
+    /** Last fitting diagnostic recorded by [layoutWindow], if any. */
+    var lastFittingDiagnostic: FittingDiagnostic? = null
+
+    private fun diagnoseIfDoesNotFit(
+        window: TextWindowSpec,
+        spec: TextOverlaySpec,
+        text: String,
+        finalSize: Float,
+        minimumSize: Float,
+        maxW: Float,
+        lines: List<String>,
+        measureWidth: (String, Float) -> Float,
+        maxHeight: Float
+    ) {
+        val widest = lines.maxOfOrNull { measureWidth(it, finalSize) } ?: 0f
+        val occupied = lines.size * lineSpacingPxAt(window, spec, finalSize)
+        val widthOverflow = widest > maxW
+        val heightOverflow = maxHeight.isFinite() && occupied > maxHeight
+        if (!widthOverflow && !heightOverflow) return
+        lastFittingDiagnostic = FittingDiagnostic(
+            fieldKey = window.fieldKey,
+            text = text,
+            finalSizePx = finalSize,
+            minimumSizePx = minimumSize,
+            maxWidthPx = maxW,
+            widestLinePx = widest,
+            maxHeightPx = if (maxHeight.isFinite()) maxHeight else null,
+            occupiedHeightPx = occupied,
+            frames = "${window.startFrame}..${window.endFrame}"
+        )
+    }
 
     /**
      * Effective line spacing for [window] at a concrete [fontSizePx]: the
@@ -152,6 +206,8 @@ object TextFieldResolver {
         // (The previous fixed-spacing loop could never satisfy its condition
         // and collapsed any multi-line text to the hard floor.)
         while (sz > minimumSize && lines.size * lineSpacingPxAt(window, spec, sz) > maxHeight) sz -= 1f
+
+        diagnoseIfDoesNotFit(window, spec, text, sz, minimumSize, maxW, lines, measureWidth, maxHeight)
 
         val baseY = when {
             window.customY != null -> window.customY.toFloat()

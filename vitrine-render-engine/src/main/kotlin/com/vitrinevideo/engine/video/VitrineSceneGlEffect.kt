@@ -583,9 +583,101 @@ private class VitrineSceneShaderProgram(
         program.setFloatsUniform("uSourceSelective", floatArrayOf(0f, 1f, 0f, 1f))
         program.setFloatsUniform("uSourceSelectiveGeometry", floatArrayOf(0f, 0f, 0f, 0f))
         program.setFloatsUniform("uSourceSelectiveColor", floatArrayOf(0f, 0f, 0f, 0f))
-        if ((mode != 15 && mode != 7 && mode != 8 && mode != 4 && mode != 3 && mode != 14 && mode != 12 && mode != 13 && mode != 10 && mode != 5 && mode != 2 && mode != 16 && mode != 17) || transition == null) return
+        program.setFloatsUniform("uTileGrid", floatArrayOf(3f, 4f, 0f, 0f))
+        program.setFloatsUniform("uTileAnim", floatArrayOf(1f, 1f, 1.7778f, 0f))
+        program.setFloatsUniform("uTileOp0", floatArrayOf(0f, 0f, 0f, 0f))
+        program.setFloatsUniform("uTileOp1", floatArrayOf(0f, 0f, 0f, 0f))
+        program.setFloatsUniform("uTileOp2", floatArrayOf(0f, 0f, 0f, 0f))
+        program.setFloatsUniform("uSplitOp", floatArrayOf(0f, 0f, 0f, 0f))
+        program.setFloatsUniform("uSplitOp2", floatArrayOf(0f, 0f, 0f, 0f))
+        program.setFloatsUniform("uSplitGeom", floatArrayOf(0f, 0f, 1.7778f, 1f))
+        program.setFloatsUniform("uSplitColor", floatArrayOf(0f, 0f, 0f, 0f))
+        if ((mode != 15 && mode != 7 && mode != 8 && mode != 4 && mode != 3 && mode != 14 && mode != 12 && mode != 13 && mode != 10 && mode != 5 && mode != 2 && mode != 16 && mode != 17 && mode != 18 && mode != 19) || transition == null) return
 
         val params = JSONObject(transition.sourceParametersJson)
+        if (mode == 18) {
+            // R4_TILED_GRID_INTRO (RESTAURATION-T3 S1 entry): the declared
+            // grid/gap/curves are fed verbatim; per-tile opacity applies the
+            // declared stagger on the declared tile_opacity curve. The
+            // declared per-tile SOURCE time offsets cannot be sampled by
+            // this single-frame architecture (tiles sample the current
+            // incoming frame with the declared cover crop); documented
+            // adaptation, parameters themselves untouched.
+            require(params.optString("coordinate_space") == "normalized_0_1")
+            val grid = params.getJSONObject("grid")
+            val entry = params.getJSONObject("entry")
+            val columns = grid.getInt("columns")
+            val rows = grid.getInt("rows")
+            require(grid.getJSONArray("tile_time_offsets_frames").length() == columns * rows)
+            require(grid.optString("tile_crop") == "cover")
+            val stagger = entry.optInt("tile_stagger_frames", 0)
+            val easing = entry.optString("easing", "linear")
+            val localFrame = frame - transition.startFrame
+            val gapPx = grid.optDouble("gap_px", 0.0)
+            program.setFloatsUniform("uTileGrid", floatArrayOf(
+                columns.toFloat(), rows.toFloat(),
+                (gapPx / max(1, outWidth)).toFloat(),
+                (gapPx / max(1, outHeight)).toFloat()
+            ))
+            program.setFloatsUniform("uTileAnim", floatArrayOf(
+                sourceCurveValue(entry.getJSONArray("grid_scale"), localFrame, easing).toFloat(),
+                sourceCurveValue(entry.getJSONArray("luma_multiplier"), localFrame, easing).toFloat(),
+                outHeight.toFloat() / max(1, outWidth).toFloat(), (columns * rows).toFloat()
+            ))
+            val tileOpacities = FloatArray(columns * rows) { index ->
+                val tileLocalFrame = localFrame - index * stagger
+                if (tileLocalFrame < 0) 0f
+                else sourceCurveValue(entry.getJSONArray("tile_opacity"), tileLocalFrame, easing).toFloat()
+            }
+            fun tileOp(index: Int): Float = tileOpacities.getOrElse(index) { 0f }
+            program.setFloatsUniform("uTileOp0", floatArrayOf(tileOp(0), tileOp(1), tileOp(2), tileOp(3)))
+            program.setFloatsUniform("uTileOp1", floatArrayOf(tileOp(4), tileOp(5), tileOp(6), tileOp(7)))
+            program.setFloatsUniform("uTileOp2", floatArrayOf(tileOp(8), tileOp(9), tileOp(10), tileOp(11)))
+            return
+        }
+        if (mode == 19) {
+            // R2_MULTI_PANEL_SPLIT (RESTAURATION-T3): declared panel count,
+            // layout, gap, border and scale/opacity/merge curves fed
+            // verbatim; per-panel opacity applies the declared stagger.
+            // Panel rectangles are not declared by the contract: the shader
+            // uses the documented center-plus-four-corners adaptation.
+            // Declared per-panel source time offsets cannot be sampled by
+            // this single-frame architecture; documented adaptation.
+            require(params.optInt("panel_count", -1) == 5)
+            require(params.optString("layout") == "one_center_plus_four_corner_tiles")
+            require(params.optString("duplicate_audio") == "muted")
+            val localFrame = frame - transition.startFrame
+            val easing = params.optString("easing", "linear")
+            val stagger = params.optInt("panel_stagger_frames", 0)
+            val opacityCurve = params.getJSONArray("panel_opacity")
+            val panelOpacities = FloatArray(5) { index ->
+                val panelLocalFrame = localFrame - index * stagger
+                if (panelLocalFrame < 0) 0f
+                else sourceCurveValue(opacityCurve, panelLocalFrame, easing).toFloat()
+            }
+            val gapPx = params.optDouble("gap_px", 0.0)
+            val borderPx = params.optDouble("border_px", 0.0)
+            program.setFloatsUniform("uSplitOp", floatArrayOf(
+                panelOpacities[0], panelOpacities[1], panelOpacities[2], panelOpacities[3]
+            ))
+            program.setFloatsUniform("uSplitOp2", floatArrayOf(
+                panelOpacities[4],
+                sourceCurveValue(params.getJSONArray("merge_progress"), localFrame, easing).toFloat(),
+                (gapPx / max(1, outWidth)).toFloat(),
+                (gapPx / max(1, outHeight)).toFloat()
+            ))
+            program.setFloatsUniform("uSplitGeom", floatArrayOf(
+                (borderPx / max(1, outWidth)).toFloat(),
+                (borderPx / max(1, outHeight)).toFloat(),
+                outHeight.toFloat() / max(1, outWidth).toFloat(),
+                sourceCurveValue(params.getJSONArray("panel_scale"), localFrame, easing).toFloat()
+            ))
+            val borderColor = params.optString("border_color", "#FFFFFF")
+            program.setFloatsUniform("uSplitColor", floatArrayOf(
+                rgbComponent(borderColor, 0), rgbComponent(borderColor, 1), rgbComponent(borderColor, 2), 1f
+            ))
+            return
+        }
         if (mode == 17) {
             val localFrame = frame - transition.startFrame
             val panel = params.getJSONObject("color_panel")
@@ -1099,6 +1191,15 @@ private class VitrineSceneShaderProgram(
             uniform vec4 uSourcePanelPhase;
             uniform vec4 uSourcePanelRows;
             uniform vec4 uSourcePanelColumns;
+            uniform vec4 uTileGrid;
+            uniform vec4 uTileAnim;
+            uniform vec4 uTileOp0;
+            uniform vec4 uTileOp1;
+            uniform vec4 uTileOp2;
+            uniform vec4 uSplitOp;
+            uniform vec4 uSplitOp2;
+            uniform vec4 uSplitGeom;
+            uniform vec4 uSplitColor;
             uniform vec2 uWhipSlide;
             uniform float uTransParam;
             uniform vec2 uTransDiag;
@@ -1381,6 +1482,92 @@ private class VitrineSceneShaderProgram(
                     vec3 outgoing = texture2D(uHoldSampler, holdUv).rgb * clamp(uSourceSoft.x, 0.0, 1.0);
                     vec3 screened = 1.0 - (1.0 - outgoing) * (1.0 - blurred);
                     composed.rgb = mix(outgoing, screened, clamp(uSourceSoft.y, 0.0, 1.0));
+                }
+                if (uSourceMode == 18) {
+                    // R4_TILED_GRID_INTRO: staggered repeated-tile grid entry
+                    // of the incoming shot. Each tile cover-crops the incoming
+                    // frame at the declared grid_scale; per-tile opacity and
+                    // luma curves are fed by Kotlin. Declared tile source-time
+                    // offsets are not samplable in this architecture.
+                    vec2 gridSize = max(uTileGrid.xy, vec2(1.0));
+                    vec2 cellSize = vec2(1.0) / gridSize;
+                    vec2 tileUv = topDownUv * gridSize;
+                    vec2 tileId = floor(tileUv);
+                    float tileIndex = tileId.y * gridSize.x + tileId.x;
+                    float tileOpacity =
+                        tileIndex < 0.5 ? uTileOp0.x :
+                        tileIndex < 1.5 ? uTileOp0.y :
+                        tileIndex < 2.5 ? uTileOp0.z :
+                        tileIndex < 3.5 ? uTileOp0.w :
+                        tileIndex < 4.5 ? uTileOp1.x :
+                        tileIndex < 5.5 ? uTileOp1.y :
+                        tileIndex < 6.5 ? uTileOp1.z :
+                        tileIndex < 7.5 ? uTileOp1.w :
+                        tileIndex < 8.5 ? uTileOp2.x :
+                        tileIndex < 9.5 ? uTileOp2.y :
+                        tileIndex < 10.5 ? uTileOp2.z : uTileOp2.w;
+                    vec2 p = fract(tileUv);
+                    vec2 edgeDist = min(p, vec2(1.0) - p);
+                    vec2 gapLocal = uTileGrid.zw * 0.5 / cellSize;
+                    float tileInset = smoothstep(gapLocal.x - 0.002, gapLocal.x + 0.002, edgeDist.x) *
+                        smoothstep(gapLocal.y - 0.002, gapLocal.y + 0.002, edgeDist.y);
+                    float frameAspect = 1.0 / max(uTileAnim.z, 0.001);
+                    float tileAspect = cellSize.x / cellSize.y * frameAspect;
+                    vec2 srcHalf = vec2(0.5);
+                    if (frameAspect > tileAspect) srcHalf.x = 0.5 * tileAspect / frameAspect;
+                    else srcHalf.y = 0.5 * frameAspect / tileAspect;
+                    vec2 srcUv = vec2(0.5) + (p - vec2(0.5)) * (2.0 * srcHalf) / max(uTileAnim.x, 0.01);
+                    vec3 tileColor = sampleScenePixel(clamp(srcUv, vec2(0.0), vec2(1.0))).rgb * uTileAnim.y;
+                    vec3 tileBackground = uHasHoldFrame == 1 ? sampleWhipSource(topDownUv, false).rgb : vec3(0.0);
+                    composed.rgb = mix(tileBackground, tileColor, clamp(tileOpacity, 0.0, 1.0) * tileInset);
+                }
+                if (uSourceMode == 19) {
+                    // R2_MULTI_PANEL_SPLIT: one center panel plus four corner
+                    // panels of the outgoing frame (declared gap/border), fed
+                    // by the declared scale/opacity/merge curves, merging into
+                    // the incoming frame. Panel rectangles are not declared
+                    // by the contract: quadrant corners around a centered
+                    // panel are the documented adaptation.
+                    vec2 splitGap = uSplitOp2.zw;
+                    vec2 centerMin = vec2(0.27, 0.29) + splitGap;
+                    vec2 centerMax = vec2(0.73, 0.71) - splitGap;
+                    bool inCenter = topDownUv.x >= centerMin.x && topDownUv.x <= centerMax.x &&
+                        topDownUv.y >= centerMin.y && topDownUv.y <= centerMax.y;
+                    float panel = topDownUv.x < 0.5 ? (topDownUv.y < 0.5 ? 0.0 : 3.0) : (topDownUv.y < 0.5 ? 1.0 : 4.0);
+                    if (inCenter) panel = 2.0;
+                    float panelOpacity =
+                        panel < 0.5 ? uSplitOp.x :
+                        panel < 1.5 ? uSplitOp.y :
+                        panel < 2.5 ? uSplitOp.z :
+                        panel < 3.5 ? uSplitOp.w : uSplitOp2.x;
+                    vec2 rectMin = vec2(0.0);
+                    vec2 rectMax = vec2(0.5, 0.5);
+                    if (panel == 1.0) { rectMin = vec2(0.5, 0.0); rectMax = vec2(1.0, 0.5); }
+                    else if (panel == 2.0) { rectMin = centerMin; rectMax = centerMax; }
+                    else if (panel == 3.0) { rectMin = vec2(0.0, 0.5); rectMax = vec2(0.5, 1.0); }
+                    else if (panel == 4.0) { rectMin = vec2(0.5, 0.5); rectMax = vec2(1.0, 1.0); }
+                    rectMin += splitGap * 0.5;
+                    rectMax -= splitGap * 0.5;
+                    vec2 rectSize = max(rectMax - rectMin, vec2(0.001));
+                    vec2 p = (topDownUv - rectMin) / rectSize;
+                    float insidePanel = step(0.0, p.x) * step(p.x, 1.0) * step(0.0, p.y) * step(p.y, 1.0);
+                    vec2 pClamped = clamp(p, vec2(0.0), vec2(1.0));
+                    float frameAspect = 1.0 / max(uSplitGeom.z, 0.001);
+                    float panelAspect = rectSize.x / rectSize.y * frameAspect;
+                    vec2 srcHalf = vec2(0.5);
+                    if (frameAspect > panelAspect) srcHalf.x = 0.5 * panelAspect / frameAspect;
+                    else srcHalf.y = 0.5 * frameAspect / panelAspect;
+                    vec2 srcUv = vec2(0.5) + (pClamped - vec2(0.5)) * (2.0 * srcHalf) / max(uSplitGeom.w, 0.01);
+                    vec3 panelColor = sampleWhipSource(clamp(srcUv, vec2(0.0), vec2(1.0)), false).rgb;
+                    panelColor = mix(panelColor, incoming.rgb, clamp(uSplitOp2.y, 0.0, 1.0));
+                    float panelAlpha = clamp(panelOpacity, 0.0, 1.0) * insidePanel;
+                    composed.rgb = mix(incoming.rgb, panelColor, panelAlpha);
+                    vec2 borderDist = min(pClamped, vec2(1.0) - pClamped);
+                    vec2 borderLocal = uSplitGeom.xy / rectSize;
+                    float borderMask = max(
+                        1.0 - smoothstep(borderLocal.x - 0.002, borderLocal.x + 0.002, borderDist.x),
+                        1.0 - smoothstep(borderLocal.y - 0.002, borderLocal.y + 0.002, borderDist.y)) * panelAlpha;
+                    composed.rgb = mix(composed.rgb, uSplitColor.rgb, clamp(borderMask, 0.0, 1.0));
                 }
                 if (uTransMode != 0) {
                     vec2 holdUv = clamp((vTexSamplingCoord - 0.5) / max(uHoldZoom, 0.01) + 0.5, 0.0, 1.0);
