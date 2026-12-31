@@ -220,4 +220,4 @@ f59dd7a537e05cb3c467912923b3ba94f795315e1476a65219767e24a78df405  64170  ZIP-ENT
 f9ad580fcd4d04d6d27017207d1538b2b470075301a822b9b413519ac6418a60  19944  vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/TypographyCorrectiveV2Test.kt  (AJOUTE)
 24cc612b77eda0de7d1f47f29b3236c9b5890e67148d92a8ce6c59df33f26952  7278  vitrine-render-engine/src/test/kotlin/com/vitrinevideo/engine/R3TransitionProgressionTest.kt  (AJOUTE)
 28ae8b087cbbb3a1818c035cdcc2d0b73ed6fa164f278209e4cb65db5925c969  18502  docs/missions/typographie-v2/AUDIT.md  (AJOUTE)
-1000890136feb4b9efaec1b7e231cc2c24e904eccc49e06a259f76839e1cee3d  10051  docs/missions/typographie-v2/SUIVI-SECTION-11.md  (AJOUTE)
+7b527f76fc7616f9ee97594215e86eb2124d9d1220937dde1a7bcf39be2eded4  10048  docs/missions/typographie-v2/SUIVI-SECTION-11.md  (AJOUTE)
