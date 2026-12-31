@@ -187,7 +187,19 @@ data class TransitionSpec(
     /** Optional source-declared color inputs for parameterized transition geometry. */
     val primaryColorHex: String = "",
     val secondaryColorHex: String = "",
-    val accentColorHex: String = ""
+    val accentColorHex: String = "",
+    /**
+     * Motion Design layer (additive, empty = historical behaviour): name of the
+     * resolved Motion family driving this transition through a dedicated shader
+     * mode when the contract declares no source family. Stamped by
+     * MotionPlanRewriter from the ResolvedMotionPlan; never set by package
+     * contracts (protected ZIPs untouched).
+     */
+    val motionFamily: String = "",
+    /** Motion variant: "standard" or "light" (cheaper same-identity variant). */
+    val motionVariant: String = "",
+    /** Motion parameters as JSON object (profile params + color_hex), fed to shader uniforms. */
+    val motionParamsJson: String = ""
 )
 
 data class TextStyleSpec(

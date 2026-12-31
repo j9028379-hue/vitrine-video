@@ -1,21 +1,31 @@
 package com.vitrinevideo.engine.motion
 
 import com.vitrinevideo.engine.interpreter.RenderPlan
+import com.vitrinevideo.engine.interpreter.TransitionType
 
 /**
  * Resolves a package [MotionProfile] against the real [RenderPlan] of a render.
  *
- * Resolution rules (deterministic, additive — never modifies the plan):
+ * Resolution rules (deterministic, additive — never modifies the plan; the
+ * plan rewrite itself is [MotionPlanRewriter]'s job):
  * - a missing profile, or a profile whose package id does not match the plan's
  *   template id, resolves to `null` (historical behaviour, strictly preserved);
  * - a declared transition matching a real plan transition (by contract motif or
  *   declared engine transition type) inherits the plan window, which stays
  *   authoritative — effects never fire outside real contract windows;
- * - an explicit profile window is clamped to `[0, totalFrames]`;
- * - a transition whose performance class exceeds the device ceiling resolves
- *   to its named fallback family;
- * - families without an engine rendering path yet stay declared with
- *   `supportedNow = false` and a filterable note, instead of pretending to render.
+ * - an explicit profile window is accepted only when it starts on a real joint
+ *   of the plan (scene start or plan-transition boundary) and ends before the
+ *   next scene joint — a plain clamp to `[0, totalFrames]` is NOT enough
+ *   (founder order §3); a profile window overlapping an existing plan
+ *   transition is rejected for rendering (no shadowing, no double effect);
+ * - each resolved transition names its realising component: the contract
+ *   source-family shader mode, the plan transition geometry, a dedicated
+ *   motion shader mode (21–24), the hard cut itself, or `none` when nothing
+ *   draws the declared family. `supportedNow` is true only when a component
+ *   actually draws the effective family inside a validated window;
+ * - a transition whose performance class exceeds the device ceiling keeps its
+ *   family through a cheaper light variant when one exists (identity
+ *   preserved on modest phones), otherwise it resolves to its named fallback.
  */
 object MotionRegistry {
 
@@ -33,9 +43,10 @@ object MotionRegistry {
     )
 
     /**
-     * Families with an actual engine rendering path today (shader modes 18/19/20,
-     * historical TransitionType geometry, temporal overlays, freeze/slat finales).
-     * Everything else remains declared in profiles until its shader lands.
+     * Families with an actual engine rendering path today (contract shader
+     * modes, historical TransitionType geometry, motion shader modes 21–24,
+     * temporal overlays, freeze/slat finales). Per-transition `supportedNow`
+     * additionally requires a realising component and a validated window.
      */
     val SUPPORTED_NOW: Set<MotionFamily> = setOf(
         MotionFamily.TILES,
@@ -47,6 +58,10 @@ object MotionRegistry {
         MotionFamily.MASK_GEOMETRIC,
         MotionFamily.DIAGONAL_WIPE,
         MotionFamily.WHIP,
+        MotionFamily.ZOOM_RADIAL,
+        MotionFamily.RADIAL_BLUR,
+        MotionFamily.SELECTIVE_COLOR,
+        MotionFamily.ROTATING_MASK,
         MotionFamily.FINALE
     )
 
@@ -56,13 +71,21 @@ object MotionRegistry {
         val effectiveFamily: MotionFamily,
         val startFrame: Int,
         val endFrameExclusive: Int,
-        /** "plan" (real contract window), "profile" (declared, in bounds), "clamped", or "none". */
+        /** "plan" (real contract window), "profile_joint" (validated on a real joint), or "none". */
         val windowSource: String,
         val performanceClass: PerformanceClass,
         val gatedToFallback: Boolean,
         val evidenceLevel: Int,
         val supportedNow: Boolean,
-        val note: String
+        val note: String,
+        /** Index of the matched plan transition, or -1 when none matched. */
+        val planTransitionIndex: Int = -1,
+        /** Realising component: gl_source_mode_N, gl_plan_type:X, gl_motion_mode_*, gl_hard_cut, none. */
+        val component: String = MotionShaderMapping.NO_COMPONENT,
+        /** "standard" or "light" (cheaper same-identity variant under a lower ceiling). */
+        val variant: String = "standard",
+        /** Profile parameters carried to the shader uniforms by the rewriter. */
+        val params: Map<String, Double> = emptyMap()
     )
 
     data class ResolvedMotionPlan(
@@ -81,55 +104,139 @@ object MotionRegistry {
         if (profile == null) return null
         if (profile.packageId != plan.templateId) return null
 
+        val sceneStarts = plan.scenes.map { it.startFrame }.sorted()
+        // Real joints of this plan: scene starts and plan-transition boundaries.
+        val joints = sortedSetOf<Int>().apply {
+            addAll(sceneStarts)
+            plan.transitions.forEach { t ->
+                add(t.startFrame)
+                add(t.startFrame + t.durationFrames)
+            }
+        }
+
         val resolved = profile.transitions.map { spec ->
-            val match = plan.transitions.firstOrNull { transition ->
+            val matchIndex = plan.transitions.indexOfFirst { transition ->
                 (spec.contractTransition.isNotBlank() &&
                     (transition.type.name.equals(spec.contractTransition, ignoreCase = true) ||
                         transition.type.wireName.equals(spec.contractTransition, ignoreCase = true))) ||
                     (spec.contractMotif.isNotBlank() &&
                         transition.motifId.equals(spec.contractMotif, ignoreCase = true))
             }
-            val declaredStart = spec.startFrame
-            val declaredEnd = spec.endFrameExclusive
-            val (start, end, source) = when {
-                match != null -> Triple(
-                    match.startFrame,
-                    match.startFrame + match.durationFrames,
-                    "plan"
-                )
-                declaredStart >= 0 && declaredEnd > declaredStart -> {
-                    val clampedStart = declaredStart.coerceIn(0, plan.totalFrames)
-                    val clampedEnd = declaredEnd.coerceIn(0, plan.totalFrames)
-                    if (clampedStart == declaredStart && clampedEnd == declaredEnd) {
-                        Triple(declaredStart, declaredEnd, "profile")
-                    } else {
-                        Triple(clampedStart, clampedEnd, "clamped")
-                    }
+            val match = if (matchIndex >= 0) plan.transitions[matchIndex] else null
+
+            var windowSource = "none"
+            var start = -1
+            var end = -1
+            var windowNote = if (spec.startFrame >= 0 && spec.endFrameExclusive > spec.startFrame)
+                "profile_window_not_on_real_joint" else "declared_only_no_plan_window"
+            if (match != null) {
+                start = match.startFrame
+                end = match.startFrame + match.durationFrames
+                windowSource = "plan"
+            } else if (spec.startFrame >= 0 && spec.endFrameExclusive > spec.startFrame) {
+                val s = spec.startFrame
+                val e = spec.endFrameExclusive
+                val nextSceneJoint = sceneStarts.firstOrNull { it > s } ?: plan.totalFrames
+                if (s in joints && e <= nextSceneJoint && e <= plan.totalFrames) {
+                    start = s
+                    end = e
+                    windowSource = "profile_joint"
                 }
-                else -> Triple(-1, -1, "none")
             }
 
-            val gated = spec.performanceClass.rank > performanceCeiling.rank
-            val effective = if (gated) spec.fallbackFamily else spec.family
-            val supported = effective in SUPPORTED_NOW
-            val note = when {
-                gated -> "performance_gate_to_${spec.fallbackFamily.name.lowercase()}"
-                source == "none" -> "declared_only_no_plan_window"
-                !supported -> "declared_family_not_yet_shader_supported"
-                else -> "ok"
+            val sourceMode = match?.let { MotionShaderMapping.SOURCE_FAMILY_MODES[it.sourceFamily] }
+            var effective = spec.family
+            var component = MotionShaderMapping.NO_COMPONENT
+            var variant = "standard"
+            var gated = false
+            var note = "ok"
+
+            when {
+                match != null && sourceMode != null -> {
+                    // The contract's declared source family renders this joint
+                    // through its historical shader mode: plan authoritative.
+                    component = MotionShaderMapping.sourceComponent(sourceMode.mode)
+                    effective = sourceMode.family
+                    note = if (spec.family == effective) "ok" else "source_family_authoritative"
+                }
+                match != null && match.type != TransitionType.CUT && match.type != TransitionType.PUNCH -> {
+                    // The plan's geometric transition renders this joint.
+                    val family = if (match.slideWhip) MotionFamily.WHIP
+                        else MotionShaderMapping.PLAN_TYPE_FAMILY[match.type] ?: MotionFamily.MASK_GEOMETRIC
+                    component = MotionShaderMapping.planTypeComponent(match.type)
+                    effective = family
+                    note = if (spec.family == effective) "ok" else "plan_type_authoritative"
+                }
+                else -> {
+                    // Motion candidate: CUT/PUNCH joint or validated profile window.
+                    val overCeiling = spec.performanceClass.rank > performanceCeiling.rank
+                    if (overCeiling && spec.family in MotionShaderMapping.LIGHT_VARIANT_FAMILIES) {
+                        gated = true
+                        variant = "light"
+                        effective = spec.family
+                        component = MotionShaderMapping.motionComponent(effective, variant)
+                        note = "performance_gate_light_variant"
+                    } else if (overCeiling) {
+                        gated = true
+                        effective = spec.fallbackFamily
+                        when {
+                            effective == MotionFamily.HARD_CUT -> {
+                                component = MotionShaderMapping.HARD_CUT_COMPONENT
+                                note = "performance_gate_to_hard_cut"
+                            }
+                            MotionShaderMapping.hasMotionPath(effective) -> {
+                                component = MotionShaderMapping.motionComponent(effective, "standard")
+                                note = "performance_gate_to_${effective.name.lowercase()}"
+                            }
+                            else -> {
+                                component = MotionShaderMapping.NO_COMPONENT
+                                note = "performance_gate_to_${effective.name.lowercase()}_no_motion_path"
+                            }
+                        }
+                    } else if (spec.family == MotionFamily.HARD_CUT) {
+                        effective = spec.family
+                        component = MotionShaderMapping.HARD_CUT_COMPONENT
+                        note = "ok"
+                    } else if (MotionShaderMapping.hasMotionPath(spec.family)) {
+                        effective = spec.family
+                        component = MotionShaderMapping.motionComponent(effective, "standard")
+                        note = "ok"
+                    } else {
+                        effective = spec.family
+                        component = MotionShaderMapping.NO_COMPONENT
+                        note = "no_motion_path_on_cut_joint"
+                    }
+                    // A profile window may never shadow a real plan transition.
+                    if (windowSource == "profile_joint" && component != MotionShaderMapping.NO_COMPONENT) {
+                        val overlaps = plan.transitions.any { t ->
+                            start < t.startFrame + t.durationFrames && t.startFrame < end
+                        }
+                        if (overlaps) {
+                            component = MotionShaderMapping.NO_COMPONENT
+                            note = "profile_window_overlaps_plan_transition"
+                        }
+                    }
+                }
             }
+            if (windowSource == "none" && note == "ok") note = windowNote
+            val supported = component != MotionShaderMapping.NO_COMPONENT && windowSource != "none"
+
             ResolvedTransition(
                 id = spec.id,
                 declaredFamily = spec.family,
                 effectiveFamily = effective,
                 startFrame = start,
                 endFrameExclusive = end,
-                windowSource = source,
+                windowSource = windowSource,
                 performanceClass = spec.performanceClass,
                 gatedToFallback = gated,
                 evidenceLevel = spec.evidenceLevel,
                 supportedNow = supported,
-                note = note
+                note = note,
+                planTransitionIndex = matchIndex,
+                component = component,
+                variant = variant,
+                params = spec.params
             )
         }
 

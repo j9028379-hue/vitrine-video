@@ -15,6 +15,7 @@ import androidx.media3.transformer.*
 import com.vitrinevideo.engine.api.EngineConfig
 import com.vitrinevideo.engine.api.RenderTimingLog
 import com.vitrinevideo.engine.motion.MotionProfile
+import com.vitrinevideo.engine.motion.MotionRegistry
 import com.vitrinevideo.engine.audio.VitrineAudioProcessor
 import com.vitrinevideo.engine.graphics.VitrineBitmapTextOverlay
 import com.vitrinevideo.engine.graphics.VitrineDeclarativeFinalOverlay
@@ -44,7 +45,9 @@ class Media3RenderPipeline(
     private val context: Context,
     private val config: EngineConfig,
     private val timingLog: RenderTimingLog? = null,
-    private val motionProfile: MotionProfile? = null
+    private val motionProfile: MotionProfile? = null,
+    /** §3 : plan Motion résolu, transmis au shader (VitrineSceneGlEffect). */
+    private val resolvedMotionPlan: MotionRegistry.ResolvedMotionPlan? = null
 ) {
     private val activeTransformer = AtomicReference<Transformer?>(null)
     private val cancelled = AtomicBoolean(false)
@@ -131,7 +134,7 @@ class Media3RenderPipeline(
         val sequence = EditedMediaItemSequence.Builder(editedItems).build()
 
         val videoEffects = mutableListOf<Effect>(
-            VitrineSceneGlEffect(plan)
+            VitrineSceneGlEffect(plan, resolvedMotionPlan)
         )
         VitrineTemporalFrameOverlay.createEffect(plan, preFlight)?.let { videoEffects += it }
         plan.textOverlay?.let { textSpec ->

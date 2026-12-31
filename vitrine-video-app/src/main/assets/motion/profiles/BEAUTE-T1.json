@@ -12,8 +12,8 @@
     "price_badge": {
       "enabled": true,
       "shape": "angled_ribbon",
-      "background_hex": "#0B9466",
-      "background_role": "price_green",
+      "background_hex": "#EE7623",
+      "background_role": "price_orange",
       "text_hex": "#FFFFFF",
       "shear_factor": 0.35,
       "shadow": true,

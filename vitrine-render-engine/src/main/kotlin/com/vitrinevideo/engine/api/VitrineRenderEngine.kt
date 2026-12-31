@@ -27,6 +27,7 @@ import com.vitrinevideo.engine.pkg.TemplatePackageLoader
 import com.vitrinevideo.engine.timeline.PreFlightException
 import com.vitrinevideo.engine.timeline.PreFlightValidator
 import com.vitrinevideo.engine.timeline.FrameLedger
+import com.vitrinevideo.engine.motion.MotionPlanRewriter
 import com.vitrinevideo.engine.motion.MotionProfileStore
 import com.vitrinevideo.engine.motion.MotionRegistry
 import com.vitrinevideo.engine.motion.PerformanceClass
@@ -268,10 +269,17 @@ class VitrineRenderEngine(
             // Motion Design global : profil independant du package (additif, jamais dans le ZIP).
             // Absent/illisible -> null -> comportement historique strictement conserve.
             val motionProfile = MotionProfileStore.load(context, plan.templateId)
+            var effectivePlan = plan
+            var resolvedMotionPlan: MotionRegistry.ResolvedMotionPlan? = null
             if (motionProfile != null) {
-                lastResolvedMotionPlan = MotionRegistry.resolve(
+                val resolved = MotionRegistry.resolve(
                     motionProfile, plan, PerformanceClass.parseOrDefault(config.motionPerformanceCeiling)
                 )
+                lastResolvedMotionPlan = resolved
+                resolvedMotionPlan = resolved
+                if (resolved != null) {
+                    effectivePlan = MotionPlanRewriter.apply(plan, motionProfile, resolved)
+                }
             }
             val founderApprovalJson = runCatching {
                 context.assets.open("config/founder-audio-approvals.json").use { stream ->
@@ -374,13 +382,13 @@ class VitrineRenderEngine(
             }
 
             val tempMp4 = File(workDir, "export_tmp.mp4")
-            val pipeline = Media3RenderPipeline(context, config, timing, motionProfile)
+            val pipeline = Media3RenderPipeline(context, config, timing, motionProfile, resolvedMotionPlan)
             activePipeline = pipeline
 
             listener?.onProgress(RenderProgress(RenderStage.VIDEO_RENDER, 30, "Rendu vidéo Media3 en cours"))
             timing?.mark("pipeline_start")
             val usedHardware = pipeline.execute(
-                plan = plan,
+                plan = effectivePlan,
                 preFlight = preFlight,
                 responses = request.responses,
                 resourcesDir = request.resourcesDir,

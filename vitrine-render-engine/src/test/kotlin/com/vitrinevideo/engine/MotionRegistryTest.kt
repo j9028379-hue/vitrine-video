@@ -87,20 +87,43 @@ class MotionRegistryTest {
     }
 
     @Test
-    fun explicitWindowIsClampedToPlanBounds() {
+    fun explicitWindowOffRealJointIsRejected() {
+        // Ordre §3 : un simple clamp [0, totalFrames] ne suffit pas — la fenêtre
+        // candidate doit débuter sur un joint réel du plan (scène unique [0,900]
+        // du plan synthétique : joint en 0 uniquement).
         val profile = profileOf(
             "COMMERCE-T1",
-            MotionTransition(id = "t", family = MotionFamily.FLASH, startFrame = 850, endFrameExclusive = 1200)
+            MotionTransition(id = "t", family = MotionFamily.ZOOM_RADIAL, startFrame = 850, endFrameExclusive = 1200)
         )
         val resolved = MotionRegistry.resolve(profile, syntheticPlan())!!
         val transition = resolved.transitions[0]
-        assertEquals("clamped", transition.windowSource)
-        assertEquals(850, transition.startFrame)
-        assertEquals(900, transition.endFrameExclusive)
+        assertEquals("none", transition.windowSource)
+        assertEquals(-1, transition.startFrame)
+        assertEquals("profile_window_not_on_real_joint", transition.note)
+        assertTrue(!transition.supportedNow)
     }
 
     @Test
-    fun p2TransitionsGateToNamedFallbackBelowCeiling() {
+    fun explicitWindowOnSceneJointIsAcceptedWithinScene() {
+        val profile = profileOf(
+            "COMMERCE-T1",
+            MotionTransition(id = "zoom", family = MotionFamily.ZOOM_RADIAL, startFrame = 0, endFrameExclusive = 18)
+        )
+        val resolved = MotionRegistry.resolve(profile, syntheticPlan())!!
+        val transition = resolved.transitions[0]
+        assertEquals("profile_joint", transition.windowSource)
+        assertEquals(0, transition.startFrame)
+        assertEquals(18, transition.endFrameExclusive)
+        assertTrue(transition.supportedNow)
+        assertEquals(MotionFamily.ZOOM_RADIAL, transition.effectiveFamily)
+        assertEquals("gl_motion_mode_zoom_radial_standard", transition.component)
+    }
+
+    @Test
+    fun p2RadialBlurGatesToLightVariantBelowCeiling() {
+        // Ordre §3/§8 : au plafond P1, RADIAL_BLUR déclaré P2 conserve son
+        // identité visuelle en variante légère (5 taps) plutôt qu'une coupe
+        // franche ; le repli nommé ne s'applique qu'aux familles sans variante.
         val profile = profileOf(
             "COMMERCE-T1",
             MotionTransition(
@@ -112,12 +135,16 @@ class MotionRegistryTest {
         val plan = syntheticPlan()
         val gated = MotionRegistry.resolve(profile, plan, PerformanceClass.P1)!!.transitions[0]
         assertTrue(gated.gatedToFallback)
-        assertEquals(MotionFamily.SOFT_BLEND, gated.effectiveFamily)
-        assertEquals("performance_gate_to_soft_blend", gated.note)
+        assertEquals(MotionFamily.RADIAL_BLUR, gated.effectiveFamily)
+        assertEquals("light", gated.variant)
+        assertEquals("gl_motion_mode_radial_blur_light", gated.component)
+        assertEquals("performance_gate_light_variant", gated.note)
 
         val allowed = MotionRegistry.resolve(profile, plan, PerformanceClass.P2)!!.transitions[0]
         assertTrue(!allowed.gatedToFallback)
         assertEquals(MotionFamily.RADIAL_BLUR, allowed.effectiveFamily)
+        assertEquals("standard", allowed.variant)
+        assertEquals("gl_motion_mode_radial_blur_standard", allowed.component)
     }
 
     @Test
@@ -214,14 +241,34 @@ class MotionRegistryTest {
         val e13 = resolved.transitions.first { it.id.startsWith("E13") }
         assertEquals(MotionFamily.TILES, e01.effectiveFamily)
         assertEquals(0, e01.startFrame)
+        assertEquals("gl_source_mode_18", e01.component)
+        assertTrue(e01.supportedNow)
         assertEquals(MotionFamily.PANELS, e11.effectiveFamily)
         assertEquals(453, e11.startFrame)
-        // E13 est P2 : au plafond P1 par défaut, repli déterministe HARD_CUT.
-        assertTrue(e13.gatedToFallback)
-        assertEquals(MotionFamily.HARD_CUT, e13.effectiveFamily)
+        assertEquals("gl_source_mode_19", e11.component)
+        // Ordre §3 : chaque événement avancé R-T3 est dessiné par le mode source
+        // du contrat (E03 zoom mode 3, E06 couleur sélective mode 17, E12 masque
+        // rotatif mode 12, E13 flou radial mode 13) — composant identifié.
+        val e03 = resolved.transitions.first { it.id.startsWith("E03") }
+        val e06 = resolved.transitions.first { it.id.startsWith("E06") }
+        val e12 = resolved.transitions.first { it.id.startsWith("E12") }
+        assertEquals("gl_source_mode_3", e03.component)
+        assertEquals(MotionFamily.ZOOM_RADIAL, e03.effectiveFamily)
+        assertEquals("gl_source_mode_17", e06.component)
+        assertEquals(MotionFamily.SELECTIVE_COLOR, e06.effectiveFamily)
+        assertEquals("gl_source_mode_12", e12.component)
+        assertEquals(MotionFamily.ROTATING_MASK, e12.effectiveFamily)
+        // E13 est déclarée P2 mais portée par la famille source du contrat
+        // R4_RADIAL_BLUR : le plan fait autorité aux deux plafonds, le gating
+        // ne supprime jamais un effet déclaré par le contrat protégé.
+        assertEquals(MotionFamily.RADIAL_BLUR, e13.effectiveFamily)
+        assertEquals("gl_source_mode_13", e13.component)
+        assertTrue(e13.supportedNow)
+        assertTrue(!e13.gatedToFallback)
         val allowed = MotionRegistry.resolve(profile, plan, PerformanceClass.P2)!!
         val e13Allowed = allowed.transitions.first { it.id.startsWith("E13") }
         assertEquals(MotionFamily.RADIAL_BLUR, e13Allowed.effectiveFamily)
+        assertEquals("gl_source_mode_13", e13Allowed.component)
     }
 
     @Test
@@ -231,5 +278,53 @@ class MotionRegistryTest {
         val plan = deliveredPlan("COMMERCE-T1-2.0.0.zip", "motion-ct1-motifs")
         val motifs = plan.transitions.map { it.motifId }
         assertEquals(listOf("A", "B", "C", "D", "E", "F", "G", "H"), motifs)
+    }
+
+    @Test
+    fun fourAdvancedFamiliesReceiveRealRenderingPathsOnEveryDeclaredJoint() {
+        // Ordre fondateur §3 : ZOOM_RADIAL / RADIAL_BLUR / SELECTIVE_COLOR /
+        // ROTATING_MASK déclarées dans un profil doivent aboutir à un
+        // composant réel qui les dessine (mode source du contrat, type du plan
+        // faisant autorité, ou mode motion 21–24), dans une fenêtre validée —
+        // jamais à une simple présence JSON ou registre. Le message d'échec
+        // dump les joints réels de chaque plan pour aligner les profils.
+        val packages = listOf(
+            "BEAUTE-T1" to "BEAUTE-T1-1.0.1.zip",
+            "COMMERCE-T2" to "COMMERCE-T2-1.0.0.zip",
+            "COMMERCE-T3" to "COMMERCE-T3-1.0.0.zip",
+            "RESTAURATION-T1" to "RESTAURATION-T1-1.0.0.zip",
+            "RESTAURATION-T3" to "RESTAURATION-T3-1.0.0.zip"
+        )
+        val advanced = setOf(
+            MotionFamily.ZOOM_RADIAL, MotionFamily.RADIAL_BLUR,
+            MotionFamily.SELECTIVE_COLOR, MotionFamily.ROTATING_MASK
+        )
+        val problems = StringBuilder()
+        packages.forEach { (packageId, zipName) ->
+            val plan = deliveredPlan(zipName, "motion-adv-$packageId")
+            val profile = deliveredProfile(packageId)
+            val resolved = MotionRegistry.resolve(profile, plan)!!
+            val jointsDump = "scenes=${plan.scenes.map { it.startFrame }} transitions=" +
+                plan.transitions.map {
+                    "(${it.startFrame}+${it.durationFrames},${it.type},src='${it.sourceFamily}',motif='${it.motifId}')"
+                }
+            resolved.transitions
+                .filter { it.declaredFamily in advanced }
+                .forEach { t ->
+                    val authoritative = t.component.startsWith("gl_plan_type") ||
+                        t.component.startsWith("gl_source_mode")
+                    val ok = t.supportedNow && t.component != "none" &&
+                        (t.effectiveFamily == t.declaredFamily || authoritative)
+                    if (!ok) {
+                        problems.append(
+                            "\n$packageId/${t.id}: declared=${t.declaredFamily} effective=${t.effectiveFamily} " +
+                                "window=${t.windowSource}(${t.startFrame}..${t.endFrameExclusive}) " +
+                                "component=${t.component} note=${t.note} supportedNow=${t.supportedNow} " +
+                                "variant=${t.variant}\n  joints: $jointsDump"
+                        )
+                    }
+                }
+        }
+        assertTrue("Familles avancées sans chemin de rendu réel:$problems", problems.isEmpty())
     }
 }

@@ -23,6 +23,9 @@ import com.vitrinevideo.engine.interpreter.MotionSpec
 import com.vitrinevideo.engine.interpreter.RenderPlan
 import com.vitrinevideo.engine.interpreter.TransitionType
 import com.vitrinevideo.engine.interpreter.VisualEffectSpec
+import com.vitrinevideo.engine.motion.MotionFamily
+import com.vitrinevideo.engine.motion.MotionRegistry
+import com.vitrinevideo.engine.motion.MotionShaderMapping
 import com.vitrinevideo.engine.timeline.TimelineEngine
 import org.json.JSONArray
 import org.json.JSONObject
@@ -80,11 +83,13 @@ internal fun sourceCurveValue(curve: JSONArray, localFrame: Int, easing: String)
 
 @OptIn(UnstableApi::class)
 class VitrineSceneGlEffect(
-    private val plan: RenderPlan
+    private val plan: RenderPlan,
+    /** §3 : ResolvedMotionPlan transmis par le pipeline (profil chargé → shader). */
+    private val motionPlan: MotionRegistry.ResolvedMotionPlan? = null
 ) : GlEffect {
 
     override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram {
-        return VitrineSceneShaderProgram(plan, useHdr)
+        return VitrineSceneShaderProgram(plan, useHdr, motionPlan)
     }
 
     override fun isNoOp(inputWidth: Int, inputHeight: Int): Boolean = false
@@ -95,7 +100,8 @@ private data class ShotTransform(val zoom: Float, val panX: Float, val panY: Flo
 @OptIn(UnstableApi::class)
 private class VitrineSceneShaderProgram(
     private val plan: RenderPlan,
-    useHdr: Boolean
+    useHdr: Boolean,
+    private val motionPlan: MotionRegistry.ResolvedMotionPlan? = null
 ) : BaseGlShaderProgram(useHdr, /* texturePoolCapacity= */ 2) {
 
     private val timeline = TimelineEngine(plan)
@@ -517,30 +523,45 @@ private class VitrineSceneShaderProgram(
         } ?: 0f
 
     private fun sourceFamilyMode(transition: com.vitrinevideo.engine.interpreter.TransitionSpec?): Int {
-        val family = transition?.sourceFamily ?: return 0
-        return when (family) {
-            "R2_GEOMETRIC_ARROW_MASK" -> 2
-            "R2_RADIAL_ZOOM" -> 3
-            "R2_HARD_ACTION_MATCH_CUT" -> 5
-            "R4_ORANGE_FLASH" -> 4
-            "R2_DIAGONAL_ROTATING_WIPE" -> 16
-            "R4_KALEIDOSCOPE_MOSAIC" -> 10
-            "R4_ROTATING_MASK" -> 12
-            "R4_RADIAL_BLUR" -> 13
-            "R4_WHIP_ZOOM" -> 14
-            "R2_FLASH_TRANSITION" -> 7
-            "R4_SOFT_OVERLAY_BLEND" -> 8
-            "R4_MULTI_PANEL_MATCH_CUT" -> 15
-            "R2_SELECTIVE_COLOR_REVEAL" -> 17
-            "R4_TILED_GRID_INTRO" -> 18
-            "R2_MULTI_PANEL_SPLIT" -> 19
-            // The universal temporal overlay applies a luminance-only global fade.
-            // There is no declared reliable subject matte; CTA/text is composited later.
-            "R4_BACKGROUND_FADE_TO_BLACK" -> 20
-            else -> if (family.startsWith("R2_") || family.startsWith("R4_")) {
-                throw IllegalArgumentException("Unsupported source transition family: $family")
-            } else 0
+        val family = transition?.sourceFamily.orEmpty()
+        if (family.isNotBlank()) {
+            return when (family) {
+                "R2_GEOMETRIC_ARROW_MASK" -> 2
+                "R2_RADIAL_ZOOM" -> 3
+                "R2_HARD_ACTION_MATCH_CUT" -> 5
+                "R4_ORANGE_FLASH" -> 4
+                "R2_DIAGONAL_ROTATING_WIPE" -> 16
+                "R4_KALEIDOSCOPE_MOSAIC" -> 10
+                "R4_ROTATING_MASK" -> 12
+                "R4_RADIAL_BLUR" -> 13
+                "R4_WHIP_ZOOM" -> 14
+                "R2_FLASH_TRANSITION" -> 7
+                "R4_SOFT_OVERLAY_BLEND" -> 8
+                "R4_MULTI_PANEL_MATCH_CUT" -> 15
+                "R2_SELECTIVE_COLOR_REVEAL" -> 17
+                "R4_TILED_GRID_INTRO" -> 18
+                "R2_MULTI_PANEL_SPLIT" -> 19
+                // The universal temporal overlay applies a luminance-only global fade.
+                // There is no declared reliable subject matte; CTA/text is composited later.
+                "R4_BACKGROUND_FADE_TO_BLACK" -> 20
+                else -> if (family.startsWith("R2_") || family.startsWith("R4_")) {
+                    throw IllegalArgumentException("Unsupported source transition family: $family")
+                } else motionFamilyMode(transition)
+            }
         }
+        return motionFamilyMode(transition)
+    }
+
+    /**
+     * Motion Design §3: when the contract declares no source family, a
+     * profile-resolved motion family (stamped by MotionPlanRewriter from the
+     * ResolvedMotionPlan) draws through dedicated motion modes 21–24. The
+     * resolved plan must be present — spec stamps alone never activate it.
+     */
+    private fun motionFamilyMode(transition: com.vitrinevideo.engine.interpreter.TransitionSpec?): Int {
+        if (motionPlan == null || transition == null) return 0
+        val family = MotionFamily.values().firstOrNull { it.name == transition.motionFamily } ?: return 0
+        return MotionShaderMapping.motionMode(family, transition.motionVariant)
     }
 
     private fun setSourceFamilyUniforms(
@@ -602,7 +623,9 @@ private class VitrineSceneShaderProgram(
         program.setFloatsUniform("uSplitOp2", floatArrayOf(0f, 0f, 0f, 0f))
         program.setFloatsUniform("uSplitGeom", floatArrayOf(0f, 0f, 1.7778f, 1f))
         program.setFloatsUniform("uSplitColor", floatArrayOf(0f, 0f, 0f, 0f))
-        if ((mode != 15 && mode != 7 && mode != 8 && mode != 4 && mode != 3 && mode != 14 && mode != 12 && mode != 13 && mode != 10 && mode != 5 && mode != 2 && mode != 16 && mode != 17 && mode != 18 && mode != 19) || transition == null) return
+        program.setFloatsUniform("uMotionA", floatArrayOf(0f, 0f, 0f, 0f))
+        program.setFloatsUniform("uMotionB", floatArrayOf(0.5f, 0.5f, 0f, 0f))
+        if ((mode != 15 && mode != 7 && mode != 8 && mode != 4 && mode != 3 && mode != 14 && mode != 12 && mode != 13 && mode != 10 && mode != 5 && mode != 2 && mode != 16 && mode != 17 && mode != 18 && mode != 19 && mode != 21 && mode != 22 && mode != 23 && mode != 24) || transition == null) return
 
         val params = JSONObject(transition.sourceParametersJson)
         if (mode == 18) {
@@ -811,6 +834,72 @@ private class VitrineSceneShaderProgram(
             program.setFloatsUniform("uSourceMosaicWidths", FloatArray(4) { widths.getDouble(it).toFloat() })
             program.setFloatsUniform("uSourceMosaicRotations", FloatArray(4) { rotations.getDouble(it).toFloat() })
             program.setFloatsUniform("uSourceMosaicLast", floatArrayOf(widths.getDouble(4).toFloat(), rotations.getDouble(4).toFloat(), 0f, 0f))
+            return
+        }
+        if (mode == 21 || mode == 22 || mode == 23 || mode == 24) {
+            // Motion Design modes 21–24 (§3): params come from the profile via
+            // MotionPlanRewriter (motionParamsJson); every value has a
+            // deterministic default so an empty param set still renders the
+            // declared family identity. Light variant = cheaper same-identity
+            // rendering under a lower device ceiling (never a plain cut).
+            val mp = runCatching { JSONObject(transition.motionParamsJson) }.getOrNull() ?: JSONObject()
+            val duration = max(1, transition.durationFrames)
+            val u = ((frame - transition.startFrame).toFloat() / max(1, duration - 1))
+                .coerceIn(0f, 1f)
+            val q = TransitionGeometry.smoothstep(u)
+            val light = transition.motionVariant == "light"
+            val cx = mp.optDouble("center_x", 0.5).toFloat().coerceIn(0f, 1f)
+            val cy = mp.optDouble("center_y", 0.5).toFloat().coerceIn(0f, 1f)
+            if (mode == 21) {
+                // ZOOM_RADIAL: incoming scales from zoom_from to 1 around the
+                // centre; light variant drops the radial streak blur.
+                val zoomFrom = mp.optDouble("zoom_from", 0.55).toFloat().coerceIn(0.05f, 1f)
+                val streak = if (light) 0f else
+                    mp.optDouble("streak_blur", 0.02).toFloat().coerceIn(0f, 0.08f)
+                program.setFloatsUniform("uMotionA", floatArrayOf(q, zoomFrom, streak, 0f))
+                program.setFloatsUniform("uMotionB", floatArrayOf(cx, cy, 0f, 0f))
+                return
+            }
+            if (mode == 22) {
+                // ROTATING_MASK: rotating angular sweep with aperture widening
+                // to the full circle; rim tint via primaryColorHex (uTransColor0).
+                val turns = mp.optDouble("turns", 1.0).toFloat().coerceIn(0f, 4f)
+                val feather = mp.optDouble("feather", 0.03).toFloat().coerceIn(0.001f, 0.25f)
+                program.setFloatsUniform("uMotionA", floatArrayOf(q, turns, feather, 0f))
+                program.setFloatsUniform("uMotionB", floatArrayOf(cx, cy, 0f, 0f))
+                return
+            }
+            if (mode == 23) {
+                // RADIAL_BLUR: radial edge reveal with streaked samples near the
+                // edge — 12 taps standard / 5 taps light, identity preserved.
+                val blurStrength = mp.optDouble("blur_strength", 0.03).toFloat().coerceIn(0f, 0.12f)
+                val aspect = max(1, outWidth).toFloat() / max(1, outHeight).toFloat()
+                program.setFloatsUniform(
+                    "uMotionA", floatArrayOf(q, blurStrength, if (light) 0f else 1f, aspect)
+                )
+                program.setFloatsUniform("uMotionB", floatArrayOf(cx, cy, 0f, 0f))
+                return
+            }
+            // Mode 24 SELECTIVE_COLOR: feed the historical selective uniforms.
+            val angle = mp.optDouble("angle_degrees", 0.0).toFloat()
+            val featherPx = mp.optDouble("feather_px", 24.0).toFloat()
+            val tintOpacity = mp.optDouble("tint_opacity", 0.35).toFloat().coerceIn(0f, 1f)
+            program.setFloatsUniform("uSourceSelective", floatArrayOf(
+                q * 1.2f,
+                mp.optDouble("incoming_scale", 1.0).toFloat().coerceIn(0.05f, 4f),
+                mp.optDouble("base_saturation", 0.0).toFloat().coerceIn(0f, 1f),
+                mp.optDouble("final_saturation", 1.0).toFloat().coerceIn(0f, 1f)
+            ))
+            program.setFloatsUniform("uSourceSelectiveGeometry", floatArrayOf(
+                angle,
+                featherPx / max(1, outWidth).toFloat(),
+                featherPx / max(1, outHeight).toFloat(),
+                tintOpacity
+            ))
+            val tint = mp.optString("color_hex", transition.primaryColorHex).ifBlank { "#FFFFFF" }
+            program.setFloatsUniform("uSourceSelectiveColor", floatArrayOf(
+                rgbComponent(tint, 0), rgbComponent(tint, 1), rgbComponent(tint, 2), 1f
+            ))
             return
         }
         if (mode == 12) {
@@ -1197,6 +1286,8 @@ private class VitrineSceneShaderProgram(
             uniform vec4 uSourceSelective;
             uniform vec4 uSourceSelectiveGeometry;
             uniform vec4 uSourceSelectiveColor;
+            uniform vec4 uMotionA;
+            uniform vec4 uMotionB;
             uniform vec4 uSourcePanel;
             uniform vec4 uSourcePanelPhase;
             uniform vec4 uSourcePanelRows;
@@ -1578,6 +1669,108 @@ private class VitrineSceneShaderProgram(
                         1.0 - smoothstep(borderLocal.x - 0.002, borderLocal.x + 0.002, borderDist.x),
                         1.0 - smoothstep(borderLocal.y - 0.002, borderLocal.y + 0.002, borderDist.y)) * panelAlpha;
                     composed.rgb = mix(composed.rgb, uSplitColor.rgb, clamp(borderMask, 0.0, 1.0));
+                }
+                if (uSourceMode == 21) {
+                    // Motion ZOOM_RADIAL (ResolvedMotionPlan): the incoming frame
+                    // rushes from a reduced scale around the declared centre
+                    // over the outgoing hold frame; optional radial streaks.
+                    vec2 center = uMotionB.xy;
+                    float progress = clamp(uMotionA.x, 0.0, 1.0);
+                    float scale = mix(uMotionA.y, 1.0, progress);
+                    vec2 zoomUv = center + (topDownUv - center) / max(scale, 0.01);
+                    vec3 incFrame = sampleScenePixel(clamp(zoomUv, vec2(0.0), vec2(1.0))).rgb;
+                    float streak = uMotionA.z * (1.0 - progress);
+                    if (streak > 0.0005) {
+                        vec2 ray = zoomUv - center;
+                        vec2 dir = ray / max(length(ray), 0.0001);
+                        vec3 acc = incFrame;
+                        acc += sampleScenePixel(clamp(zoomUv + dir * streak, vec2(0.0), vec2(1.0))).rgb;
+                        acc += sampleScenePixel(clamp(zoomUv - dir * streak, vec2(0.0), vec2(1.0))).rgb;
+                        acc += sampleScenePixel(clamp(zoomUv + dir * streak * 0.5, vec2(0.0), vec2(1.0))).rgb;
+                        acc += sampleScenePixel(clamp(zoomUv - dir * streak * 0.5, vec2(0.0), vec2(1.0))).rgb;
+                        incFrame = acc / 5.0;
+                    }
+                    vec3 outFrame = sampleWhipSource(topDownUv, false).rgb;
+                    composed.rgb = mix(outFrame, incFrame, progress);
+                } else if (uSourceMode == 22) {
+                    // Motion ROTATING_MASK: a rotating angular sweep reveals the
+                    // incoming frame; the aperture widens to the full circle by
+                    // the last frame, with a tinted rim at the leading edge.
+                    vec2 center = uMotionB.xy;
+                    float progress = clamp(uMotionA.x, 0.0, 1.0);
+                    vec2 delta = topDownUv - center;
+                    float theta = atan(delta.y, delta.x) / 6.2831853 + 0.5;
+                    float hand = fract(progress * uMotionA.y);
+                    float behind = fract(hand - theta);
+                    float aperture = mix(0.06, 1.0, progress);
+                    float feather = max(uMotionA.z, 0.001);
+                    float reveal = 1.0 - smoothstep(aperture - feather, aperture + feather, behind);
+                    vec3 outFrame = sampleWhipSource(topDownUv, false).rgb;
+                    composed.rgb = mix(outFrame, incoming.rgb, clamp(reveal, 0.0, 1.0));
+                    float rim = 1.0 - smoothstep(0.0, feather * 1.5, abs(behind - aperture));
+                    float rimGate = step(0.001, progress) * step(progress, 0.999);
+                    composed.rgb = mix(composed.rgb, uTransColor0.rgb, clamp(rim, 0.0, 1.0) * 0.6 * rimGate);
+                } else if (uSourceMode == 23) {
+                    // Motion RADIAL_BLUR: incoming frame revealed by a radial
+                    // edge; near the edge samples streak along the radius
+                    // (12 taps standard / 5 taps light variant — same identity).
+                    vec2 center = uMotionB.xy;
+                    float aspect = max(uMotionA.w, 0.001);
+                    vec2 delta = (topDownUv - center) * vec2(aspect, 1.0);
+                    float dist = length(delta);
+                    vec2 corner = max(center, 1.0 - center) * vec2(aspect, 1.0);
+                    float far = length(corner) + 0.002;
+                    float edge = clamp(uMotionA.x, 0.0, 1.0) * far;
+                    vec3 incFrame = incoming.rgb;
+                    float band = 1.0 - smoothstep(0.0, 0.22 * far, abs(dist - edge));
+                    float blurAmt = uMotionA.y * band;
+                    if (blurAmt > 0.0005) {
+                        vec2 dir = delta / max(dist, 0.0001);
+                        if (uMotionA.z > 0.5) {
+                            vec3 acc = vec3(0.0);
+                            for (int i = 0; i < 12; i++) {
+                                float t = (float(i) / 11.0 - 0.5) * 2.0;
+                                acc += sampleScenePixel(clamp(topDownUv + dir * blurAmt * t, vec2(0.0), vec2(1.0))).rgb;
+                            }
+                            incFrame = acc / 12.0;
+                        } else {
+                            vec3 acc = incFrame;
+                            acc += sampleScenePixel(clamp(topDownUv + dir * blurAmt, vec2(0.0), vec2(1.0))).rgb;
+                            acc += sampleScenePixel(clamp(topDownUv - dir * blurAmt, vec2(0.0), vec2(1.0))).rgb;
+                            acc += sampleScenePixel(clamp(topDownUv + dir * blurAmt * 0.5, vec2(0.0), vec2(1.0))).rgb;
+                            acc += sampleScenePixel(clamp(topDownUv - dir * blurAmt * 0.5, vec2(0.0), vec2(1.0))).rgb;
+                            incFrame = acc / 5.0;
+                        }
+                    }
+                    vec3 outFrame = sampleWhipSource(topDownUv, false).rgb;
+                    composed.rgb = dist <= edge ? incFrame : outFrame;
+                } else if (uSourceMode == 24) {
+                    // Motion SELECTIVE_COLOR: outgoing frame desaturated (skin
+                    // tones preserved), incoming in full colour, revealed across
+                    // a feathered edge with an optional tint screen stripe.
+                    vec2 center = vec2(0.5, 0.5);
+                    float angle = uSourceSelectiveGeometry.x * 0.01745329252;
+                    vec2 delta = topDownUv - center;
+                    vec2 panelUv = vec2(delta.x * cos(angle) - delta.y * sin(angle), delta.x * sin(angle) + delta.y * cos(angle)) + center;
+                    float edge = -0.10 + uSourceSelective.x;
+                    float feather = max(max(uSourceSelectiveGeometry.y, uSourceSelectiveGeometry.z), 0.00001);
+                    float reveal = 1.0 - smoothstep(edge - feather, edge + feather, panelUv.x);
+                    vec2 sourceUv = center + (topDownUv - center) / max(uSourceSelective.y, 0.01);
+                    vec3 incColour = sampleScenePixel(clamp(sourceUv, vec2(0.0), vec2(1.0))).rgb;
+                    float incLum = dot(incColour, vec3(0.2126, 0.7152, 0.0722));
+                    incColour = mix(vec3(incLum), incColour, clamp(uSourceSelective.w, 0.0, 1.0));
+                    vec3 outFull = sampleWhipSource(topDownUv, false).rgb;
+                    float outCb = 0.5 - 0.168736 * outFull.r - 0.331264 * outFull.g + 0.5 * outFull.b;
+                    float outCr = 0.5 + 0.5 * outFull.r - 0.418688 * outFull.g - 0.081312 * outFull.b;
+                    bool skinTone = outFull.r > outFull.g && outFull.g > outFull.b &&
+                        outCb >= 0.32 && outCb <= 0.52 && outCr >= 0.35 && outCr <= 0.62;
+                    float outLum = dot(outFull, vec3(0.2126, 0.7152, 0.0722));
+                    vec3 outFrame = mix(vec3(outLum), outFull, clamp(uSourceSelective.z, 0.0, 1.0));
+                    if (skinTone) outFrame = outFull;
+                    composed.rgb = mix(outFrame, incColour, clamp(reveal, 0.0, 1.0));
+                    float stripe = 1.0 - smoothstep(feather, feather * 2.0, abs(panelUv.x - edge));
+                    vec3 tintScreen = 1.0 - (1.0 - composed.rgb) * (1.0 - uSourceSelectiveColor.rgb);
+                    composed.rgb = mix(composed.rgb, tintScreen, clamp(stripe * uSourceSelectiveGeometry.w, 0.0, 1.0));
                 }
                 if (uTransMode != 0) {
                     vec2 holdUv = clamp((vTexSamplingCoord - 0.5) / max(uHoldZoom, 0.01) + 0.5, 0.0, 1.0);
