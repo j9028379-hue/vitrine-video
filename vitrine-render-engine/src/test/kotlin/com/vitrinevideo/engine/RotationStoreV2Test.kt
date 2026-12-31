@@ -96,7 +96,8 @@ class RotationStoreV2Test {
         assertEquals(1, RotationStoreV2.nextPosition(0, 8))
         assertEquals(7, RotationStoreV2.nextPosition(6, 8))
         assertEquals(0, RotationStoreV2.nextPosition(7, 8))
-        assertEquals(1, RotationStoreV2.nextPosition(1, 3))
+        assertEquals(1, RotationStoreV2.nextPosition(0, 3))
+        assertEquals(2, RotationStoreV2.nextPosition(1, 3))
         assertThrows(IllegalArgumentException::class.java) { RotationStoreV2.nextPosition(null, 0) }
     }
 }
