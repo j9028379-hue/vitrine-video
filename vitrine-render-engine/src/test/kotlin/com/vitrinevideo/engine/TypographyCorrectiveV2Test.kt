@@ -298,7 +298,7 @@ class TypographyCorrectiveV2Test {
         assertEquals(14, split.durationFrames)
         val splitParams = JSONObject(split.sourceParametersJson)
         assertEquals(5, splitParams.getInt("panel_count"))
-        assertEquals(6, splitParams.getDouble("gap_px"), 0.001)
+        assertEquals(6.0, splitParams.getDouble("gap_px"), 0.001)
         assertEquals("#F7E9CF", splitParams.getString("border_color"))
         // Mode 20 : fondu fond S4 déclaré tel quel (overlay temporel).
         val fade = byFamily("R4_BACKGROUND_FADE_TO_BLACK")
