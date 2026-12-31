@@ -12,6 +12,7 @@ import com.vitrinevideo.engine.interpreter.TextEntryAnim
 import com.vitrinevideo.engine.interpreter.TextOverlaySpec
 import com.vitrinevideo.engine.timeline.TimelineEngine
 import com.vitrinevideo.engine.motion.MotionProfile
+import com.vitrinevideo.engine.motion.PriceBadge
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
@@ -710,12 +711,6 @@ class VitrineBitmapTextOverlay(
                     val a = if (parts.size >= 4) (parts[3] * 255.0).roundToInt().coerceIn(0, 255) else 255
                     return Color.argb(a, r, g, b)
                 }
-            }
-            return fallback
-        }
-    }
-}
- }
             }
             return fallback
         }
