@@ -93,69 +93,101 @@ object TextOverlapRepair {
             while (parent[c] != r) { val n = parent[c]; parent[c] = r; c = n }
             return r
         }
-        var anyConflict = false
-        for (i in candidates.indices) {
-            for (j in i + 1 until candidates.size) {
-                val a = candidates[i]; val b = candidates[j]
-                if (!timeOverlap(a, b) || !xOverlap(a, b)) continue
-                val overlap = minOf(bottom(a), bottom(b)) - maxOf(top(a), top(b))
-                if (overlap > 0f) {
-                    anyConflict = true
-                    val ra = find(i); val rb = find(j)
-                    if (ra != rb) parent[rb] = ra
-                }
-            }
+        fun union(i: Int, j: Int) {
+            val ra = find(i); val rb = find(j)
+            if (ra != rb) parent[rb] = ra
         }
-        if (!anyConflict) return windows
-
-        val shifts = HashMap<ResolvedTextWindow, Float>()
-        val heightPx = canvasHeightPx.toFloat()
-        candidates.withIndex().groupBy { find(it.index) }.values
-            .map { entries -> entries.map { it.value } }
-            .filter { it.size >= 2 }
-            .forEach { cluster ->
-                val ordered = cluster.sortedBy { top(it) }
-                val shift = HashMap<ResolvedTextWindow, Float>().apply {
-                    ordered.forEach { put(it, 0f) }
+        fun conflicts(shiftOf: (Int) -> Float): List<Pair<Int, Int>> {
+            val found = mutableListOf<Pair<Int, Int>>()
+            for (i in candidates.indices) {
+                for (j in i + 1 until candidates.size) {
+                    val a = candidates[i]; val b = candidates[j]
+                    if (!timeOverlap(a, b) || !xOverlap(a, b)) continue
+                    val overlap = minOf(bottom(a) + shiftOf(i), bottom(b) + shiftOf(j)) -
+                        maxOf(top(a) + shiftOf(i), top(b) + shiftOf(j))
+                    if (overlap > 0f) found += i to j
                 }
-                // Downward pass: each window just enough below its predecessor.
-                var prevBottom = Float.NEGATIVE_INFINITY
-                for (rw in ordered) {
-                    val effTop = top(rw) + shift.getValue(rw)
-                    if (effTop < prevBottom + MIN_GAP_PX) {
-                        shift[rw] = shift.getValue(rw) + (prevBottom + MIN_GAP_PX - effTop)
-                    }
-                    prevBottom = bottom(rw) + shift.getValue(rw)
-                }
-                // Upward pass when the cluster leaves the canvas at the bottom.
-                if (ordered.isNotEmpty() && bottom(ordered.last()) + shift.getValue(ordered.last()) > heightPx) {
-                    var nextTop = Float.POSITIVE_INFINITY
-                    for (rw in ordered.asReversed()) {
-                        var ns = shift.getValue(rw)
-                        val effBottom = bottom(rw) + ns
-                        if (effBottom > nextTop - MIN_GAP_PX) {
-                            ns -= effBottom - (nextTop - MIN_GAP_PX)
-                        }
-                        if (rw === ordered.last() && bottom(rw) + ns > heightPx) {
-                            ns -= bottom(rw) + ns - heightPx
-                        }
-                        shift[rw] = ns
-                        nextTop = top(rw) + ns
-                    }
-                }
-                // Final anchor: the first window never leaves the top edge.
-                val first = ordered.first()
-                val firstTop = top(first) + shift.getValue(first)
-                if (firstTop < 0f) {
-                    val d = -firstTop
-                    ordered.forEach { shift[it] = shift.getValue(it) + d }
-                }
-                shifts.putAll(shift)
             }
+            return found
+        }
+
+        val initialConflicts = conflicts { 0f }
+        if (initialConflicts.isEmpty()) return windows
+        initialConflicts.forEach { (i, j) -> union(i, j) }
+
+        val heightPx = canvasHeightPx.toFloat()
+        fun solveCluster(cluster: List<Int>): Map<Int, Float> {
+            val ordered = cluster.sortedBy { top(candidates[it]) }
+            val shift = HashMap<Int, Float>().apply { ordered.forEach { put(it, 0f) } }
+            // Downward pass: each window just enough below its predecessor.
+            var prevBottom = Float.NEGATIVE_INFINITY
+            for (index in ordered) {
+                val rw = candidates[index]
+                val effTop = top(rw) + shift.getValue(index)
+                if (effTop < prevBottom + MIN_GAP_PX) {
+                    shift[index] = shift.getValue(index) + (prevBottom + MIN_GAP_PX - effTop)
+                }
+                prevBottom = bottom(rw) + shift.getValue(index)
+            }
+            // Upward pass when the cluster leaves the canvas at the bottom.
+            val lastIndex = ordered.last()
+            if (bottom(candidates[lastIndex]) + shift.getValue(lastIndex) > heightPx) {
+                var nextTop = Float.POSITIVE_INFINITY
+                for (index in ordered.asReversed()) {
+                    val rw = candidates[index]
+                    var ns = shift.getValue(index)
+                    val effBottom = bottom(rw) + ns
+                    if (effBottom > nextTop - MIN_GAP_PX) {
+                        ns -= effBottom - (nextTop - MIN_GAP_PX)
+                    }
+                    if (index == lastIndex && bottom(rw) + ns > heightPx) {
+                        ns -= bottom(rw) + ns - heightPx
+                    }
+                    shift[index] = ns
+                    nextTop = top(rw) + ns
+                }
+            }
+            // Final anchor: the first window never leaves the top edge.
+            val firstIndex = ordered.first()
+            val firstTop = top(candidates[firstIndex]) + shift.getValue(firstIndex)
+            if (firstTop < 0f) {
+                val d = -firstTop
+                ordered.forEach { shift[it] = shift.getValue(it) + d }
+            }
+            return shift
+        }
+
+        // Displacing one cluster can push it into a neighbour that did not
+        // originally overlap (end-of-video stacks): merge such clusters and
+        // re-solve from the original boxes until no shifted conflict remains.
+        // Groups only ever merge, so this terminates within candidates.size rounds.
+        var shifts: Map<Int, Float> = emptyMap()
+        var rounds = 0
+        while (rounds <= candidates.size) {
+            rounds++
+            val solved = HashMap<Int, Float>()
+            candidates.indices.groupBy { find(it) }.values
+                .filter { it.size >= 2 }
+                .forEach { cluster -> solved.putAll(solveCluster(cluster)) }
+            shifts = solved
+            val remaining = conflicts { index -> shifts[index] ?: 0f }
+            if (remaining.isEmpty()) break
+            var mergedNew = false
+            remaining.forEach { (i, j) ->
+                if (find(i) != find(j)) {
+                    union(i, j)
+                    mergedNew = true
+                }
+            }
+            // Remaining conflicts inside one cluster mean the stack cannot
+            // fit vertically even with zero gaps: keep the best-effort shifts.
+            if (!mergedNew) break
+        }
 
         if (shifts.isEmpty()) return windows
+        val shiftByWindow = shifts.entries.associate { (index, value) -> candidates[index] to value }
         return windows.map { rw ->
-            val s = shifts[rw]
+            val s = shiftByWindow[rw]
             if (s != null && s != 0f) rw.copy(shiftYPx = s) else rw
         }
     }
