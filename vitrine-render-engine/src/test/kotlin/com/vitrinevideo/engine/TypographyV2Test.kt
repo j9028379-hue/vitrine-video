@@ -1,9 +1,9 @@
 package com.vitrinevideo.engine
 
+import com.vitrinevideo.engine.graphics/TypographyLegibilityPolicy
 import com.vitrinevideo.engine.graphics.ResolvedTextWindow
 import com.vitrinevideo.engine.graphics.TextFieldResolver
 import com.vitrinevideo.engine.graphics.TextOverlapRepair
-import com.vitrinevideo.engine.graphics/TypographyLegibilityPolicy
 import com.vitrinevideo.engine.interpreter.BandExportSpec
 import com.vitrinevideo.engine.interpreter.ContratCandidatParser
 import com.vitrinevideo.engine.interpreter.TextEntryAnim
