@@ -30,6 +30,14 @@ object BeautyCameraPromptCustomizer {
         "Show the final result of the service on the same person or area. Present it clearly until the end."
     )
 
+    /**
+     * V21.2 corrective — l'overlay caméra masque le paragraphe de consigne
+     * exclusivement pour les neuf identités du secteur Beauty (Coiffure et Beauté).
+     * Les secteurs Commerce et Restauration conservent leur affichage actuel.
+     */
+    fun shouldHideCameraPrompt(templateId: String): Boolean =
+        BeautyTemplatePackageBinding.isBeautySession(templateId)
+
     /** Consigne professionnelle Beauty pour une identité, une scène et une langue donnés. */
     fun promptFor(beautySessionId: String, sceneIndex: Int, french: Boolean): String {
         require(BeautyTemplatePackageBinding.isBeautySession(beautySessionId)) {

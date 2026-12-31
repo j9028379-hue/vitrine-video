@@ -1823,6 +1823,12 @@ class MainActivity : AppCompatActivity() {
 
         val spec = getSceneGuideSpec(sceneIndex)
         camSceneBadge.text = if (fr()) "Scène ${sceneIndex + 1} / 4" else "Scene ${sceneIndex + 1} / 4"
+        // V21.2 corrective — secteur Beauty uniquement : masquer le texte explicatif
+        // de l'overlay caméra (GONE), sans toucher aux données du guide ni aux
+        // autres éléments de l'écran. Commerce et Restauration sont inchangés.
+        camPromptText.visibility = if (com.vitrinevideo.app.flow.BeautyCameraPromptCustomizer
+                .shouldHideCameraPrompt(sessionManager.templateId)
+        ) View.GONE else View.VISIBLE
         camPromptText.text = spec.onScreenPrompt
         camTimerText.text = "00:00 / 00:${spec.durationSec.toString().padStart(2, '0')}"
         camProgressBar.progress = 0
