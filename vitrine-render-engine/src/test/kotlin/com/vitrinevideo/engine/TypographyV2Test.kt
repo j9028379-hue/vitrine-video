@@ -4,7 +4,6 @@ import com.vitrinevideo.engine.graphics.ResolvedTextWindow
 import com.vitrinevideo.engine.graphics.TextFieldResolver
 import com.vitrinevideo.engine.graphics.TextOverlapRepair
 import com.vitrinevideo.engine.graphics/TypographyLegibilityPolicy
-import com.vitrinevideo.engine.graphics.TypographyRole
 import com.vitrinevideo.engine.interpreter.BandExportSpec
 import com.vitrinevideo.engine.interpreter.ContratCandidatParser
 import com.vitrinevideo.engine.interpreter.TextEntryAnim
@@ -130,21 +129,21 @@ class TypographyV2Test {
 
     @Test
     fun rolesAreDerivedFromContractDataOnly() {
-        assertEquals(TypographyRole.PHONE, TypographyLegibilityPolicy.roleOf(window("whatsapp")))
-        assertEquals(TypographyRole.PHONE, TypographyLegibilityPolicy.roleOf(window("numero")))
-        assertEquals(TypographyRole.PRICE, TypographyLegibilityPolicy.roleOf(window("texte", textKind = "prix")))
-        assertEquals(TypographyRole.PROMOTION, TypographyLegibilityPolicy.roleOf(window("texte", textKind = "annonce")))
-        assertEquals(TypographyRole.TITLE, TypographyLegibilityPolicy.roleOf(window("texte", textKind = "detail")))
+        assertEquals(com.vitrinevideo.engine.graphics.TypographyRole.PHONE, TypographyLegibilityPolicy.roleOf(window("whatsapp")))
+        assertEquals(com.vitrinevideo.engine.graphics.TypographyRole.PHONE, TypographyLegibilityPolicy.roleOf(window("numero")))
+        assertEquals(com.vitrinevideo.engine.graphics.TypographyRole.PRICE, TypographyLegibilityPolicy.roleOf(window("texte", textKind = "prix")))
+        assertEquals(com.vitrinevideo.engine.graphics.TypographyRole.PROMOTION, TypographyLegibilityPolicy.roleOf(window("texte", textKind = "annonce")))
+        assertEquals(com.vitrinevideo.engine.graphics.TypographyRole.TITLE, TypographyLegibilityPolicy.roleOf(window("texte", textKind = "detail")))
         assertEquals(
-            TypographyRole.CALL_TO_ACTION,
+            com.vitrinevideo.engine.graphics.TypographyRole.CALL_TO_ACTION,
             TypographyLegibilityPolicy.roleOf(window("cta", templateLines = listOf("COMMANDER MAINTENANT")))
         )
         // Un modèle avec placeholder n'est pas du texte fixe : aucun rôle inventé.
         assertEquals(
-            TypographyRole.UNKNOWN,
+            com.vitrinevideo.engine.graphics.TypographyRole.UNKNOWN,
             TypographyLegibilityPolicy.roleOf(window("produit_libre", templateLines = listOf("{produit}")))
         )
-        assertEquals(TypographyRole.UNKNOWN, TypographyLegibilityPolicy.roleOf(window("champ_inconnu")))
+        assertEquals(com.vitrinevideo.engine.graphics.TypographyRole.UNKNOWN, TypographyLegibilityPolicy.roleOf(window("champ_inconnu")))
     }
 
     @Test
