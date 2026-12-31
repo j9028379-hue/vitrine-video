@@ -29,7 +29,7 @@ import java.util.zip.ZipFile
  * moteur 18/19 viennent d'être implémentés (mode 20 couvert par l'overlay
  * temporel, matte sujet non déclaré de façon fiable).
  */
-class TypographyV2Test {
+class TypographyCorrectiveV2Test {
 
     private val fakeMeasure: (String, Float) -> Float = { text, size -> text.length * size * 0.52f }
 
