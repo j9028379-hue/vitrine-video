@@ -1,0 +1,79 @@
+{
+  "motion_profile": {
+    "package_id": "COMMERCE-T3",
+    "version": "1.0.0",
+    "palette": {
+      "price_orange": "#F06B2D",
+      "cream": "#FFF8EE"
+    },
+    "price_badge": {
+      "enabled": true,
+      "shape": "angled_ribbon",
+      "background_hex": "#F06B2D",
+      "background_role": "price_orange",
+      "text_hex": "#FFFFFF",
+      "shear_factor": 0.35,
+      "shadow": true,
+      "currency_attached": true,
+      "reveal": "masked_digit_assembly"
+    },
+    "product_title": {
+      "style": "contract",
+      "slight_rotation_deg": -3.0,
+      "reveal": "contract"
+    },
+    "text_reveal": {
+      "price_mode": "block_masked",
+      "phone_mode": "block_masked"
+    },
+    "finale": {
+      "strategy": "scene_end"
+    },
+    "transitions": [
+      {
+        "id": "ct3_zoom_produit",
+        "family": "ZOOM_RADIAL",
+        "performance_class": "P1",
+        "evidence_level": 2,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 180,
+        "end_frame_exclusive": 198
+      },
+      {
+        "id": "ct3_mosaique_4x3",
+        "family": "TILES",
+        "performance_class": "P1",
+        "evidence_level": 2,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 420,
+        "end_frame_exclusive": 436,
+        "params": {
+          "cols": 4.0,
+          "rows": 3.0
+        }
+      },
+      {
+        "id": "ct3_panneaux",
+        "family": "PANELS",
+        "performance_class": "P1",
+        "evidence_level": 2,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 470,
+        "end_frame_exclusive": 488
+      },
+      {
+        "id": "ct3_ruban_diagonal",
+        "family": "DIAGONAL_WIPE",
+        "performance_class": "P1",
+        "evidence_level": 2,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 630,
+        "end_frame_exclusive": 644,
+        "color_hex": "#F06B2D"
+      }
+    ],
+    "notes": {
+      "windows": "fenetres candidates du rapport d'audit, validees contre le RenderPlan au registre; aucune fenetre hors plan n'est declenchee"
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "motion_profile": {
+    "package_id": "COMMERCE-T1",
+    "version": "1.0.0",
+    "palette": {
+      "price_orange": "#EE6A26",
+      "ink_ivory": "#FFF5E0",
+      "relief_brown": "#2D1C15"
+    },
+    "price_badge": {
+      "enabled": true,
+      "shape": "angled_ribbon",
+      "background_hex": "#EE6A26",
+      "background_role": "price_orange",
+      "text_hex": "#FFFFFF",
+      "shear_factor": 0.35,
+      "shadow": true,
+      "currency_attached": true,
+      "reveal": "masked_digit_assembly"
+    },
+    "product_title": {
+      "style": "contract",
+      "slight_rotation_deg": -3.0,
+      "reveal": "contract"
+    },
+    "text_reveal": {
+      "price_mode": "block_masked",
+      "phone_mode": "block_masked"
+    },
+    "finale": {
+      "strategy": "lamelles_fermeture"
+    },
+    "transitions": [
+      {
+        "id": "ct1_A_lamelles_cercle",
+        "family": "PANELS",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "contract_motif": "A",
+        "start_frame": 0,
+        "end_frame_exclusive": 44
+      },
+      {
+        "id": "ct1_B_eclat",
+        "family": "FLASH",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "contract_motif": "B",
+        "start_frame": 86,
+        "end_frame_exclusive": 98
+      },
+      {
+        "id": "ct1_C_papier_oblique",
+        "family": "MASK_GEOMETRIC",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "contract_motif": "C",
+        "start_frame": 174,
+        "end_frame_exclusive": 188
+      },
+      {
+        "id": "ct1_D_poussee_voile",
+        "family": "SOFT_BLEND",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "contract_motif": "D",
+        "start_frame": 300,
+        "end_frame_exclusive": 316
+      },
+      {
+        "id": "ct1_E_fente",
+        "family": "MASK_GEOMETRIC",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "contract_motif": "E",
+        "start_frame": 412,
+        "end_frame_exclusive": 436
+      },
+      {
+        "id": "ct1_F_tranche_carte",
+        "family": "PANELS",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "contract_motif": "F",
+        "start_frame": 513,
+        "end_frame_exclusive": 543
+      },
+      {
+        "id": "ct1_G_bande_oblique",
+        "family": "DIAGONAL_WIPE",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "contract_motif": "G",
+        "start_frame": 626,
+        "end_frame_exclusive": 666
+      },
+      {
+        "id": "ct1_H_fermeture",
+        "family": "FINALE",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "contract_motif": "H",
+        "start_frame": 879,
+        "end_frame_exclusive": 900
+      }
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "motion_profile": {
+    "package_id": "COMMERCE-T4",
+    "version": "1.0.0",
+    "palette": {
+      "price_orange": "#F06B2D",
+      "electric_blue": "#6C87FF",
+      "night": "#090A11"
+    },
+    "price_badge": {
+      "enabled": true,
+      "shape": "angled_ribbon",
+      "background_hex": "#F06B2D",
+      "background_role": "price_orange",
+      "text_hex": "#FFFFFF",
+      "shear_factor": 0.35,
+      "shadow": true,
+      "currency_attached": true,
+      "reveal": "masked_digit_assembly"
+    },
+    "product_title": {
+      "style": "contract",
+      "slight_rotation_deg": -2.0,
+      "reveal": "contract"
+    },
+    "text_reveal": {
+      "price_mode": "block_masked",
+      "phone_mode": "block_masked"
+    },
+    "finale": {
+      "strategy": "scene_end"
+    },
+    "transitions": [
+      {
+        "id": "ct4_coupes_franches",
+        "family": "HARD_CUT",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "contract_transition": "CUT",
+        "start_frame": 0,
+        "end_frame_exclusive": 180
+      },
+      {
+        "id": "ct4_bandes_diagonales",
+        "family": "DIAGONAL_WIPE",
+        "performance_class": "P1",
+        "evidence_level": 2,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 180,
+        "end_frame_exclusive": 420
+      }
+    ]
+  }
+}

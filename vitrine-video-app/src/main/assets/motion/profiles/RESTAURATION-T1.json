@@ -1,0 +1,61 @@
+{
+  "motion_profile": {
+    "package_id": "RESTAURATION-T1",
+    "version": "1.0.0",
+    "palette": {
+      "price_orange": "#EE6A26",
+      "amber": "#F2B65E",
+      "ivory": "#FBF7EE",
+      "whatsapp_green": "#25D366"
+    },
+    "price_badge": {
+      "enabled": true,
+      "shape": "angled_ribbon",
+      "background_hex": "#EE6A26",
+      "background_role": "price_orange",
+      "text_hex": "#FFFFFF",
+      "shear_factor": 0.35,
+      "shadow": true,
+      "currency_attached": true,
+      "reveal": "masked_digit_assembly"
+    },
+    "product_title": {
+      "style": "contract",
+      "slight_rotation_deg": -3.0,
+      "reveal": "contract"
+    },
+    "text_reveal": {
+      "price_mode": "block_masked",
+      "phone_mode": "block_masked"
+    },
+    "finale": {
+      "strategy": "freeze_cta"
+    },
+    "transitions": [
+      {
+        "id": "rt1_zooms",
+        "family": "ZOOM_RADIAL",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT"
+      },
+      {
+        "id": "rt1_voiles",
+        "family": "VEIL",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT"
+      },
+      {
+        "id": "rt1_flou",
+        "family": "RADIAL_BLUR",
+        "performance_class": "P2",
+        "evidence_level": 5,
+        "fallback_family": "SOFT_BLEND"
+      }
+    ],
+    "notes": {
+      "source_effect_events": "13 evenements source non parses par le moteur: non actives ici (comportement historique conserve)"
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "motion_profile": {
+    "package_id": "BEAUTE-T1",
+    "version": "1.0.0",
+    "palette": {
+      "price_green": "#0B9466",
+      "pine": "#08553F",
+      "deep": "#062629",
+      "mint": "#BDF4D8",
+      "light": "#40D6A1"
+    },
+    "price_badge": {
+      "enabled": true,
+      "shape": "angled_ribbon",
+      "background_hex": "#0B9466",
+      "background_role": "price_green",
+      "text_hex": "#FFFFFF",
+      "shear_factor": 0.35,
+      "shadow": true,
+      "currency_attached": true,
+      "reveal": "masked_digit_assembly"
+    },
+    "product_title": {
+      "style": "elegant_portrait",
+      "slight_rotation_deg": 0.0,
+      "reveal": "contract"
+    },
+    "text_reveal": {
+      "price_mode": "block_masked",
+      "phone_mode": "block_masked"
+    },
+    "finale": {
+      "strategy": "scene_end"
+    },
+    "transitions": [
+      {
+        "id": "beaute_split_slide",
+        "family": "PANELS",
+        "performance_class": "P1",
+        "evidence_level": 3,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 42,
+        "end_frame_exclusive": 60
+      },
+      {
+        "id": "beaute_iris_vert",
+        "family": "ROTATING_MASK",
+        "performance_class": "P1",
+        "evidence_level": 3,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 150,
+        "end_frame_exclusive": 162,
+        "color_hex": "#40D6A1"
+      },
+      {
+        "id": "beaute_coupe_geste",
+        "family": "HARD_CUT",
+        "performance_class": "P0",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "contract_transition": "CUT",
+        "start_frame": 214,
+        "end_frame_exclusive": 282
+      },
+      {
+        "id": "beaute_zoom_doux",
+        "family": "ZOOM_RADIAL",
+        "performance_class": "P1",
+        "evidence_level": 3,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 0,
+        "end_frame_exclusive": 150
+      }
+    ],
+    "notes": {
+      "fonts": "Manrope/IBM Plex Mono declares dans design.fonts mais absents des assets: non remplaces silencieusement (voir matrice de couverture)",
+      "identities": "BEAUTE-COIFFEUR-T1/T2/T4, BEAUTE-COIFFEUSE-T1/T2/T4, BEAUTE-ESTHETICIENNE-T1/T2/T4 (un package, neuf identites)"
+    }
+  }
+}

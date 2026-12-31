@@ -1,0 +1,202 @@
+{
+  "motion_profile": {
+    "package_id": "RESTAURATION-T3",
+    "version": "1.0.0",
+    "palette": {
+      "ruban": "#F3D77B",
+      "flash": "#F06B2D",
+      "bloom": "#FFF5DB",
+      "accent": "#F47A24",
+      "price_orange": "#F06B2D"
+    },
+    "price_badge": {
+      "enabled": true,
+      "shape": "angled_ribbon",
+      "background_hex": "#F06B2D",
+      "background_role": "price_orange",
+      "text_hex": "#FFFFFF",
+      "shear_factor": 0.35,
+      "shadow": true,
+      "currency_attached": true,
+      "reveal": "masked_digit_assembly"
+    },
+    "product_title": {
+      "style": "contract",
+      "slight_rotation_deg": -4.0,
+      "reveal": "contract"
+    },
+    "text_reveal": {
+      "price_mode": "block_masked",
+      "phone_mode": "block_masked"
+    },
+    "finale": {
+      "strategy": "background_dim_never_black",
+      "params": {
+        "hero_opacity_min": 1.0,
+        "cta_opacity_min": 1.0,
+        "full_black_allowed": 0.0
+      }
+    },
+    "transitions": [
+      {
+        "id": "E01_tiles",
+        "family": "TILES",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 0,
+        "end_frame_exclusive": 18
+      },
+      {
+        "id": "E02_ruban_fleche",
+        "family": "MASK_GEOMETRIC",
+        "performance_class": "P1",
+        "evidence_level": 3,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 18,
+        "end_frame_exclusive": 36,
+        "color_hex": "#F3D77B"
+      },
+      {
+        "id": "E03_zoom_radial",
+        "family": "ZOOM_RADIAL",
+        "performance_class": "P1",
+        "evidence_level": 3,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 78,
+        "end_frame_exclusive": 87
+      },
+      {
+        "id": "E04_flash_orange",
+        "family": "FLASH",
+        "performance_class": "P1",
+        "evidence_level": 3,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 171,
+        "end_frame_exclusive": 180,
+        "color_hex": "#F06B2D"
+      },
+      {
+        "id": "E05_coupe_action",
+        "family": "HARD_CUT",
+        "performance_class": "P0",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 224,
+        "end_frame_exclusive": 226
+      },
+      {
+        "id": "E06_couleur_selective",
+        "family": "SELECTIVE_COLOR",
+        "performance_class": "P1",
+        "evidence_level": 3,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 252,
+        "end_frame_exclusive": 264,
+        "color_hex": "#F47A24"
+      },
+      {
+        "id": "E07_flash",
+        "family": "FLASH",
+        "performance_class": "P1",
+        "evidence_level": 3,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 303,
+        "end_frame_exclusive": 313
+      },
+      {
+        "id": "E08_fondu_doux",
+        "family": "SOFT_BLEND",
+        "performance_class": "P1",
+        "evidence_level": 3,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 344,
+        "end_frame_exclusive": 354
+      },
+      {
+        "id": "E09_flash",
+        "family": "FLASH",
+        "performance_class": "P1",
+        "evidence_level": 3,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 374,
+        "end_frame_exclusive": 384
+      },
+      {
+        "id": "E10_mosaique",
+        "family": "TILES",
+        "performance_class": "P1",
+        "evidence_level": 3,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 408,
+        "end_frame_exclusive": 420
+      },
+      {
+        "id": "E11_multipanneaux",
+        "family": "PANELS",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 453,
+        "end_frame_exclusive": 467
+      },
+      {
+        "id": "E12_masque_rotatif",
+        "family": "ROTATING_MASK",
+        "performance_class": "P1",
+        "evidence_level": 3,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 540,
+        "end_frame_exclusive": 552
+      },
+      {
+        "id": "E13_flou_radial",
+        "family": "RADIAL_BLUR",
+        "performance_class": "P2",
+        "evidence_level": 3,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 617,
+        "end_frame_exclusive": 630
+      },
+      {
+        "id": "E14_whip_zoom",
+        "family": "WHIP",
+        "performance_class": "P1",
+        "evidence_level": 3,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 699,
+        "end_frame_exclusive": 711
+      },
+      {
+        "id": "E15_panneaux_coupe",
+        "family": "PANELS",
+        "performance_class": "P1",
+        "evidence_level": 3,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 768,
+        "end_frame_exclusive": 782
+      },
+      {
+        "id": "E16_wipe_diagonal",
+        "family": "DIAGONAL_WIPE",
+        "performance_class": "P1",
+        "evidence_level": 3,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 824,
+        "end_frame_exclusive": 841
+      },
+      {
+        "id": "E17_assombrissement_fond",
+        "family": "VEIL",
+        "performance_class": "P1",
+        "evidence_level": 3,
+        "fallback_family": "HARD_CUT",
+        "start_frame": 885,
+        "end_frame_exclusive": 900
+      }
+    ],
+    "notes": {
+      "transition_timeline_approved": "false (etat du contrat maitre preserve: qualite creative du fondateur, valeurs numeriques candidates moteur)"
+    }
+  }
+}

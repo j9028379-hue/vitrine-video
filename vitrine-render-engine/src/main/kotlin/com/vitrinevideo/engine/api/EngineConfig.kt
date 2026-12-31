@@ -14,5 +14,7 @@ data class EngineConfig(
     val durationToleranceSec: Double = 0.25,
     val cleanTempOnStart: Boolean = true,
     /** Phase 0 Motion Design : mesure locale des durées de rendu. Désactivée par défaut (comportement antérieur strict). */
-    val renderTimingEnabled: Boolean = false
+    val renderTimingEnabled: Boolean = false,
+    /** Plafond Motion Design par defaut : P2 reste desactive sans mesure physique. */
+    val motionPerformanceCeiling: String = "P1"
 )

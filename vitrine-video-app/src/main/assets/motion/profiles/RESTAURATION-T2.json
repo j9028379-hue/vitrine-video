@@ -1,0 +1,96 @@
+{
+  "motion_profile": {
+    "package_id": "RESTAURATION-T2",
+    "version": "1.0.0",
+    "palette": {
+      "price_orange": "#F06B2D",
+      "ivory": "#FFFAEB",
+      "relief_brown": "#2D1C15"
+    },
+    "price_badge": {
+      "enabled": true,
+      "shape": "angled_ribbon",
+      "background_hex": "#F06B2D",
+      "background_role": "price_orange",
+      "text_hex": "#FFFFFF",
+      "shear_factor": 0.35,
+      "shadow": true,
+      "currency_attached": true,
+      "reveal": "masked_digit_assembly"
+    },
+    "product_title": {
+      "style": "contract",
+      "slight_rotation_deg": -4.0,
+      "reveal": "contract"
+    },
+    "text_reveal": {
+      "price_mode": "block_masked",
+      "phone_mode": "block_masked"
+    },
+    "finale": {
+      "strategy": "scene_end"
+    },
+    "transitions": [
+      {
+        "id": "rt2_T01_bande_oblique",
+        "family": "DIAGONAL_WIPE",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "contract_transition": "BANDE_OBLIQUE_RECUL",
+        "start_frame": 0,
+        "end_frame_exclusive": 13
+      },
+      {
+        "id": "rt2_T02_fenetre_centrale",
+        "family": "PANELS",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "contract_transition": "CASE_VERS_PLEIN_CADRE",
+        "start_frame": 174,
+        "end_frame_exclusive": 186
+      },
+      {
+        "id": "rt2_T03_flash_chaud",
+        "family": "FLASH",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "contract_transition": "ECLAT_COLORE",
+        "start_frame": 294,
+        "end_frame_exclusive": 306
+      },
+      {
+        "id": "rt2_T04_volets_obliques",
+        "family": "PANELS",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "contract_transition": "LAMELLES_OUVERTURE",
+        "start_frame": 414,
+        "end_frame_exclusive": 426
+      },
+      {
+        "id": "rt2_T05_bandes_horizontales",
+        "family": "MASK_GEOMETRIC",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "contract_transition": "FENTE_HORIZONTALE",
+        "start_frame": 519,
+        "end_frame_exclusive": 531
+      },
+      {
+        "id": "rt2_T06_diagonal_couleur",
+        "family": "DIAGONAL_WIPE",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "contract_transition": "BALAYAGE_DIAGONAL",
+        "start_frame": 624,
+        "end_frame_exclusive": 636
+      }
+    ]
+  }
+}

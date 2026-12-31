@@ -1,0 +1,68 @@
+{
+  "motion_profile": {
+    "package_id": "RESTAURATION-T5",
+    "version": "1.0.0",
+    "palette": {
+      "price_orange": "#F06B2D",
+      "ivory": "#FFFFFF"
+    },
+    "price_badge": {
+      "enabled": true,
+      "shape": "angled_ribbon",
+      "background_hex": "#F06B2D",
+      "background_role": "price_orange",
+      "text_hex": "#FFFFFF",
+      "shear_factor": 0.35,
+      "shadow": true,
+      "currency_attached": true,
+      "reveal": "masked_digit_assembly"
+    },
+    "product_title": {
+      "style": "serif_sobre",
+      "slight_rotation_deg": 0.0,
+      "reveal": "contract"
+    },
+    "text_reveal": {
+      "price_mode": "block_masked",
+      "phone_mode": "block_masked"
+    },
+    "finale": {
+      "strategy": "scene_end"
+    },
+    "transitions": [
+      {
+        "id": "rt5_swipe_gauche",
+        "family": "WHIP",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "contract_motif": "T5L",
+        "contract_transition": "WIPE_DIRECTIONNEL",
+        "start_frame": 176,
+        "end_frame_exclusive": 184
+      },
+      {
+        "id": "rt5_whip_droite",
+        "family": "WHIP",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "contract_motif": "T5R",
+        "contract_transition": "WIPE_DIRECTIONNEL",
+        "start_frame": 416,
+        "end_frame_exclusive": 424
+      },
+      {
+        "id": "rt5_swipe_final",
+        "family": "WHIP",
+        "performance_class": "P1",
+        "evidence_level": 5,
+        "fallback_family": "HARD_CUT",
+        "contract_motif": "T5LF",
+        "contract_transition": "WIPE_DIRECTIONNEL",
+        "start_frame": 626,
+        "end_frame_exclusive": 634
+      }
+    ]
+  }
+}

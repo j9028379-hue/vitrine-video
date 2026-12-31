@@ -105,7 +105,15 @@ object ContratCandidatParser {
             val interval = effect.getJSONArray("sortie_s")
             val start = (interval.getDouble(0) * fps).roundToInt()
             val end = (interval.getDouble(1) * fps).roundToInt()
-            val type = when (motif.uppercase()) {
+            // Type moteur explicite du contrat (ex. RESTAURATION-T2) : il prime sur le
+            // code motif historique, qui reste le repli des contrats sans declaration.
+            val declaredType = effect.optString("transition_moteur", "").trim()
+            val type = if (declaredType.isNotEmpty()) {
+                TransitionType.values().firstOrNull {
+                    it.name.equals(declaredType, ignoreCase = true) ||
+                        it.wireName.equals(declaredType, ignoreCase = true)
+                } ?: throw IllegalArgumentException("transition_moteur inconnu: $declaredType")
+            } else when (motif.uppercase()) {
                 "Q" -> TransitionType.QUATRE_VOLETS
                 "DIA" -> TransitionType.BALAYAGE_DIAGONAL
                 "PUSH" -> TransitionType.POUSSEE_VOILE
