@@ -60,7 +60,7 @@ class ProductionProvenanceTest {
     fun captureHashesAreAttachedToTheProductionRow() {
         val (ledger, coordinator, loader) = harness(RotationCoordinator.Mode.COMMERCIAL)
         val prepared = coordinator.prepare(
-            "COMMERCE-T1", "creation-prov-2", RotationTestFixtures.filledResponses(), loader
+            "COMMERCE-T1", "creation-prov-2", RotationTestFixtures.filledResponses(), loader, applyResponses = { }
         )!!
         val hashes = listOf("a".repeat(64), "b".repeat(64), "c".repeat(64), "d".repeat(64))
         coordinator.attachCaptureHashes(prepared, hashes)
@@ -71,7 +71,7 @@ class ProductionProvenanceTest {
     fun beautyProductionKeepsSessionIdentityAndCanonicalProfileSeparate() {
         val (ledger, coordinator, loader) = harness(RotationCoordinator.Mode.FOUNDER_QA)
         val prepared = coordinator.prepare(
-            "BEAUTE-COIFFEUR-T1", "creation-prov-3", RotationTestFixtures.filledResponses(), loader
+            "BEAUTE-COIFFEUR-T1", "creation-prov-3", RotationTestFixtures.filledResponses(), loader, applyResponses = { }
         )!!
 
         val row = ledger.productions.getValue(prepared.productionId)
@@ -89,16 +89,16 @@ class ProductionProvenanceTest {
     fun openProductionLookupIsScopedByCreationNotByTarget() {
         val (ledger, coordinator, loader) = harness(RotationCoordinator.Mode.FOUNDER_QA)
         val first = coordinator.prepare(
-            "COMMERCE-T3", "creation-prov-4", RotationTestFixtures.filledResponses(), loader
+            "COMMERCE-T3", "creation-prov-4", RotationTestFixtures.filledResponses(), loader, applyResponses = { }
         )!!
         // Même création : reprise du même choix gelé.
         val resumed = coordinator.prepare(
-            "COMMERCE-T3", "creation-prov-4", RotationTestFixtures.filledResponses(), loader
+            "COMMERCE-T3", "creation-prov-4", RotationTestFixtures.filledResponses(), loader, applyResponses = { }
         )!!
         assertEquals(first.productionId, resumed.productionId)
         // Autre création : nouvelle production, indépendante.
         val other = coordinator.prepare(
-            "COMMERCE-T3", "creation-prov-5", RotationTestFixtures.filledResponses(), loader
+            "COMMERCE-T3", "creation-prov-5", RotationTestFixtures.filledResponses(), loader, applyResponses = { }
         )!!
         assertTrue(other.productionId != first.productionId)
         assertEquals(2, ledger.productions.size)

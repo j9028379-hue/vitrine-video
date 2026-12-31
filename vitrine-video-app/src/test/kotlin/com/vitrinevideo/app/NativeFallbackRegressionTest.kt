@@ -3,6 +3,7 @@ package com.vitrinevideo.app
 import com.vitrinevideo.app.flow.RotationCoordinator
 import com.vitrinevideo.app.flow.RotationProfiles
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
