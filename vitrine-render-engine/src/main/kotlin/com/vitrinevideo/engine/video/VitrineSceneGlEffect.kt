@@ -625,7 +625,7 @@ private class VitrineSceneShaderProgram(
         program.setFloatsUniform("uSplitColor", floatArrayOf(0f, 0f, 0f, 0f))
         program.setFloatsUniform("uMotionA", floatArrayOf(0f, 0f, 0f, 0f))
         program.setFloatsUniform("uMotionB", floatArrayOf(0.5f, 0.5f, 0f, 0f))
-        if ((mode != 15 && mode != 7 && mode != 8 && mode != 4 && mode != 3 && mode != 14 && mode != 12 && mode != 13 && mode != 10 && mode != 5 && mode != 2 && mode != 16 && mode != 17 && mode != 18 && mode != 19 && mode != 21 && mode != 22 && mode != 23 && mode != 24) || transition == null) return
+        if ((mode != 15 && mode != 7 && mode != 8 && mode != 4 && mode != 3 && mode != 14 && mode != 12 && mode != 13 && mode != 10 && mode != 5 && mode != 2 && mode != 16 && mode != 17 && mode != 18 && mode != 19 && mode != 21 && mode != 22 && mode != 23 && mode != 24 && mode != 25 && mode != 26 && mode != 27 && mode != 28) || transition == null) return
 
         val params = JSONObject(transition.sourceParametersJson)
         if (mode == 18) {
@@ -836,7 +836,7 @@ private class VitrineSceneShaderProgram(
             program.setFloatsUniform("uSourceMosaicLast", floatArrayOf(widths.getDouble(4).toFloat(), rotations.getDouble(4).toFloat(), 0f, 0f))
             return
         }
-        if (mode == 21 || mode == 22 || mode == 23 || mode == 24) {
+        if (mode == 21 || mode == 22 || mode == 23 || mode == 24 || mode == 25 || mode == 26 || mode == 27 || mode == 28) {
             // Motion Design modes 21–24 (§3): params come from the profile via
             // MotionPlanRewriter (motionParamsJson); every value has a
             // deterministic default so an empty param set still renders the
@@ -877,6 +877,38 @@ private class VitrineSceneShaderProgram(
                 program.setFloatsUniform(
                     "uMotionA", floatArrayOf(q, blurStrength, if (light) 0f else 1f, aspect)
                 )
+                program.setFloatsUniform("uMotionB", floatArrayOf(cx, cy, 0f, 0f))
+                return
+            }
+            if (mode == 25) {
+                // DIAGONAL_WIPE: slanted sweep edge, accent band, darkened tail.
+                val slant = mp.optDouble("slant", 0.55).toFloat().coerceIn(-1.5f, 1.5f)
+                val bandNorm = (mp.optDouble("band_px", 10.0) / max(1, outWidth)).toFloat().coerceIn(0f, 0.1f)
+                val darken = mp.optDouble("tail_darken", 0.25).toFloat().coerceIn(0f, 0.8f)
+                program.setFloatsUniform("uMotionA", floatArrayOf(q, slant, bandNorm, darken))
+                program.setFloatsUniform("uMotionB", floatArrayOf(cx, cy, 0f, 0f))
+                return
+            }
+            if (mode == 26) {
+                // MASK_GEOMETRIC: rect expanding from the declared centre.
+                val feather = mp.optDouble("feather", 0.02).toFloat().coerceIn(0.001f, 0.08f)
+                program.setFloatsUniform("uMotionA", floatArrayOf(q, 0f, feather, 0f))
+                program.setFloatsUniform("uMotionB", floatArrayOf(cx, cy, 0f, 0f))
+                return
+            }
+            if (mode == 27) {
+                // WHIP: full-frame travel with seam motion blur (light = reduced blur).
+                val dir = if (mp.optDouble("direction", 1.0) < 0.0) -1f else 1f
+                var blurNorm = (mp.optDouble("blur_px", 14.0) / max(1, outWidth)).toFloat().coerceIn(0f, 0.05f)
+                if (light) blurNorm *= 0.4f
+                program.setFloatsUniform("uMotionA", floatArrayOf(q, dir, blurNorm, 0f))
+                program.setFloatsUniform("uMotionB", floatArrayOf(cx, cy, 0f, 0f))
+                return
+            }
+            if (mode == 28) {
+                // PANELS: 2x2 quadrant panels with declared stagger.
+                val stagger = mp.optDouble("stagger", 0.12).toFloat().coerceIn(0f, 0.4f)
+                program.setFloatsUniform("uMotionA", floatArrayOf(q, stagger, 0f, 0f))
                 program.setFloatsUniform("uMotionB", floatArrayOf(cx, cy, 0f, 0f))
                 return
             }
@@ -1771,6 +1803,76 @@ private class VitrineSceneShaderProgram(
                     float stripe = 1.0 - smoothstep(feather, feather * 2.0, abs(panelUv.x - edge));
                     vec3 tintScreen = 1.0 - (1.0 - composed.rgb) * (1.0 - uSourceSelectiveColor.rgb);
                     composed.rgb = mix(composed.rgb, tintScreen, clamp(stripe * uSourceSelectiveGeometry.w, 0.0, 1.0));
+                } else if (uSourceMode == 25) {
+                    // Motion DIAGONAL_WIPE: slanted edge sweep, accent band at
+                    // the edge, slightly darkened trailing tail (C-T4 bandes).
+                    float progress = clamp(uMotionA.x, 0.0, 1.0);
+                    float coordinate = topDownUv.x + (topDownUv.y - 0.5) * uMotionA.y;
+                    float edge = mix(-0.45, 1.45, progress);
+                    vec3 incFrame = incoming.rgb;
+                    float tail = smoothstep(edge - 0.22, edge, coordinate) * step(coordinate, edge);
+                    incFrame *= 1.0 - uMotionA.w * tail;
+                    vec3 outFrame = sampleWhipSource(topDownUv, false).rgb;
+                    composed.rgb = coordinate <= edge ? incFrame : outFrame;
+                    float rim = 1.0 - smoothstep(uMotionA.z * 0.5, uMotionA.z * 1.5, abs(coordinate - edge));
+                    composed.rgb = mix(composed.rgb, uTransColor0.rgb, clamp(rim, 0.0, 1.0) * 0.85);
+                } else if (uSourceMode == 26) {
+                    // Motion MASK_GEOMETRIC: incoming revealed by a geometric
+                    // rect expanding from the declared centre, rim at the edge.
+                    vec2 center = uMotionB.xy;
+                    float progress = clamp(uMotionA.x, 0.0, 1.0);
+                    vec2 halfExtent = vec2(0.65) * progress;
+                    vec2 delta = abs(topDownUv - center);
+                    float feather = max(uMotionA.z, 0.001);
+                    float revealX = 1.0 - smoothstep(halfExtent.x - feather, halfExtent.x + feather, delta.x);
+                    float revealY = 1.0 - smoothstep(halfExtent.y - feather, halfExtent.y + feather, delta.y);
+                    float reveal = revealX * revealY;
+                    vec3 outFrame = sampleWhipSource(topDownUv, false).rgb;
+                    composed.rgb = mix(outFrame, incoming.rgb, clamp(reveal, 0.0, 1.0));
+                    float rimX = 1.0 - smoothstep(0.0, feather * 1.5, abs(delta.x - halfExtent.x));
+                    float rimY = 1.0 - smoothstep(0.0, feather * 1.5, abs(delta.y - halfExtent.y));
+                    float rim = max(rimX * step(delta.y, halfExtent.y + feather), rimY * step(delta.x, halfExtent.x + feather));
+                    float rimGate = step(0.001, progress) * step(progress, 0.999);
+                    composed.rgb = mix(composed.rgb, uTransColor0.rgb, clamp(rim, 0.0, 1.0) * 0.7 * rimGate);
+                } else if (uSourceMode == 27) {
+                    // Motion WHIP: both frames travel together across the canvas
+                    // (reference dish swipe / camera whip), seam blurred at mid.
+                    float p = clamp(uMotionA.x, 0.0, 1.0);
+                    float dir = uMotionA.y < 0.0 ? -1.0 : 1.0;
+                    float edge = dir > 0.0 ? (1.0 - p) : p;
+                    float r = uMotionA.z * (1.0 - abs(2.0 * p - 1.0));
+                    vec2 inUv = clamp(topDownUv + vec2(dir * p - dir, 0.0), vec2(0.0), vec2(1.0));
+                    vec2 hoUv = clamp(topDownUv + vec2(dir * p, 0.0), vec2(0.0), vec2(1.0));
+                    vec3 inPx = sampleScenePixel(inUv).rgb;
+                    vec3 hoPx = sampleWhipSource(hoUv, false).rgb;
+                    if (r > 0.0005) {
+                        vec3 inAcc = inPx;
+                        vec3 hoAcc = hoPx;
+                        inAcc += sampleScenePixel(clamp(inUv + vec2(r, 0.0), vec2(0.0), vec2(1.0))).rgb;
+                        hoAcc += sampleWhipSource(clamp(hoUv + vec2(r, 0.0), vec2(0.0), vec2(1.0)), false).rgb;
+                        inAcc += sampleScenePixel(clamp(inUv - vec2(r, 0.0), vec2(0.0), vec2(1.0))).rgb;
+                        hoAcc += sampleWhipSource(clamp(hoUv - vec2(r, 0.0), vec2(0.0), vec2(1.0)), false).rgb;
+                        inPx = inAcc / 3.0;
+                        hoPx = hoAcc / 3.0;
+                    }
+                    bool incomingSide = dir > 0.0 ? (topDownUv.x >= edge) : (topDownUv.x < edge);
+                    composed.rgb = incomingSide ? inPx : hoPx;
+                } else if (uSourceMode == 28) {
+                    // Motion PANELS: 2x2 quadrant panels reveal the incoming
+                    // frame with stagger, expanding from each quadrant centre.
+                    float progress = clamp(uMotionA.x, 0.0, 1.0);
+                    float stagger = uMotionA.y;
+                    vec2 quad = floor(topDownUv * 2.0);
+                    float panelIndex = quad.x + quad.y * 2.0;
+                    float local = clamp(progress * (1.0 + stagger * 3.0) - panelIndex * stagger, 0.0, 1.0);
+                    vec2 lu = fract(topDownUv * 2.0);
+                    float halfExtent = 0.62 * local;
+                    float feather = 0.015;
+                    float revealX = 1.0 - smoothstep(halfExtent - feather, halfExtent + feather, abs(lu.x - 0.5));
+                    float revealY = 1.0 - smoothstep(halfExtent - feather, halfExtent + feather, abs(lu.y - 0.5));
+                    float reveal = revealX * revealY;
+                    vec3 outFrame = sampleWhipSource(topDownUv, false).rgb;
+                    composed.rgb = mix(outFrame, incoming.rgb, clamp(reveal, 0.0, 1.0));
                 }
                 if (uTransMode != 0) {
                     vec2 holdUv = clamp((vTexSamplingCoord - 0.5) / max(uHoldZoom, 0.01) + 0.5, 0.0, 1.0);

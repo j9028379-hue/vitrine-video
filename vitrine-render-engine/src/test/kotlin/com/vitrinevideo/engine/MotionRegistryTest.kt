@@ -368,4 +368,55 @@ class MotionRegistryTest {
         assertEquals(MotionFamily.RADIAL_BLUR, rt1Flou.effectiveFamily)
         assertTrue(rt1Flou.supportedNow)
     }
+
+    @Test
+    fun everyProfileEntryResolvesToARealComponentOrDocumentedException() {
+        // Ordre §3/§9 : aucun effet déclaré sans résolution documentée — sur les
+        // 9 packages, chaque entrée du profil doit aboutir à un composant réel
+        // dans une fenêtre validée, sauf l'exception whitelistée ci-dessous
+        // (déclarée uniquement, nommée dans la doc 11). Le message d'échec
+        // dump les joints réels pour aligner les profils.
+        val zipByPackage = mapOf(
+            "BEAUTE-T1" to "BEAUTE-T1-1.0.1.zip",
+            "COMMERCE-T1" to "COMMERCE-T1-2.0.0.zip",
+            "COMMERCE-T2" to "COMMERCE-T2-1.0.0.zip",
+            "COMMERCE-T3" to "COMMERCE-T3-1.0.0.zip",
+            "COMMERCE-T4" to "COMMERCE-T4-1.0.0.zip",
+            "RESTAURATION-T1" to "RESTAURATION-T1-1.0.0.zip",
+            "RESTAURATION-T2" to "RESTAURATION-T2-1.0.0.zip",
+            "RESTAURATION-T3" to "RESTAURATION-T3-1.0.0.zip",
+            "RESTAURATION-T5" to "RESTAURATION-T5-1.0.0.zip"
+        )
+        val documentedExceptions = setOf("RESTAURATION-T1/rt1_voiles")
+        val problems = StringBuilder()
+        zipByPackage.forEach { (packageId, zipName) ->
+            val plan = deliveredPlan(zipName, "motion-all-$packageId")
+            val profile = deliveredProfile(packageId)
+            val resolved = MotionRegistry.resolve(profile, plan)!!
+            resolved.transitions.forEach { t ->
+                val key = "$packageId/${t.id}"
+                if (!t.supportedNow && key !in documentedExceptions) {
+                    problems.append(
+                        "\n$key: declared=${t.declaredFamily} effective=${t.effectiveFamily} " +
+                            "window=${t.windowSource}(${t.startFrame}..${t.endFrameExclusive}) " +
+                            "component=${t.component} note=${t.note}\n  joints: " +
+                            "scenes=${plan.scenes.map { it.startFrame }} transitions=" +
+                            plan.transitions.map {
+                                "(${it.startFrame}+${it.durationFrames},${it.type},src='${it.sourceFamily}',motif='${it.motifId}')"
+                            }
+                    )
+                }
+            }
+        }
+        assertTrue("Entrées profil sans résolution réelle:$problems", problems.isEmpty())
+
+        // L'exception whitelistée reste honnêtement déclarative (doc 11 §5).
+        val rt1 = MotionRegistry.resolve(
+            deliveredProfile("RESTAURATION-T1"),
+            deliveredPlan("RESTAURATION-T1-1.0.0.zip", "motion-all-rt1-voiles")
+        )!!
+        val voiles = rt1.transitions.first { it.id == "rt1_voiles" }
+        assertEquals("declared_only_no_plan_window", voiles.note)
+        assertTrue(!voiles.supportedNow)
+    }
 }

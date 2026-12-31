@@ -156,4 +156,20 @@ class MotionPlanRewriterTest {
         assertEquals("RADIAL_BLUR", effective.transitions[0].motionFamily)
         assertEquals("light", effective.transitions[0].motionVariant)
     }
+
+    @Test
+    fun diagonalWipeOnCutJointStampsMotionMode25() {
+        val plan = planWithCutJoint()
+        val profile = profileOf(
+            MotionTransition(
+                id = "bandes", family = MotionFamily.DIAGONAL_WIPE, contractMotif = "zoom_produit"
+            )
+        )
+        val resolved = MotionRegistry.resolve(profile, plan)!!
+        val entry = resolved.transitions[0]
+        assertEquals("gl_motion_mode_diagonal_wipe_standard", entry.component)
+        assertEquals(25, MotionShaderMapping.motionMode(entry.effectiveFamily, entry.variant))
+        val effective = MotionPlanRewriter.apply(plan, profile, resolved)
+        assertEquals("DIAGONAL_WIPE", effective.transitions[0].motionFamily)
+    }
 }

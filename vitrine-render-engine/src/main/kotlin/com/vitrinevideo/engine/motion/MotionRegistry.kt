@@ -117,8 +117,8 @@ object MotionRegistry {
         val resolved = profile.transitions.map { spec ->
             // Matching: motif/type predicate first; when several plan transitions
             // share the same motif or type (e.g. R-T3 DIA/PUSH/Q repeat), the
-            // declared profile window disambiguates — the candidate overlapping
-            // it wins, deterministically (first candidate otherwise).
+            // declared profile window disambiguates — the candidate starting
+            // closest to the declared start wins, deterministically.
             val candidates = plan.transitions.indices.filter { idx ->
                 val transition = plan.transitions[idx]
                 (spec.contractTransition.isNotBlank() &&
@@ -130,9 +130,8 @@ object MotionRegistry {
             val matchIndex = when {
                 candidates.isEmpty() -> -1
                 spec.startFrame >= 0 && spec.endFrameExclusive > spec.startFrame ->
-                    candidates.firstOrNull { idx ->
-                        val t = plan.transitions[idx]
-                        spec.startFrame < t.startFrame + t.durationFrames && t.startFrame < spec.endFrameExclusive
+                    candidates.minByOrNull { idx ->
+                        kotlin.math.abs(plan.transitions[idx].startFrame - spec.startFrame)
                     } ?: candidates.first()
                 else -> candidates.first()
             }
@@ -221,9 +220,11 @@ object MotionRegistry {
                         note = "no_motion_path_on_cut_joint"
                     }
                     // A profile window may never shadow a real plan transition.
+                    // Zero-duration cuts draw nothing themselves: they never block.
                     if (windowSource == "profile_joint" && component != MotionShaderMapping.NO_COMPONENT) {
                         val overlaps = plan.transitions.any { t ->
-                            start < t.startFrame + t.durationFrames && t.startFrame < end
+                            t.durationFrames > 0 &&
+                                start < t.startFrame + t.durationFrames && t.startFrame < end
                         }
                         if (overlaps) {
                             component = MotionShaderMapping.NO_COMPONENT

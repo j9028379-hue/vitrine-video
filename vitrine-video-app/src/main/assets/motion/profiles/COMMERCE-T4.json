@@ -48,7 +48,7 @@
         "evidence_level": 2,
         "fallback_family": "HARD_CUT",
         "start_frame": 180,
-        "end_frame_exclusive": 420
+        "end_frame_exclusive": 204
       }
     ]
   }

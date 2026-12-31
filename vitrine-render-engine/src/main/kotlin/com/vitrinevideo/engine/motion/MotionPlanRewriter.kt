@@ -59,8 +59,9 @@ object MotionPlanRewriter {
                 "profile_joint" -> {
                     val s = entry.startFrame
                     val e = entry.endFrameExclusive
+                    // Zero-duration plan cuts draw nothing: they never block an insertion.
                     val overlaps = rewritten.any { t ->
-                        s < t.startFrame + t.durationFrames && t.startFrame < e
+                        t.durationFrames > 0 && s < t.startFrame + t.durationFrames && t.startFrame < e
                     } || additions.any { t ->
                         s < t.startFrame + t.durationFrames && t.startFrame < e
                     }

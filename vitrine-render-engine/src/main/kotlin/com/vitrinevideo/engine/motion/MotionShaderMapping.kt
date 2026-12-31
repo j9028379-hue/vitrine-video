@@ -12,7 +12,7 @@ import com.vitrinevideo.engine.interpreter.TransitionType
  * - plan transition types map to the closest Motion family, for honest
  *   evidence labelling when the plan's own geometry renders the joint;
  * - motion-only families (declared by a profile on a joint without a source
- *   family) map to dedicated motion shader modes 21–24.
+ *   family) map to dedicated motion shader modes 21–28.
  *
  * A family only appears here when a real shader/overlay path draws it.
  * `supportedNow` in [MotionRegistry] is derived from these tables plus the
@@ -66,7 +66,7 @@ object MotionShaderMapping {
     )
 
     /**
-     * Motion-only shader modes (uSourceMode 21–24 in VitrineSceneGlEffect),
+     * Motion-only shader modes (uSourceMode 21–28 in VitrineSceneGlEffect),
      * drawn when a profile declares the family on a joint whose plan
      * transition carries no contract source family and no geometric type
      * (CUT/PUNCH) or on a validated profile window at a real scene joint.
@@ -75,7 +75,11 @@ object MotionShaderMapping {
         MotionFamily.ZOOM_RADIAL to 21,
         MotionFamily.ROTATING_MASK to 22,
         MotionFamily.RADIAL_BLUR to 23,
-        MotionFamily.SELECTIVE_COLOR to 24
+        MotionFamily.SELECTIVE_COLOR to 24,
+        MotionFamily.DIAGONAL_WIPE to 25,
+        MotionFamily.MASK_GEOMETRIC to 26,
+        MotionFamily.WHIP to 27,
+        MotionFamily.PANELS to 28
     )
 
     /**
@@ -86,7 +90,8 @@ object MotionShaderMapping {
      */
     val LIGHT_VARIANT_FAMILIES: Set<MotionFamily> = setOf(
         MotionFamily.ZOOM_RADIAL,
-        MotionFamily.RADIAL_BLUR
+        MotionFamily.RADIAL_BLUR,
+        MotionFamily.WHIP
     )
 
     fun hasMotionPath(family: MotionFamily): Boolean = family in MOTION_MODES
