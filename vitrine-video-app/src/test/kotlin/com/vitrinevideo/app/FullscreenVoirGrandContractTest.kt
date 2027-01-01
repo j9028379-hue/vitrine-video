@@ -210,7 +210,7 @@ class FullscreenVoirGrandContractTest {
         val handler = text(
             "kotlin/com/vitrinevideo/app/bridge/AssetWebRequestHandler.kt"
         )
-        assertTrue(handler.contains("\"Cache-Control\" = \"no-store\""))
+        assertTrue(handler.contains("headers[\"Cache-Control\"] = \"no-store\""))
         assertTrue(handler.contains("\"Cache-Control\" to \"no-transform\""))
     }
 }
