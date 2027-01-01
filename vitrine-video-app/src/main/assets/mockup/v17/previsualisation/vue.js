@@ -1,5 +1,6 @@
 (()=>{
 'use strict';
+window.__vvVoirGrandVersion='grand2';document.documentElement.dataset.voirGrandVersion='grand2';console.info('[VitrineVoirGrand] version=grand2 page=previsualisation');
 const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),data=window.vitrineSceneData;
 const demo=q.get('demo')==='1';
 const format=q.get('format')||'t1',spec=q.get('specialite')||'coiffeur',lang=q.get('lang')==='en'?'en':'fr',fr=lang==='fr',scene=Number(q.get('scene')||1),example=q.get('exemple')==='1';
@@ -23,7 +24,7 @@ $('review-instruction').textContent=reviewInstruction;$('review-instruction').hi
 const time=n=>{n=Number.isFinite(n)?Math.max(0,Math.floor(n)):0;return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
 function showStatus(text){$('review-media-status').textContent=text}
 function syncSummary(){const seconds=ready&&Number.isFinite(video.duration)?Math.round(video.duration):entry.dur;$('summary').textContent=(fr?'Scène ':'Scene ')+scene+' : '+entry.title+(exampleActive?(fr?' · Exemple : ':' · Example: '):(fr?' · Durée : ':' · Duration: '))+seconds+(fr?' s':' sec')}
-function syncVideo(){syncSummary();const playing=ready&&!video.paused&&!video.ended;$('play-icon').setAttribute('d',playing?'M6 4h4v16H6zM14 4h4v16h-4z':'M8 5v14l11-7z');play.setAttribute('aria-label',playing?'Pause':(fr?'Lecture':'Play'));$('pause-label').textContent=playing?'Pause':(fr?'Lecture':'Play');$('pause-icon').setAttribute('d',playing?'M6 4h4v16H6zM14 4h4v16h-4z':'M8 5v14l11-7z');$('elapsed').textContent=time(video.currentTime);$('duration').textContent=time(video.duration);seek.value=Number.isFinite(video.duration)&&video.duration?Math.round(1000*video.currentTime/video.duration):0;sound.classList.toggle('is-active',ready&&!video.muted);sound.setAttribute('aria-pressed',String(ready&&!video.muted));for(const x of [play,pause,sound,seek])x.disabled=!ready;$('open-full').hidden=!ready||full;if(!ready)setFull(false);next.disabled=!ready||capturePending;$('flow-redo').disabled=capturePending}
+function syncVideo(){syncSummary();const playing=ready&&!video.paused&&!video.ended;$('play-icon').setAttribute('d',playing?'M6 4h4v16H6zM14 4h4v16h-4z':'M8 5v14l11-7z');play.setAttribute('aria-label',playing?'Pause':(fr?'Lecture':'Play'));$('pause-label').textContent=playing?'Pause':(fr?'Lecture':'Play');$('pause-icon').setAttribute('d',playing?'M6 4h4v16H6zM14 4h4v16h-4z':'M8 5v14l11-7z');$('elapsed').textContent=time(video.currentTime);$('duration').textContent=time(video.duration);seek.value=Number.isFinite(video.duration)&&video.duration?Math.round(1000*video.currentTime/video.duration):0;sound.classList.toggle('is-active',ready&&!video.muted);sound.setAttribute('aria-pressed',String(ready&&!video.muted));for(const x of [play,pause,sound,seek])x.disabled=!ready;$('open-full').hidden=!(ready||video.readyState>=2)||full;if(!ready&&video.readyState<2)setFull(false);next.disabled=!ready||capturePending;$('flow-redo').disabled=capturePending}
 function allowedUri(uri){try{return typeof uri==='string'&&['http:','https:','blob:','content:'].includes(new URL(uri,location.href).protocol)}catch{return false}}
 function setCapture(c){
  if(!c||c.scene!==scene||!allowedUri(c.videoUri)||typeof c.videoId!=='string'||!c.videoId.trim())throw Error('Prise invalide ou scène différente');
@@ -32,9 +33,9 @@ function setCapture(c){
  // §10 — notification native de disponibilité / erreur, corrélée à la scène et au videoId.
  const notifyNative=(kind)=>{try{if(!window.VitrineAndroid)return;if(kind==='ready'&&typeof window.VitrineAndroid.onReviewVideoReady==='function')window.VitrineAndroid.onReviewVideoReady(scene,c.videoId);else if(kind==='error'&&typeof window.VitrineAndroid.onReviewVideoError==='function')window.VitrineAndroid.onReviewVideoError(scene,c.videoId);}catch(_){}};
  const clearLoadTimer=()=>{if(loadTimer){window.clearTimeout(loadTimer);loadTimer=null;}};
- const loaded=()=>{if(id!==generation)return;clearLoadTimer();ready=true;showStatus('');syncVideo();console.log('[VitrineTransfer] VIDEO_FIRST_FRAME_READY scene='+scene+' videoId='+c.videoId);if(!exampleActive)notifyNative('ready')};
- const failed=()=>{if(id!==generation)return;clearLoadTimer();if(c.example&&c.videoUri.endsWith('.mp4')){setCapture({...c,videoUri:c.videoUri.replace(/\.mp4$/,'.webm')});return}ready=false;showStatus(fr?'Vidéo indisponible ou illisible. Refaire la scène ou réessayer avec l’application.':'Video unavailable or unreadable. Retake the scene or retry in the app.');syncVideo();console.log('[VitrineTransfer] VIDEO_LOAD_ERROR scene='+scene+' videoId='+c.videoId);if(!exampleActive)notifyNative('error')};
- video.addEventListener('loadeddata',loaded,{once:true});video.addEventListener('loadedmetadata',()=>{if(id===generation)console.log('[VitrineTransfer] VIDEO_METADATA_LOADED scene='+scene+' videoId='+c.videoId)},{once:true});video.addEventListener('error',failed,{once:true});
+ let frameSettled=false;const loaded=()=>{if(id!==generation||frameSettled)return;frameSettled=true;clearLoadTimer();ready=true;console.log('[VitrineVoirGrand] FIRST_FRAME scene='+scene+' readyState='+video.readyState+' '+video.videoWidth+'x'+video.videoHeight);showStatus('');syncVideo();console.log('[VitrineTransfer] VIDEO_FIRST_FRAME_READY scene='+scene+' videoId='+c.videoId);if(!exampleActive)notifyNative('ready')};
+ const failed=()=>{if(id!==generation)return;if(frameSettled){console.log('[VitrineVoirGrand] LATE_ERROR_IGNORED scene='+scene+' readyState='+video.readyState);return}clearLoadTimer();if(c.example&&c.videoUri.endsWith('.mp4')){setCapture({...c,videoUri:c.videoUri.replace(/\.mp4$/,'.webm')});return}ready=false;showStatus(fr?'Vidéo indisponible ou illisible. Refaire la scène ou réessayer avec l’application.':'Video unavailable or unreadable. Retake the scene or retry in the app.');syncVideo();console.log('[VitrineTransfer] VIDEO_LOAD_ERROR scene='+scene+' videoId='+c.videoId);if(!exampleActive)notifyNative('error')};
+ video.addEventListener('loadeddata',loaded,{once:true});video.addEventListener('canplay',loaded,{once:true});video.addEventListener('loadedmetadata',()=>{if(id===generation)console.log('[VitrineTransfer] VIDEO_METADATA_LOADED scene='+scene+' videoId='+c.videoId)},{once:true});video.addEventListener('error',failed,{once:true});
  video.src=c.videoUri;video.load();
  // §10 — timeout de récupération borné : « Chargement de la vidéo… » ne reste
  // jamais indéfini sans issue. Déclenche l'erreur récupérable et signale le natif.
@@ -55,11 +56,11 @@ const toggle=async()=>{if(!ready)return;if(video.paused||video.ended){recap.paus
 play.onclick=toggle;pause.onclick=toggle;sound.onclick=async()=>{if(!ready)return;recap.pause();video.muted=false;try{await video.play()}catch(e){showStatus(fr?'Lecture vidéo impossible.':'Video could not be played.')}syncVideo()};seek.oninput=()=>{if(ready&&Number.isFinite(video.duration))video.currentTime=Number(seek.value)/1000*video.duration};
 // Plein écran dans la page, comme la prévisualisation finale : la même vidéo continue, rien d'autre ne bouge.
 function setFull(open){
- if(open===full||(open&&!ready))return false;full=open;const page=document.querySelector('.review'),scroll=document.querySelector('.review-scroll');
+ if(open===full||(open&&!ready&&video.readyState<2))return false;full=open;const page=document.querySelector('.review'),scroll=document.querySelector('.review-scroll');
  if(open)kept=[scroll.scrollTop,window.scrollY];
  page.classList.toggle('is-full',open);document.documentElement.classList.toggle('video-full',open);
  for(const e of document.querySelectorAll('.footer,.review-scroll > :not(.player)'))e.inert=open;
- $('close-full').hidden=!open;$('open-full').hidden=open||!ready;
+ $('close-full').hidden=!open;$('open-full').hidden=open||!(ready||video.readyState>=2);
  if(open){recap.pause();video.play().catch(()=>{});$('close-full').focus({preventScroll:true})}else{scroll.scrollTop=kept[0];window.scrollTo(0,kept[1]);$('open-full').focus({preventScroll:true})}
  document.dispatchEvent(new CustomEvent('vitrine:review-fullscreen',{detail:{open}}));return true;
 }

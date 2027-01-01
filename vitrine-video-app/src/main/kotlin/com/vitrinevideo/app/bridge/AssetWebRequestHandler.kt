@@ -77,6 +77,13 @@ internal class AssetResponseBuilder(
         if (knownLength != null && knownLength >= 0L) {
             headers["Content-Length"] = knownLength.toString()
         }
+        // Correctif cache P0 « Voir grand » : aucun Cache-Control n'etait
+        // emis pour ces ressources — le cache heuristique WebView pouvait
+        // resservir l'ancien HTML/CSS/JS apres une mise a jour d'APK.
+        // no-store garantit que les fichiers de la version installee sont
+        // toujours ceux qui s'executent (branche audio inchangee :
+        // no-transform via buildAudioPayload ci-dessus).
+        headers["Cache-Control"] = "no-store"
 
         val stream = if (isHead) {
             ByteArrayInputStream(ByteArray(0))

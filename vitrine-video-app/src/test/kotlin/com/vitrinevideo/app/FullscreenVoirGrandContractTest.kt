@@ -58,8 +58,8 @@ class FullscreenVoirGrandContractTest {
         // Libellés posés par le script (FR/EN) et garde anti-double-appui.
         assertTrue(js.contains("fr?'Voir grand':'View full screen'"))
         assertTrue(js.contains("fr?'RETOUR':'BACK'"))
-        assertTrue(js.contains("if(open===full||(open&&!ready))return false"))
-        assertTrue(js.contains("if(!ready)setFull(false)"))
+        assertTrue(js.contains("if(open===full||(open&&!ready&&video.readyState<2))return false"))
+        assertTrue(js.contains("if(!ready&&video.readyState<2)setFull(false)"))
 
         // Même lecteur : une seule bascule de classe, aucun rechargement.
         assertTrue(js.contains("page.classList.toggle('is-full',open)"))
@@ -87,9 +87,9 @@ class FullscreenVoirGrandContractTest {
 
         assertTrue(js.contains("en?'View full screen':'Voir grand'"))
         assertTrue(js.contains("en?'BACK':'RETOUR'"))
-        assertTrue(js.contains("if(open===full||(open&&!usable))return false"))
+        assertTrue(js.contains("if(open===full||(open&&!usable&&video.readyState<2))return false"))
         // En immersion, « Voir grand » disparaît (RETOUR prend sa place).
-        assertTrue(js.contains("$('open-full').hidden=!usable||full;"))
+        assertTrue(js.contains("$('open-full').hidden=!(usable||video.readyState>=2)||full;"))
         assertTrue(js.contains("root.classList.toggle('is-full',open)"))
         assertTrue(js.contains("new CustomEvent('vitrine:result-fullscreen'"))
         assertTrue(js.contains("closeFullscreen:()=>setFull(false)"))
@@ -155,5 +155,62 @@ class FullscreenVoirGrandContractTest {
         assertFalse(resFull.contains("vitrine:result-action"))
         assertFalse(resFull.contains("setRenderResult"))
         assertFalse(resFull.contains("location."))
+    }
+
+    @Test
+    fun pagesReferenceGrand2ResourceVersions() {
+        val vueHtml = text("assets/mockup/v17/previsualisation/vue.html")
+        val resHtml = text("assets/mockup/v17/resultat/index.html")
+
+        assertTrue(vueHtml.contains("vue.css?v=grand2"))
+        assertTrue(vueHtml.contains("vue.js?v=grand2"))
+        assertFalse(vueHtml.contains("vue.css?v=final9"))
+        assertFalse(vueHtml.contains("vue.js?v=guide1"))
+
+        assertTrue(resHtml.contains("resultat.css?v=grand2"))
+        assertTrue(resHtml.contains("resultat.js?v=grand2"))
+        assertFalse(resHtml.contains("resultat.css?v=reference141"))
+        assertFalse(resHtml.contains("resultat.js?v=reference142"))
+    }
+
+    @Test
+    fun loadedJavaScriptCarriesVersionProof() {
+        val vueJs = text("assets/mockup/v17/previsualisation/vue.js")
+        val resJs = text("assets/mockup/v17/resultat/resultat.js")
+
+        for (js in listOf(vueJs, resJs)) {
+            assertTrue(js.contains("window.__vvVoirGrandVersion='grand2'"))
+            assertTrue(js.contains("document.documentElement.dataset.voirGrandVersion='grand2'"))
+            assertTrue(js.contains("[VitrineVoirGrand] version=grand2"))
+        }
+    }
+
+    @Test
+    fun firstFrameHasCanplayFallbackAndLateErrorGuard() {
+        val vueJs = text("assets/mockup/v17/previsualisation/vue.js")
+        val resJs = text("assets/mockup/v17/resultat/resultat.js")
+
+        // Scènes : loadeddata OU canplay valide la première image ; une
+        // erreur tardive (ancien chargement vidé) ne masque plus le bouton.
+        assertTrue(vueJs.contains("video.addEventListener('canplay',loaded,{once:true})"))
+        assertTrue(vueJs.contains("if(id!==generation||frameSettled)return"))
+        assertTrue(vueJs.contains("[VitrineVoirGrand] LATE_ERROR_IGNORED"))
+        assertTrue(vueJs.contains("[VitrineVoirGrand] FIRST_FRAME"))
+        assertTrue(vueJs.contains("video.readyState>=2"))
+
+        // Finale : même secours, même garde.
+        assertTrue(resJs.contains("video.addEventListener('canplay',onFirstFrame,{once:true})"))
+        assertTrue(resJs.contains("if(id!==revision||firstFrame)return;usable=false"))
+        assertTrue(resJs.contains("[VitrineVoirGrand] FINAL_FIRST_FRAME"))
+        assertTrue(resJs.contains("video.readyState>=2"))
+    }
+
+    @Test
+    fun staticAssetsAreServedNoStoreButAudioKeepsNoTransform() {
+        val handler = text(
+            "kotlin/com/vitrinevideo/app/bridge/AssetWebRequestHandler.kt"
+        )
+        assertTrue(handler.contains("\"Cache-Control\" = \"no-store\""))
+        assertTrue(handler.contains("\"Cache-Control\" to \"no-transform\""))
     }
 }

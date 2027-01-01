@@ -1,5 +1,6 @@
 (()=>{
 'use strict';
+window.__vvVoirGrandVersion='grand2';document.documentElement.dataset.voirGrandVersion='grand2';console.info('[VitrineVoirGrand] version=grand2 page=resultat');
 const root=document.querySelector('#result-screen'),video=document.querySelector('#video'),balance=document.querySelector('#balance-value');
 const $=id=>document.getElementById(id), share=root.querySelector('[data-action="share"]'),save=root.querySelector('[data-action="save"]');
 let full=false,lang='fr',credits=null,mode='credits',revision=0,mediaError=false,current={requestId:null,creationId:null,renderStatus:'pending',videoId:null,videoUri:null,posterUri:null,duration:null,aspectRatio:null,progress:null,errorMessage:null},usable=false,actionStates={share:'available',save:'available'};
@@ -11,7 +12,7 @@ function renderUI(){
  $('title').textContent=usable?(en?'Your ad is ready!':'Ta publicité est prête\u00a0!'):(state==='ready'?(en?'Opening your video':'Ouverture de ta vidéo'):(en?'Video preview unavailable':'Prévisualisation indisponible'));
  document.querySelector('.check').hidden=!usable;
  $('intro').innerHTML=usable?(en?"Watch the result. If you don't like it, you can start over for <strong>free.</strong>":'Regarde le résultat. Si ça ne te plaît pas, tu peux recommencer <strong>gratuitement.</strong>') : ''; $('intro').hidden=!usable;
- $('render-placeholder').hidden=usable;$('open-full').hidden=!usable||full;if(!usable)setFull(false);video.hidden=!usable;
+ $('render-placeholder').hidden=usable;$('open-full').hidden=!(usable||video.readyState>=2)||full;if(!usable)setFull(false);video.hidden=!usable;
  let msg=mediaError?(en?'This video could not be opened. Check your creation.':'Cette vidéo ne peut pas être ouverte. Vérifie ta création.') : state==='error'?(en?'The video is unavailable. Check your creation.':'La vidéo est indisponible. Vérifie ta création.'):(en?'No video preview is available. Check your creation.':'Aucune vidéo à prévisualiser. Vérifie ta création.');
  if(state==='ready'&&!usable)msg=en?'Loading the video…':'Chargement de la vidéo…';$('render-message').textContent=msg;
  const p=$('render-progress');let n=current.progress;p.hidden=!(state==='rendering'&&Number.isFinite(n)&&n>=0&&n<100);if(!p.hidden){p.value=n;p.setAttribute('aria-label',en?'Render progress':'Progression du montage')}
@@ -20,10 +21,10 @@ syncPlayButton();
 }
 // Plein écran dans la page : la même vidéo continue, sans rechargement. L'hôte Android masque ses barres.
 function setFull(open){
- if(open===full||(open&&!usable))return false;full=open;
+ if(open===full||(open&&!usable&&video.readyState<2))return false;full=open;
  root.classList.toggle('is-full',open);document.documentElement.classList.toggle('video-full',open);
  for(const e of root.querySelectorAll('.content > :not(.video-frame)'))e.inert=open;
- $('close-full').hidden=!open;$('open-full').hidden=!usable||full;
+ $('close-full').hidden=!open;$('open-full').hidden=!(usable||video.readyState>=2)||full;
  if(open){const p=video.play();if(p&&p.catch)p.catch(()=>{});$('close-full').focus()}else $('open-full').focus();
  root.dispatchEvent(new CustomEvent('vitrine:result-fullscreen',{bubbles:true,detail:{open}}));return true;
 }
@@ -62,8 +63,8 @@ function setRenderResult(input){
  video.pause();video.removeAttribute('src');video.removeAttribute('poster');video.load();
  if(current.renderStatus==='ready'){
   if(current.posterUri)video.poster=current.posterUri;
-  video.addEventListener('loadeddata',()=>{if(id!==revision)return;usable=true;const w=video.videoWidth,h=video.videoHeight;if(w&&h){current.aspectRatio=`${w}:${h}`}renderUI()},{once:true});
-  video.addEventListener('error',()=>{if(id!==revision)return;usable=false;mediaError=true;current.renderStatus='error';current.errorMessage=null;renderUI()},{once:true});
+  let firstFrame=false;const onFirstFrame=()=>{if(id!==revision||firstFrame)return;firstFrame=true;usable=true;const w=video.videoWidth,h=video.videoHeight;console.log('[VitrineVoirGrand] FINAL_FIRST_FRAME readyState='+video.readyState+' '+w+'x'+h);if(w&&h){current.aspectRatio=`${w}:${h}`}renderUI()};video.addEventListener('loadeddata',onFirstFrame,{once:true});video.addEventListener('canplay',onFirstFrame,{once:true});
+  video.addEventListener('error',()=>{if(id!==revision||firstFrame)return;usable=false;mediaError=true;current.renderStatus='error';current.errorMessage=null;renderUI()},{once:true});
   video.src=current.videoUri;video.load();
  }
  renderUI();return true;
