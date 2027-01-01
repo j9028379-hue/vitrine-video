@@ -1125,6 +1125,9 @@ class MainActivity : AppCompatActivity() {
     // Aucun registre durable du résultat final n'existe côté natif : la
     // reprise conserve alors les scènes validées et les réponses (travail
     // jamais perdu) et l'utilisateur peut relancer la génération.
+    // Restauration UI à usage unique par processus : voir onWebReady.
+    private var uiRestorePushed: Boolean = false
+
     private val restorableUiScreens = setOf(
         "s-lang", "s-intro", "s-sector", "s-specialty",
         "s-presentation-commerce", "s-formats-commerce", "s-presentation-resto", "s-formats-resto",
@@ -3088,7 +3091,20 @@ class MainActivity : AppCompatActivity() {
                 // revérifie tout (écran autorisé, prises validées contre
                 // l'autorité native) avant de bouger quoi que ce soit ; en
                 // cas de rejet, le comportement historique ci-dessous suit.
-                val uiCheckpoint = synchronized(sessionManager) { sessionManager.loadUiCheckpoint() }
+                // Garde à usage unique : ne pousser la restauration que si
+                // le démarrage a réellement restauré une session inachevée
+                // (reprise après mort du processus), et une seule fois par
+                // processus. Sur les chargements suivants (navigation
+                // normale), le checkpoint décrit encore l'écran précédent :
+                // le repousser renverrait l'utilisateur en arrière à chaque
+                // transition (boucle langue ↔ accueil).
+                val shouldPushUiRestore = !uiRestorePushed && sessionManager.restoredAtInitialize
+                if (shouldPushUiRestore) uiRestorePushed = true
+                val uiCheckpoint = if (shouldPushUiRestore) {
+                    synchronized(sessionManager) { sessionManager.loadUiCheckpoint() }
+                } else {
+                    null
+                }
                 val restorePayload = uiCheckpoint?.let { buildUiRestorePayload(it) }
                 if (restorePayload != null) {
                     val quotedPayload = JSONObject.quote(restorePayload)

@@ -61,6 +61,16 @@ class SessionLifecycleManager(
     var status: CreationSessionStatus = CreationSessionStatus.DRAFT
         private set
 
+    /**
+     * Vrai uniquement si initialize() a restauré une création inachevée
+     * (checkpoint de session ou identité UI) : c'est la marque explicite
+     * d'une reprise après mort du processus, par opposition à un démarrage
+     * normal. La restauration UI poussée au pont ne doit se produire que
+     * dans ce cas — jamais pendant une navigation ordinaire.
+     */
+    var restoredAtInitialize: Boolean = false
+        private set
+
     val responses: MutableMap<String, String> = linkedMapOf()
     val progression: CaptureProgressionStateMachine =
         CaptureProgressionStateMachine(executionMode = executionMode)
@@ -81,6 +91,7 @@ class SessionLifecycleManager(
         legacyCheckpointFile.delete()
 
         val restored = tryRestoreUnfinishedCheckpoint() || tryRestoreUiCheckpointIdentity()
+        restoredAtInitialize = restored
         sweepOrphanedTempSessions(keepSessionId = if (restored) creationId else null)
         if (!restored) {
             startNewBlankSession(templateId)

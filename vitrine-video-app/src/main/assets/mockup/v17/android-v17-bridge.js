@@ -78,6 +78,7 @@
     errorMessage: null
   };
   let nativeProtocolRestored = false;
+  let uiRestoreConsumed = false;
   let nativeFormContract = null;
   let lastFormVisibilityAudit = null;
   let lastFormVisibilitySignature = null;
@@ -1303,12 +1304,17 @@
   }
 
   let handlingBack = false;
+  // Une seule redirection par document : un double tap ne doit pas empiler
+  // deux location.replace. Le document se décharge après la première.
+  let navigationReplaceStarted = false;
   function navigate(path, extra = {}) {
     persistState();
     persistUiCheckpoint();
     if (window.__vitrineScrollSave) window.__vitrineScrollSave();
     const target = route(path, extra);
     if (location.href !== target) {
+      if (navigationReplaceStarted) return;
+      navigationReplaceStarted = true;
       if (handlingBack) {
         try { sessionStorage.setItem('vv-back', '1'); } catch (_) {}
       }
@@ -2224,6 +2230,13 @@
   }
 
   function restoreSessionUi(raw) {
+    // Usage unique par document : un second push du natif (double
+    // notification onWebReady) ne doit jamais rediriger une seconde fois.
+    // Le verrou principal reste côté natif — une seule restauration par
+    // processus, uniquement sur une reprise après mort du processus ;
+    // en navigation normale, le natif ne pousse plus rien du tout.
+    if (uiRestoreConsumed) return false;
+    uiRestoreConsumed = true;
     const saved = parseJson(raw, {});
     if (Number(saved.protocolVersion) !== HOST_PROTOCOL_VERSION) throw Error('Version de restauration native inconnue');
     if (saved.creationId != null && !safeCreationId(saved.creationId)) throw Error('Identifiant de création natif invalide');
