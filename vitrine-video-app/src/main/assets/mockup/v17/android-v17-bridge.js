@@ -1514,6 +1514,11 @@
     persistState();
     callNative('setLanguage', state.language);
     callNative('onScreenChanged', next);
+    if (next === 's-capture') {
+      // Correctif flash : accusé ciblé de fin de navigation vers le guide de la
+      // scène attendue (1-based, lue dans l'URL de la page réellement chargée).
+      callNative('onSceneGuideReady', currentSceneOneBased());
+    }
     // Langue, secteur, modèle et pays suivent chaque écran dans la sauvegarde.
     schedulePersistCheckpoint();
     requestNativeFormMetadata();

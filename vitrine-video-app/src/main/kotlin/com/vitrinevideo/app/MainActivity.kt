@@ -49,6 +49,7 @@ import com.vitrinevideo.app.camera.CameraXSceneRecorder
 import com.vitrinevideo.app.camera.RecordingCountdown
 import com.vitrinevideo.app.flow.CapturedSceneTake
 import com.vitrinevideo.app.flow.MockupResponseMapper
+import com.vitrinevideo.app.flow.PendingTransitionGuard
 import com.vitrinevideo.app.flow.RealSessionViolationException
 import com.vitrinevideo.app.flow.RotationCoordinator
 import com.vitrinevideo.app.flow.RotationMusicExhaustedException
@@ -253,6 +254,18 @@ class MainActivity : AppCompatActivity() {
     private var pendingReviewOverlayTimeout: Runnable? = null
     private val reviewOverlayTimeoutMs: Long = 20_000L
 
+    // Correctif flash « AVANT DE FILMER » — même patron que la protection §9 de
+    // prévisualisation ci-dessus, appliqué aux navigations vers un guide de
+    // scène (returnToSceneGuide) et au retour sélection des secteurs
+    // (startFreshSession) : un couvercle opaque natif, au-dessus de tous les
+    // overlays, reste visible pendant le chargement WebView et n'est retiré
+    // qu'après confirmation de la destination attendue (onSceneGuideReady /
+    // onScreenChanged), avec timeout borné et une seule réémission.
+    private val pendingTransitionGuard = PendingTransitionGuard()
+    private var pendingTransitionTimeout: Runnable? = null
+    private val guideTransitionTimeoutMs: Long = 4_000L
+    private lateinit var navTransitionCover: FrameLayout
+
     private var insetTopCss: Float = 0f
     private var insetRightCss: Float = 0f
     private var insetBottomCss: Float = 0f
@@ -373,6 +386,19 @@ class MainActivity : AppCompatActivity() {
         rootContainer.addView(reviewOverlay)
         rootContainer.addView(renderOverlay)
         rootContainer.addView(finalOverlay)
+
+        // Couvercle opaque des transitions protégées (correctif flash) : ajouté
+        // en dernier, donc au-dessus de la WebView et de tous les overlays.
+        navTransitionCover = FrameLayout(this).apply {
+            setBackgroundColor(Color.parseColor("#050505"))
+            visibility = View.GONE
+            isClickable = true
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        }
+        rootContainer.addView(navTransitionCover)
 
         setContentView(rootContainer)
     }
@@ -2207,6 +2233,48 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Correctif flash « AVANT DE FILMER » — transitions protégées : le couvercle
+    // opaque reste en place pendant la navigation WebView (l'ancienne page —
+    // « parle fort » ou prévisualisation — ne doit jamais devenir visible). Il
+    // n'est retiré qu'après confirmation de la destination attendue ; un timeout
+    // borné réémet une seule fois la navigation puis libère la protection
+    // (jamais d'attente infinie, jamais de libération par un callback périmé —
+    // voir PendingTransitionGuard).
+    private fun armPendingTransition(token: Int, jsAction: () -> Unit) {
+        navTransitionCover.visibility = View.VISIBLE
+        schedulePendingTransitionTimeout(token, jsAction)
+        jsAction()
+    }
+
+    private fun schedulePendingTransitionTimeout(token: Int, jsAction: () -> Unit) {
+        pendingTransitionTimeout?.let { mainHandler.removeCallbacks(it) }
+        val timeout = Runnable { dispatchPendingTransitionTimeout(token, jsAction) }
+        pendingTransitionTimeout = timeout
+        mainHandler.postDelayed(timeout, guideTransitionTimeoutMs)
+    }
+
+    private fun dispatchPendingTransitionTimeout(token: Int, jsAction: () -> Unit) {
+        when (pendingTransitionGuard.onTimeout(token)) {
+            PendingTransitionGuard.TimeoutDecision.RETRY -> {
+                android.util.Log.w("VitrineHost", "TRANSITION_NAV_RETRY token=$token")
+                schedulePendingTransitionTimeout(token, jsAction)
+                jsAction()
+            }
+            PendingTransitionGuard.TimeoutDecision.RELEASE -> {
+                android.util.Log.w("VitrineHost", "TRANSITION_NAV_TIMEOUT_RELEASE token=$token")
+                hidePendingTransitionCover()
+            }
+            PendingTransitionGuard.TimeoutDecision.IGNORE -> Unit
+        }
+    }
+
+    private fun hidePendingTransitionCover() {
+        pendingTransitionTimeout?.let { mainHandler.removeCallbacks(it) }
+        pendingTransitionTimeout = null
+        navTransitionCover.visibility = View.GONE
+        showOverlay(OverlayState.NONE)
+    }
+
     // §5 — erreur récupérable si le payload de capture est refusé par le pont
     // (requestId, scène, URI, création ou persistance invalide). La prise reste
     // enregistrée dans le registre natif ; l'utilisateur peut refaire la scène.
@@ -2286,11 +2354,17 @@ class MainActivity : AppCompatActivity() {
         if (::recordingCountdown.isInitialized) recordingCountdown.cancel()
         mediaPlayer.release()
         cameraRecorder.unbind()
-        showOverlay(OverlayState.NONE)
-        webView.evaluateJavascript(
-            "window.VitrineNativeCallback && window.VitrineNativeCallback.goToSceneGuide($sceneIndex);",
-            null
-        )
+        // Correctif flash : ne plus masquer l'overlay avant la fin de la
+        // navigation WebView (l'ancienne page — « parle fort » ou preview —
+        // restait visible pendant le chargement du guide). La protection reste
+        // en place jusqu'à l'accusé onSceneGuideReady de la scène attendue.
+        val token = pendingTransitionGuard.armGuide(sceneIndex + 1)
+        armPendingTransition(token) {
+            webView.evaluateJavascript(
+                "window.VitrineNativeCallback && window.VitrineNativeCallback.goToSceneGuide($sceneIndex);",
+                null
+            )
+        }
     }
 
     private fun launchRealMontageRender(renderRequestId: String? = null) {
@@ -2722,11 +2796,15 @@ class MainActivity : AppCompatActivity() {
         // V18 — retour à la SÉLECTION DES SECTEURS de la maquette V17 (s-sector,
         // parcours/index.html?ecran=secteurs), pas à l'accueil (s-intro). Le
         // MP4 final produit est préservé ; le solde de crédits n'est pas réinitialisé.
-        showOverlay(OverlayState.NONE)
-        webView.evaluateJavascript(
-            "window.VitrineNativeCallback && window.VitrineNativeCallback.resetSessionToBlank('s-sector');",
-            null
-        )
+        // Correctif flash : même protection que returnToSceneGuide — l'écran
+        // courant reste couvert jusqu'à la confirmation s-sector.
+        val token = pendingTransitionGuard.armScreen("s-sector")
+        armPendingTransition(token) {
+            webView.evaluateJavascript(
+                "window.VitrineNativeCallback && window.VitrineNativeCallback.resetSessionToBlank('s-sector');",
+                null
+            )
+        }
     }
 
     private fun setupBackNavigation() {
@@ -2834,6 +2912,9 @@ class MainActivity : AppCompatActivity() {
                 if (screenId != "s-capture") {
                     guideAudioPlayer.stopAndReset()
                 }
+                if (pendingTransitionGuard.confirmScreen(screenId)) {
+                    hidePendingTransitionCover()
+                }
                 updateSystemBarsAppearance()
             }
         }
@@ -2864,6 +2945,20 @@ class MainActivity : AppCompatActivity() {
                     pendingReviewVideoId == videoId.lowercase()
                 android.util.Log.w("VitrineTransfer", "VIDEO_LOAD_ERROR scene=$scene videoId=$videoId match=$matches")
                 if (matches) hidePendingReviewOverlay()
+            }
+        }
+
+        // Correctif flash « AVANT DE FILMER » — accusé ciblé de fin de navigation
+        // vers le guide attendu (scène 1-based), émis par le pont lorsque la page
+        // guide de cette scène est réellement chargée. Une confirmation d'une
+        // autre scène (callback périmé) ne libère jamais la transition courante.
+        @JavascriptInterface
+        fun onSceneGuideReady(scene: Int) {
+            mainHandler.post {
+                if (pendingTransitionGuard.confirmGuide(scene)) {
+                    android.util.Log.i("VitrineHost", "SCENE_GUIDE_READY scene=$scene")
+                    hidePendingTransitionCover()
+                }
             }
         }
 
