@@ -6,25 +6,29 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /**
- * V21.2 corrective — visibilité du paragraphe de consigne dans l'overlay caméra.
- * Beauty : masqué (View.GONE) pour les 9 identités × 4 scènes (dont les 3 modèles
- * Coiffeur / Coiffeuse / Esthéticienne × 4 scènes = 12 situations).
- * Commerce et Restauration : affichage conservé, aucune modification.
+ * Correctif fondateur (UI caméra) — suppression du badge technique en haut à
+ * gauche et de TOUTES les consignes affichées sur les écrans caméra, sur tous
+ * les secteurs (Commerce, Restauration, Beauté/Coiffure/Esthétique), pour les
+ * 4 scènes. Seule l'identification de la scène (« Scène X / 4 ») subsiste comme
+ * intitulé ; le bouton orange de démarrage, l'aperçu, « CAMÉRA PRÊTE » et le
+ * compteur restent intacts. Les données de consigne des guides ne sont pas
+ * modifiées : seul leur affichage dans l'overlay caméra est supprimé.
  */
 class BeautyCameraOverlayVisibilityTest {
 
     @Test
-    fun beautySectorHidesCameraPromptForAllNineIdentitiesAndFourScenes() {
+    fun beautyPromptDataRemainsIntactForAllNineIdentitiesAndFourScenes() {
         assertEquals(9, TemplateCatalogue.BEAUTY_IDS.size)
         for (beautyId in TemplateCatalogue.BEAUTY_IDS.sorted()) {
-            assertTrue("Beauty identity must hide prompt: $beautyId",
-                BeautyCameraPromptCustomizer.shouldHideCameraPrompt(beautyId))
+            // Logique historique conservée dans le customizer (plus aucun
+            // affichage : le bandeau a été supprimé pour tous les secteurs).
+            assertTrue(
+                BeautyCameraPromptCustomizer.shouldHideCameraPrompt(beautyId)
+            )
             for (sceneIndex in 0 until 4) {
-                // Le titre « Scène X / 4 » et les commandes restent gérés par
-                // openSceneCamera() ; seul camPromptText passe en View.GONE.
-                assertTrue(BeautyCameraPromptCustomizer.shouldHideCameraPrompt(beautyId))
                 // Les données du guide restent intactes pour le montage/lecture.
                 assertTrue(BeautyCameraPromptCustomizer.promptFor(beautyId, sceneIndex, true).isNotBlank())
                 assertTrue(BeautyCameraPromptCustomizer.promptFor(beautyId, sceneIndex, false).isNotBlank())
@@ -33,20 +37,28 @@ class BeautyCameraOverlayVisibilityTest {
     }
 
     @Test
-    fun commerceAndRestaurationKeepCameraPromptVisible() {
-        val nonBeautyIds = listOf(
-            "COMMERCE-T1", "COMMERCE-T2", "COMMERCE-T3", "COMMERCE-T4",
-            TemplateCatalogue.RESTAURATION_T1,
-            TemplateCatalogue.RESTAURATION_T2,
-            TemplateCatalogue.RESTAURATION_T3,
-            TemplateCatalogue.RESTAURATION_T5
+    fun cameraOverlayHasNoInstructionBannerAndNoTopLeftBadgeOnAnySector() {
+        val main = mainActivitySource()
+        // Aucun composant d'affichage des consignes ne subsiste dans l'overlay
+        // caméra (ni sa vue, ni son texte, ni sa visibilité conditionnelle).
+        assertFalse("bandeau de consigne encore présent dans MainActivity", main.contains("camPromptText"))
+        assertFalse("badge technique haut-gauche encore présent", main.contains("camBackBtn"))
+        assertFalse("texte de consigne encore assigné à l'overlay", main.contains("spec.onScreenPrompt"))
+        // L'identification de la scène reste affichée, seule comme intitulé.
+        assertTrue(main.contains("camSceneBadge.text"))
+        // Éléments conservés intacts : indicateur prêt, bouton orange et durée.
+        assertTrue(main.contains("CAMÉRA PRÊTE"))
+        assertTrue(main.contains("DÉMARRER L'ENREGISTREMENT"))
+        assertTrue(main.contains("targetDurationSec = spec.durationSec"))
+    }
+
+    private fun mainActivitySource(): String {
+        val candidates = listOf(
+            File("src/main/kotlin/com/vitrinevideo/app/MainActivity.kt"),
+            File("vitrine-video-app/src/main/kotlin/com/vitrinevideo/app/MainActivity.kt")
         )
-        for (templateId in nonBeautyIds) {
-            assertFalse("Non-Beauty sector must keep prompt: $templateId",
-                BeautyCameraPromptCustomizer.shouldHideCameraPrompt(templateId))
-            for (sceneIndex in 0 until 4) {
-                assertFalse(BeautyCameraPromptCustomizer.shouldHideCameraPrompt(templateId))
-            }
-        }
+        val file = candidates.firstOrNull { it.exists() }
+            ?: error("Impossible de localiser MainActivity.kt depuis ${File(".").absolutePath}")
+        return file.readText()
     }
 }

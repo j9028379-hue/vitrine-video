@@ -99,12 +99,10 @@ class MainActivity : AppCompatActivity() {
     // Camera overlay views
     private lateinit var camPreviewView: PreviewView
     private lateinit var camSceneBadge: TextView
-    private lateinit var camPromptText: TextView
     private lateinit var camTimerText: TextView
     private lateinit var camProgressBar: ProgressBar
     private lateinit var camRecIndicator: TextView
     private lateinit var camActionBtn: Button
-    private lateinit var camBackBtn: Button
     private lateinit var camPermissionPanel: LinearLayout
     private lateinit var camPermissionMsg: TextView
     private lateinit var camPermissionAllowBtn: Button
@@ -466,13 +464,9 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        camBackBtn = Button(this).apply {
-            text = "←"
-            textSize = 18f
-            setTextColor(Color.WHITE)
-            background = pillDrawable("#222636")
-            setOnClickListener { handleCameraBackClick() }
-        }
+        // Correctif fondateur (UI caméra) : badge technique circulaire en haut à
+        // gauche supprimé (vue, conteneur et espace réservé) — seul le numéro de
+        // scène reste visible dans la barre supérieure.
         camSceneBadge = TextView(this).apply {
             textSize = 16f
             setTypeface(null, Typeface.BOLD)
@@ -488,19 +482,13 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(10), dp(6), dp(10), dp(6))
             text = "CAMÉRA PRÊTE"
         }
-        topBar.addView(camBackBtn, LinearLayout.LayoutParams(dp(46), dp(42)))
         topBar.addView(camSceneBadge, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         topBar.addView(camRecIndicator, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         camRootCol.addView(topBar)
 
-        camPromptText = TextView(this).apply {
-            textSize = 15f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#FFF4E6"))
-            gravity = Gravity.CENTER
-            setPadding(dp(8), dp(8), dp(8), dp(8))
-        }
-        camRootCol.addView(camPromptText)
+        // Correctif fondateur (UI caméra) : aucun bandeau de consigne pendant le
+        // tournage, sur aucun secteur — le composant d'affichage des consignes
+        // est supprimé (les données du guide restent intactes dans les specs).
 
         // Centered 9:16 portrait PreviewView container
         val previewBox = FrameLayout(this).apply {
@@ -1825,13 +1813,9 @@ class MainActivity : AppCompatActivity() {
 
         val spec = getSceneGuideSpec(sceneIndex)
         camSceneBadge.text = if (fr()) "Scène ${sceneIndex + 1} / 4" else "Scene ${sceneIndex + 1} / 4"
-        // V21.2 corrective — secteur Beauty uniquement : masquer le texte explicatif
-        // de l'overlay caméra (GONE), sans toucher aux données du guide ni aux
-        // autres éléments de l'écran. Commerce et Restauration sont inchangés.
-        camPromptText.visibility = if (com.vitrinevideo.app.flow.BeautyCameraPromptCustomizer
-                .shouldHideCameraPrompt(sessionManager.templateId)
-        ) View.GONE else View.VISIBLE
-        camPromptText.text = spec.onScreenPrompt
+        // Aucune consigne affichée sur l'écran caméra (tous secteurs) : seul le
+        // numéro de scène ci-dessus reste visible. Les données de consigne du
+        // guide ne sont pas modifiées, seul leur affichage est supprimé.
         camTimerText.text = "00:00 / 00:${spec.durationSec.toString().padStart(2, '0')}"
         camProgressBar.progress = 0
         camRecIndicator.text = if (fr()) "CAMÉRA PRÊTE" else "CAMERA READY"
