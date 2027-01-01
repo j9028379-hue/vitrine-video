@@ -481,7 +481,7 @@ class MainActivity : AppCompatActivity() {
                 child.visibility = View.GONE
             }
         }
-        body.layoutParams = ScrollView.LayoutParams(
+        body.layoutParams = FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.MATCH_PARENT
         )
@@ -506,7 +506,7 @@ class MainActivity : AppCompatActivity() {
         if (!fsActive) return
         fsSavedPlayerLp?.let { fsPlayerFrame?.layoutParams = it }
         fsBody?.let { b ->
-            b.layoutParams = ScrollView.LayoutParams(fsSavedBodyW, fsSavedBodyH).apply {
+            b.layoutParams = FrameLayout.LayoutParams(fsSavedBodyW, fsSavedBodyH).apply {
                 gravity = fsSavedBodyLpGravity
             }
             b.gravity = fsSavedBodyGravity
