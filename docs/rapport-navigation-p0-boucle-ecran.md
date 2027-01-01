@@ -115,4 +115,7 @@ Rien d'autre : ni `etapes.js` (son comportement est correct), ni CameraX, moteur
 
 ## 7. Compilation et APK
 
-Section complétée après le run CI du commit de correction (lien, totaux, SHA-256, artefact).
+- **Run CI** : [53152721003](https://github.com/j9028379-hue/vitrine-video/actions/runs/53152721003) — `completed/success` sur le commit de correction `f9750bce0b5d6e872b5325d9270a85f7c0fccc64`.
+- **Tests JVM** : `JUNIT_TOTAL=461 FAILURES=0 ERRORS=0 SKIPPED=0` (453 historiques + 8 nouveaux, aucun test supprimé, désactivé ou affaibli). Job émulateur `skipped` par procédure.
+- **APK Release (test)** : SHA-256 `acf2675d084eced22f6a7f105a258a715b74539f30d616e1bec28884780f5b85` ; artefact `release-apk-transfer` (160 671 417 o, expire le 2027-01-31T14:47:12Z). Signature CI temporaire normale — signature officielle Play Store inchangée.
+- **Preuves de disparition du défaut** : harnais Node avant/après (section 5 : double push 2 → 1 redirection côté JS ; push supprimé en navigation normale par le verrou natif testé en JVM), `NavigationRestoreGateTest` vert en CI. La confirmation tactile finale (Continuer répétés, kill/relance) reste la validation du fondateur sur cet APK, émulateur désactivé par procédure.
