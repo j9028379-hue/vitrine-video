@@ -158,17 +158,17 @@ class FullscreenVoirGrandContractTest {
     }
 
     @Test
-    fun pagesReferenceGrand2ResourceVersions() {
+    fun pagesReferenceGrand3ResourceVersions() {
         val vueHtml = text("assets/mockup/v17/previsualisation/vue.html")
         val resHtml = text("assets/mockup/v17/resultat/index.html")
 
-        assertTrue(vueHtml.contains("vue.css?v=grand2"))
-        assertTrue(vueHtml.contains("vue.js?v=grand2"))
+        assertTrue(vueHtml.contains("vue.css?v=grand3"))
+        assertTrue(vueHtml.contains("vue.js?v=grand3"))
         assertFalse(vueHtml.contains("vue.css?v=final9"))
         assertFalse(vueHtml.contains("vue.js?v=guide1"))
 
-        assertTrue(resHtml.contains("resultat.css?v=grand2"))
-        assertTrue(resHtml.contains("resultat.js?v=grand2"))
+        assertTrue(resHtml.contains("resultat.css?v=grand3"))
+        assertTrue(resHtml.contains("resultat.js?v=grand3"))
         assertFalse(resHtml.contains("resultat.css?v=reference141"))
         assertFalse(resHtml.contains("resultat.js?v=reference142"))
     }
@@ -179,9 +179,9 @@ class FullscreenVoirGrandContractTest {
         val resJs = text("assets/mockup/v17/resultat/resultat.js")
 
         for (js in listOf(vueJs, resJs)) {
-            assertTrue(js.contains("window.__vvVoirGrandVersion='grand2'"))
-            assertTrue(js.contains("document.documentElement.dataset.voirGrandVersion='grand2'"))
-            assertTrue(js.contains("[VitrineVoirGrand] version=grand2"))
+            assertTrue(js.contains("window.__vvVoirGrandVersion='grand3'"))
+            assertTrue(js.contains("document.documentElement.dataset.voirGrandVersion='grand3'"))
+            assertTrue(js.contains("[VitrineVoirGrand] version=grand3"))
         }
     }
 
@@ -212,5 +212,38 @@ class FullscreenVoirGrandContractTest {
         )
         assertTrue(handler.contains("headers[\"Cache-Control\"] = \"no-store\""))
         assertTrue(handler.contains("\"Cache-Control\" to \"no-transform\""))
+    }
+
+    @Test
+    fun videoPreloadAutoOnBothPreviews() {
+        val vueHtml = text("assets/mockup/v17/previsualisation/vue.html")
+        val resHtml = text("assets/mockup/v17/resultat/index.html")
+        assertTrue(vueHtml.contains("controlslist=\"nodownload noremoteplayback\" preload=\"auto\""))
+        assertTrue(resHtml.contains("playsinline preload=\"auto\""))
+        assertFalse(vueHtml.contains("?v=grand2"))
+        assertFalse(resHtml.contains("?v=grand2"))
+    }
+
+    @Test
+    fun runtimeDiagnosticsReachAndroidDiagChannel() {
+        val vueJs = text("assets/mockup/v17/previsualisation/vue.js")
+        val resJs = text("assets/mockup/v17/resultat/resultat.js")
+        val vueCss = text("assets/mockup/v17/previsualisation/vue.css")
+        val resCss = text("assets/mockup/v17/resultat/resultat.css")
+        val main = mainActivityText()
+        for (js in listOf(vueJs, resJs)) {
+            assertTrue(js.contains("[VitrineVoirGrandDiag]"))
+            assertTrue(js.contains("getBoundingClientRect()"))
+            assertTrue(js.contains("getComputedStyle(b)"))
+            assertTrue(js.contains("logAudioDiag"))
+            assertTrue(js.contains("vvDiag('INIT')"))
+            assertTrue(js.contains("vvDiag('FIRST_FRAME')"))
+            assertTrue(js.contains("--vv-grand-version"))
+            assertTrue(js.contains("btnHidden="))
+            assertTrue(js.contains("readyState="))
+        }
+        assertTrue(vueCss.contains("--vv-grand-version:"))
+        assertTrue(resCss.contains("--vv-grand-version:"))
+        assertTrue(main.contains("fun logAudioDiag"))
     }
 }

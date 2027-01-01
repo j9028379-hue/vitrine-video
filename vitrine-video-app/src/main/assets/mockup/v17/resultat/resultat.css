@@ -5,7 +5,7 @@
 
 /* La vidéo prend la place libre : pas de vide sur un grand écran, rien de coupé sur un petit. */
 .video-frame{flex:1 1 0;height:auto;min-height:clamp(150px,30vh,330px);max-height:calc((min(100vw,480px) - 32px)*16/9);align-self:center;margin:0 auto}
-.see-big{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;margin:10px auto 0;padding:8px 22px;border:0;border-radius:14px;background:#F95C0F;color:#FFFFFF;font:700 16px/1.2 Poppins,Arial,sans-serif;box-shadow:0 6px 16px #F95C0F40;cursor:pointer}
+.see-big{--vv-grand-version:"grand3";flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;margin:10px auto 0;padding:8px 22px;border:0;border-radius:14px;background:#F95C0F;color:#FFFFFF;font:700 16px/1.2 Poppins,Arial,sans-serif;box-shadow:0 6px 16px #F95C0F40;cursor:pointer}
 .see-big svg,.leave-big svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .see-big:active{transform:scale(.97)}
 .is-full .video-frame{position:fixed;inset:0;z-index:2147483000;width:100%;height:100%;max-width:none;max-height:none;min-height:0;aspect-ratio:auto!important;margin:0;border:0;border-radius:0;background:#000000;box-shadow:none}

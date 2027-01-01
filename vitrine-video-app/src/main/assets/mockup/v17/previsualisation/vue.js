@@ -1,6 +1,7 @@
 (()=>{
 'use strict';
-window.__vvVoirGrandVersion='grand2';document.documentElement.dataset.voirGrandVersion='grand2';console.info('[VitrineVoirGrand] version=grand2 page=previsualisation');
+window.__vvVoirGrandVersion='grand3';document.documentElement.dataset.voirGrandVersion='grand3';console.info('[VitrineVoirGrand] version=grand3 page=previsualisation');
+const vvDiag=(tag)=>{try{const b=document.getElementById('open-full');const cs=b?window.getComputedStyle(b):null;const r=b?b.getBoundingClientRect():null;const cssLink=document.querySelector('link[href*="vue.css"]');const jsSrc=document.querySelector('script[src*="vue.js"]');const line='[VitrineVoirGrandDiag] '+tag+' page='+location.pathname+' jsVersion='+(window.__vvVoirGrandVersion||'?')+' cssHref='+(cssLink?cssLink.getAttribute('href'):'?')+' jsSrc='+(jsSrc?jsSrc.getAttribute('src'):'?')+' cssVar='+(cs?cs.getPropertyValue('--vv-grand-version').trim():'?')+' btnExists='+!!b+' btnHidden='+(b?String(b.hidden):'?')+' btnRect='+(r?Math.round(r.width)+'x'+Math.round(r.height)+'@'+Math.round(r.left)+','+Math.round(r.top):'?')+' display='+(cs?cs.display:'?')+' visibility='+(cs?cs.visibility:'?')+' opacity='+(cs?cs.opacity:'?')+' readyState='+video.readyState+' video='+video.videoWidth+'x'+video.videoHeight+' ready='+ready+' full='+full+' videoError='+(video.error?video.error.code+':'+video.error.message:'none');console.info(line);if(window.VitrineAndroid&&typeof window.VitrineAndroid.logAudioDiag==='function')window.VitrineAndroid.logAudioDiag(line);}catch(_){}};
 const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),data=window.vitrineSceneData;
 const demo=q.get('demo')==='1';
 const format=q.get('format')||'t1',spec=q.get('specialite')||'coiffeur',lang=q.get('lang')==='en'?'en':'fr',fr=lang==='fr',scene=Number(q.get('scene')||1),example=q.get('exemple')==='1';
@@ -33,10 +34,10 @@ function setCapture(c){
  // §10 — notification native de disponibilité / erreur, corrélée à la scène et au videoId.
  const notifyNative=(kind)=>{try{if(!window.VitrineAndroid)return;if(kind==='ready'&&typeof window.VitrineAndroid.onReviewVideoReady==='function')window.VitrineAndroid.onReviewVideoReady(scene,c.videoId);else if(kind==='error'&&typeof window.VitrineAndroid.onReviewVideoError==='function')window.VitrineAndroid.onReviewVideoError(scene,c.videoId);}catch(_){}};
  const clearLoadTimer=()=>{if(loadTimer){window.clearTimeout(loadTimer);loadTimer=null;}};
- let frameSettled=false;const loaded=()=>{if(id!==generation||frameSettled)return;frameSettled=true;clearLoadTimer();ready=true;console.log('[VitrineVoirGrand] FIRST_FRAME scene='+scene+' readyState='+video.readyState+' '+video.videoWidth+'x'+video.videoHeight);showStatus('');syncVideo();console.log('[VitrineTransfer] VIDEO_FIRST_FRAME_READY scene='+scene+' videoId='+c.videoId);if(!exampleActive)notifyNative('ready')};
- const failed=()=>{if(id!==generation)return;if(frameSettled){console.log('[VitrineVoirGrand] LATE_ERROR_IGNORED scene='+scene+' readyState='+video.readyState);return}clearLoadTimer();if(c.example&&c.videoUri.endsWith('.mp4')){setCapture({...c,videoUri:c.videoUri.replace(/\.mp4$/,'.webm')});return}ready=false;showStatus(fr?'Vidéo indisponible ou illisible. Refaire la scène ou réessayer avec l’application.':'Video unavailable or unreadable. Retake the scene or retry in the app.');syncVideo();console.log('[VitrineTransfer] VIDEO_LOAD_ERROR scene='+scene+' videoId='+c.videoId);if(!exampleActive)notifyNative('error')};
+ let frameSettled=false;const loaded=()=>{if(id!==generation||frameSettled)return;frameSettled=true;clearLoadTimer();ready=true;console.log('[VitrineVoirGrand] FIRST_FRAME scene='+scene+' readyState='+video.readyState+' '+video.videoWidth+'x'+video.videoHeight);showStatus('');syncVideo();vvDiag('FIRST_FRAME');console.log('[VitrineTransfer] VIDEO_FIRST_FRAME_READY scene='+scene+' videoId='+c.videoId);if(!exampleActive)notifyNative('ready')};
+ const failed=()=>{if(id!==generation)return;if(frameSettled){console.log('[VitrineVoirGrand] LATE_ERROR_IGNORED scene='+scene+' readyState='+video.readyState);return}clearLoadTimer();if(c.example&&c.videoUri.endsWith('.mp4')){setCapture({...c,videoUri:c.videoUri.replace(/\.mp4$/,'.webm')});return}ready=false;showStatus(fr?'Vidéo indisponible ou illisible. Refaire la scène ou réessayer avec l’application.':'Video unavailable or unreadable. Retake the scene or retry in the app.');syncVideo();console.log('[VitrineTransfer] VIDEO_LOAD_ERROR scene='+scene+' videoId='+c.videoId);vvDiag('ERROR');if(!exampleActive)notifyNative('error')};
  video.addEventListener('loadeddata',loaded,{once:true});video.addEventListener('canplay',loaded,{once:true});video.addEventListener('loadedmetadata',()=>{if(id===generation)console.log('[VitrineTransfer] VIDEO_METADATA_LOADED scene='+scene+' videoId='+c.videoId)},{once:true});video.addEventListener('error',failed,{once:true});
- video.src=c.videoUri;video.load();
+ video.src=c.videoUri;video.load();vvDiag('SETCAPTURE');window.setTimeout(()=>{if(id===generation)vvDiag('SETTLED')},1500);
  // §10 — timeout de récupération borné : « Chargement de la vidéo… » ne reste
  // jamais indéfini sans issue. Déclenche l'erreur récupérable et signale le natif.
  if(loadTimer)window.clearTimeout(loadTimer);
@@ -62,7 +63,7 @@ function setFull(open){
  for(const e of document.querySelectorAll('.footer,.review-scroll > :not(.player)'))e.inert=open;
  $('close-full').hidden=!open;$('open-full').hidden=open||!(ready||video.readyState>=2);
  if(open){recap.pause();video.play().catch(()=>{});$('close-full').focus({preventScroll:true})}else{scroll.scrollTop=kept[0];window.scrollTo(0,kept[1]);$('open-full').focus({preventScroll:true})}
- document.dispatchEvent(new CustomEvent('vitrine:review-fullscreen',{detail:{open}}));return true;
+ vvDiag(open?'FULL_OPEN':'FULL_CLOSE');document.dispatchEvent(new CustomEvent('vitrine:review-fullscreen',{detail:{open}}));return true;
 }
 $('open-full').onclick=()=>setFull(true);$('close-full').onclick=()=>setFull(false);document.addEventListener('keydown',e=>{if(e.key==='Escape')setFull(false)});
 
@@ -80,5 +81,5 @@ $('quit-label').textContent=$('quit-leave').textContent=fr?'Quitter':'Leave';$('
 // l'audio ni ouvrir la boîte de dialogue — aucun gel du lecteur possible.
 $('flow-quit').onclick=()=>{};$('quit-stay').onclick=()=>$('quit-dialog').close();$('quit-leave').onclick=()=>{$('quit-dialog').close();action('quit')};
 $('flow-redo').onclick=()=>action('retake');next.onclick=()=>action(scene===4?'editing':'next-scene');window.addEventListener('pagehide',()=>{video.pause();recap.pause()});window.vitrineReview={setCapture,closeFullscreen:()=>setFull(false),setCapturePending:(pending)=>{capturePending=!!pending;syncVideo()}};
-if(example){const base='../scenes/'+source;setCapture({scene,videoId:'example-'+scene,videoUri:base,posterUri:base.replace(/\.mp4$/,'.jpg'),example:true})}else{showStatus(fr?'En attente d’une vidéo filmée.':'Waiting for a recorded video.');syncVideo()}syncRecap();
+if(example){const base='../scenes/'+source;setCapture({scene,videoId:'example-'+scene,videoUri:base,posterUri:base.replace(/\.mp4$/,'.jpg'),example:true})}else{showStatus(fr?'En attente d’une vidéo filmée.':'Waiting for a recorded video.');syncVideo()}vvDiag('INIT');syncRecap();
 })();
