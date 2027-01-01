@@ -119,7 +119,9 @@ data class RenderError(
     val message: String,
     val errorCode: Int? = null,
     val causeClass: String? = null,
-    val causeChain: String? = null
+    val causeChain: String? = null,
+    /** Rapport technique structuré (§4) : frame/scène/mode/codec — jamais l'UI commerçant. */
+    val diagnostic: String? = null
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("status", status)
@@ -129,6 +131,7 @@ data class RenderError(
         if (errorCode != null) put("error_code", errorCode)
         if (!causeClass.isNullOrBlank()) put("cause_class", causeClass)
         if (!causeChain.isNullOrBlank()) put("cause_chain", causeChain.take(1500))
+        if (!diagnostic.isNullOrBlank()) put("diagnostic", diagnostic.take(1500))
     }
 
     /**

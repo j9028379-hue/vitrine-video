@@ -81,6 +81,31 @@ internal fun sourceCurveValue(curve: JSONArray, localFrame: Int, easing: String)
     return curve.getJSONObject(curve.length() - 1).getDouble("value")
 }
 
+/**
+ * Sélection des paramètres JSON source d'un mode dans
+ * [VitrineSceneShaderProgram.setSourceFamilyUniforms].
+ *
+ * Modes source déclarés par le contrat (2–20) : strict — un JSON absent ou
+ * malformé est une erreur de contrat, propagée telle quelle. Modes motion
+ * 21–28 ([MotionShaderMapping.MOTION_MODES]) : les paramètres vivent dans
+ * `motionParamsJson` (estampillés par MotionPlanRewriter) et
+ * `sourceParametersJson` est vide par construction pour ces transitions
+ * (insertions CUT du rewriter, joints CUT/PUNCH estampillés) — il ne doit
+ * JAMAIS être parsé ici : `JSONObject("")` lève JSONException dès la première
+ * frame du mode, absorbée par Media3 en « Video frame processing error »
+ * (incident fondateur COMMERCE-T2 bloqué à 31 % : ZOOM_RADIAL mode 21 dès la
+ * frame 0). Correction universelle : tout mode motion contourne le parse.
+ */
+internal fun sourceParametersForMode(mode: Int, sourceParametersJson: String): JSONObject =
+    if (mode in MotionShaderMapping.MOTION_MODES.values) JSONObject()
+    else JSONObject(sourceParametersJson)
+
+/** État de diagnostic partagé effect -> programme GL (pipeline -> moteur). */
+internal class EffectFrameDiagnostic {
+    @Volatile var lastDraw: String = ""
+    @Volatile var glRenderer: String = ""
+}
+
 @OptIn(UnstableApi::class)
 class VitrineSceneGlEffect(
     private val plan: RenderPlan,
@@ -88,11 +113,17 @@ class VitrineSceneGlEffect(
     private val motionPlan: MotionRegistry.ResolvedMotionPlan? = null
 ) : GlEffect {
 
+    internal val frameDiagnostic = EffectFrameDiagnostic()
+
     override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram {
-        return VitrineSceneShaderProgram(plan, useHdr, motionPlan)
+        return VitrineSceneShaderProgram(plan, useHdr, motionPlan, frameDiagnostic)
     }
 
     override fun isNoOp(inputWidth: Int, inputHeight: Int): Boolean = false
+
+    /** Contexte technique de la dernière frame (rapport d'échec, jamais l'UI commerçant). */
+    fun diagnosticSnapshot(): String =
+        "effectGlRenderer=${frameDiagnostic.glRenderer} lastDraw=${frameDiagnostic.lastDraw}"
 }
 
 private data class ShotTransform(val zoom: Float, val panX: Float, val panY: Float, val angleDeg: Float)
@@ -101,7 +132,8 @@ private data class ShotTransform(val zoom: Float, val panX: Float, val panY: Flo
 private class VitrineSceneShaderProgram(
     private val plan: RenderPlan,
     useHdr: Boolean,
-    private val motionPlan: MotionRegistry.ResolvedMotionPlan? = null
+    private val motionPlan: MotionRegistry.ResolvedMotionPlan? = null,
+    private val frameDiagnostic: EffectFrameDiagnostic
 ) : BaseGlShaderProgram(useHdr, /* texturePoolCapacity= */ 2) {
 
     private val timeline = TimelineEngine(plan)
@@ -146,6 +178,8 @@ private class VitrineSceneShaderProgram(
         outWidth = plan.width
         outHeight = plan.height
         ensurePrograms()
+        frameDiagnostic.glRenderer =
+            runCatching { GLES20.glGetString(GLES20.GL_RENDERER) }.getOrNull().orEmpty()
         ensureHoldTexture()
         return Size(outWidth, outHeight)
     }
@@ -218,6 +252,12 @@ private class VitrineSceneShaderProgram(
         val shot = state.shot
         val tr = state.activeTransition
         val sourceMode = sourceFamilyMode(tr)
+        // Diagnostic d'échec (§4) : contexte de la frame en cours AVANT tout
+        // calcul susceptible de lever — exploitable par le rapport technique.
+        frameDiagnostic.lastDraw =
+            "frame=$frame scene=${state.scene.id} shot=${shot.shotId} mode=$sourceMode " +
+                "motif=${tr?.motifId.orEmpty()} sourceFamily=${tr?.sourceFamily.orEmpty()} " +
+                "motionFamily=${tr?.motionFamily.orEmpty()} transStart=${tr?.startFrame}"
         val transform = evaluateShotTransform(shot, frame, tr)
         val zoom = transform.zoom
         val panNormX = transform.panX
@@ -627,7 +667,7 @@ private class VitrineSceneShaderProgram(
         program.setFloatsUniform("uMotionB", floatArrayOf(0.5f, 0.5f, 0f, 0f))
         if ((mode != 15 && mode != 7 && mode != 8 && mode != 4 && mode != 3 && mode != 14 && mode != 12 && mode != 13 && mode != 10 && mode != 5 && mode != 2 && mode != 16 && mode != 17 && mode != 18 && mode != 19 && mode != 21 && mode != 22 && mode != 23 && mode != 24 && mode != 25 && mode != 26 && mode != 27 && mode != 28) || transition == null) return
 
-        val params = JSONObject(transition.sourceParametersJson)
+        val params = sourceParametersForMode(mode, transition.sourceParametersJson)
         if (mode == 18) {
             // R4_TILED_GRID_INTRO (RESTAURATION-T3 S1 entry): the declared
             // grid/gap/curves are fed verbatim; per-tile opacity applies the

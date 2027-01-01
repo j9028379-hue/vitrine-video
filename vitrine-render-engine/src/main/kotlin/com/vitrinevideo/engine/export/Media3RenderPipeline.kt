@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Handler
 import android.os.HandlerThread
+import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.Effect
 import androidx.media3.common.MediaItem
@@ -51,6 +52,10 @@ class Media3RenderPipeline(
 ) {
     private val activeTransformer = AtomicReference<Transformer?>(null)
     private val cancelled = AtomicBoolean(false)
+    private var sceneGlEffect: VitrineSceneGlEffect? = null
+    private val fallbackApplied = AtomicBoolean(false)
+    @Volatile
+    private var lastErrorDiagnostic: String = ""
 
     fun cancel() {
         cancelled.set(true)
@@ -59,6 +64,15 @@ class Media3RenderPipeline(
             Handler(t.applicationLooper).post { t.cancel() }
         }
     }
+
+    /** Diagnostic technique structuré du dernier échec (rapport moteur, jamais l'UI commerçant). */
+    fun diagnosticSnapshot(): String =
+        listOf(
+            lastErrorDiagnostic,
+            sceneGlEffect?.diagnosticSnapshot().orEmpty(),
+            "fallbackApplied=${fallbackApplied.get()}",
+            "cancelled=${cancelled.get()}"
+        ).filter { it.isNotBlank() }.joinToString(" ")
 
     fun execute(
         plan: RenderPlan,
@@ -133,9 +147,9 @@ class Media3RenderPipeline(
 
         val sequence = EditedMediaItemSequence.Builder(editedItems).build()
 
-        val videoEffects = mutableListOf<Effect>(
-            VitrineSceneGlEffect(plan, resolvedMotionPlan)
-        )
+        val sceneEffect = VitrineSceneGlEffect(plan, resolvedMotionPlan)
+        sceneGlEffect = sceneEffect
+        val videoEffects = mutableListOf<Effect>(sceneEffect)
         VitrineTemporalFrameOverlay.createEffect(plan, preFlight)?.let { videoEffects += it }
         plan.textOverlay?.let { textSpec ->
             videoEffects += VitrineBitmapTextOverlay.createEffect(plan, textSpec, responses, resourcesDir, motionProfile)
@@ -155,7 +169,6 @@ class Media3RenderPipeline(
         val looper = thread.looper
         val latch = CountDownLatch(1)
         val errorRef = AtomicReference<Throwable?>(null)
-        val fallbackUsed = AtomicBoolean(false)
 
         try {
             val encoderFactory = LowRamEncoderFactory.create(context, config)
@@ -176,6 +189,14 @@ class Media3RenderPipeline(
                         exportResult: ExportResult,
                         exportException: ExportException
                     ) {
+                        // Diagnostic structuré (§4) : code Media3 + codec dans le
+                        // rapport, pile complète en logcat. Aucune donnée
+                        // commerciale n'est journalisée.
+                        lastErrorDiagnostic =
+                            "media3ErrorCode=${exportException.errorCode} " +
+                                "media3Message=${exportException.message} " +
+                                "codecInfo=${exportException.codecInfo}"
+                        Log.e("VitrineRender", "Transformer onError $lastErrorDiagnostic", exportException)
                         errorRef.set(exportException)
                         latch.countDown()
                     }
@@ -185,7 +206,7 @@ class Media3RenderPipeline(
                         originalTransformationRequest: TransformationRequest,
                         resultingTransformationRequest: TransformationRequest
                     ) {
-                        fallbackUsed.set(true)
+                        fallbackApplied.set(true)
                     }
                 })
                 .build()
@@ -219,7 +240,7 @@ class Media3RenderPipeline(
                 throw InterruptedException("Rendu annulé par l'appelant")
             }
             errorRef.get()?.let { throw it }
-            return !fallbackUsed.get()
+            return !fallbackApplied.get()
         } finally {
             activeTransformer.set(null)
             thread.quitSafely()

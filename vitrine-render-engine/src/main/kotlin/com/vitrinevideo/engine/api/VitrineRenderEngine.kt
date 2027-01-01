@@ -250,6 +250,8 @@ class VitrineRenderEngine(
         }
         val workDir = File(request.outputDir, ".vitrine_work_${UUID.randomUUID()}")
         workDir.mkdirs()
+        // Diagnostic (§4) : plan courant pour le rapport d'échec (catch final).
+        var diagnosedPlan: RenderPlan? = null
 
         // Phase 0 Motion Design : mesure locale désactivée par défaut (aucun effet si null).
         val timing = if (config.renderTimingEnabled) RenderTimingLog() else null
@@ -264,6 +266,7 @@ class VitrineRenderEngine(
             } else {
                 request.preparsedPlan ?: UniversalJsonInterpreter.parsePartition(request.partitionJsonFile)
             }
+            diagnosedPlan = plan
             if (timing != null) {
                 lastFrameLedger = FrameLedger.from(plan)
                 timing.mark("plan_parsed")
@@ -480,7 +483,14 @@ class VitrineRenderEngine(
         } catch (e: InterruptedException) {
             return fail(request.outputDir, "VIDEO_RENDER", "RENDER_CANCELLED", e.message ?: "Rendu annulé", listener)
         } catch (t: Throwable) {
-            return failFromThrowable(request.outputDir, t, listener)
+            val diagnostic = buildString {
+                val pipe = activePipeline?.diagnosticSnapshot().orEmpty()
+                if (pipe.isNotBlank()) append(pipe).append(' ')
+                diagnosedPlan?.let {
+                    append("plan=${it.templateId} ${it.width}x${it.height}@${it.fps} totalFrames=${it.totalFrames}")
+                }
+            }.trim().ifBlank { null }
+            return failFromThrowable(request.outputDir, t, listener, diagnostic)
         } finally {
             if (timing != null) {
                 timing.mark("render_end")
@@ -495,7 +505,8 @@ class VitrineRenderEngine(
     private fun failFromThrowable(
         outputDir: File,
         t: Throwable,
-        listener: RenderListener?
+        listener: RenderListener?,
+        diagnostic: String? = null
     ): RenderOutcome.Failure {
         val exportEx = t as? ExportException
         val exportCode = exportEx?.errorCode
@@ -513,15 +524,30 @@ class VitrineRenderEngine(
             }
             exportEx?.codecInfo?.let { append(" | codec=").append(it.toString()) }
         }
+        // Message commerçant compréhensible (§4/§13) : le message Media3
+        // d'origine (« Video frame processing error ») reste intégralement
+        // dans causeChain (premier maillon) et dans le logcat ci-dessous.
+        val merchantMessage = if (exportEx != null) {
+            "Le traitement vidéo n'a pas pu aboutir (code $exportCode). Tes scènes sont conservées : réessaie le montage."
+        } else {
+            t.message ?: "Erreur interne moteur"
+        }
+        android.util.Log.e(
+            "VitrineRender",
+            "render failed stage=$stage code=$code diagnostic=${diagnostic.orEmpty()}
+causeChain=$chain",
+            t
+        )
         return fail(
             outputDir = outputDir,
             stage = stage,
             code = code,
-            message = t.message ?: "Erreur interne moteur",
+            message = merchantMessage,
             listener = listener,
             errorCode = exportCode,
             causeClass = t.cause?.javaClass?.name,
-            causeChain = chain
+            causeChain = chain,
+            diagnostic = diagnostic
         )
     }
 
@@ -533,7 +559,8 @@ class VitrineRenderEngine(
         listener: RenderListener?,
         errorCode: Int? = null,
         causeClass: String? = null,
-        causeChain: String? = null
+        causeChain: String? = null,
+        diagnostic: String? = null
     ): RenderOutcome.Failure {
         val err = RenderError(
             stage = stage,
@@ -541,7 +568,8 @@ class VitrineRenderEngine(
             message = message,
             errorCode = errorCode,
             causeClass = causeClass,
-            causeChain = causeChain
+            causeChain = causeChain,
+            diagnostic = diagnostic
         )
         runCatching {
             outputDir.mkdirs()
