@@ -8,14 +8,19 @@ import java.io.File
 /**
  * P0 correctif voix — mécanisme commun de lecture fiable des voix intégrées :
  * - le serveur d'assets sert les MP3 depuis des tranches mémoire exactes
- *   (200/206/416/HEAD inchangés) et journalise chaque requête audio
- *   (tag VitrineAudioServe) pour prouver sur appareil ce que le pipeline
- *   média demande et ce qui lui est répondu ;
- * - le bridge durcit TOUTES les voix HTMLAudio des écrans en un seul point
- *   (rejeu unique après réinitialisation du chargement, annulé par une pause
- *   explicite de la page ; échec propagé tel quel ensuite), maintient l'écran
- *   allumé pendant la lecture et journalise play/pause/ended/error.
- * Aucune interface n'est modifiée par ce contrat.
+ *   (200/206/416/HEAD inchangés), enveloppées du préfixe virtuel qui absorbe
+ *   le skip(rangeStart) réappliqué par Android WebView aux réponses 206
+ *   (cause prouvée des coupures en cours de lecture malgré des réponses
+ *   RFC 206 correctes : wry#1864, Pine#381) ; chaque requête audio est
+ *   journalisée (tag VitrineAudioServe + miroir fichier borné) ;
+ * - le bridge pilote TOUTES les voix HTMLAudio par une machine à états
+ *   explicite (IDLE → LOADING → READY → PLAYING → PAUSED → ENDED / ERROR) :
+ *   tentatives sérialisées par jeton, pause utilisateur jamais reprise
+ *   automatiquement, erreurs transitoires absorbées avant les pages avec
+ *   reprise bornée à la position conservée, watchdog anti-stall, reprise
+ *   contrôlée après arrière-plan, sessions journalisées (VitrineAudioDiag).
+ * Aucune interface n'est modifiée par ce contrat. Les transitions elles-mêmes
+ * sont exercées par le harnais d'exécution (HTMLMediaElement factice).
  */
 class BridgeAudioHardeningContractTest {
 
@@ -45,7 +50,7 @@ class BridgeAudioHardeningContractTest {
     }
 
     @Test
-    fun audioAssetsServedFromExactMemorySlices() {
+    fun audioAssetsServedFromExactMemorySlicesWithRangePrefix() {
         val handler = assetWebRequestHandlerText()
         assertTrue(
             "les voix intégrées passent par buildAudioPayload",
@@ -63,6 +68,11 @@ class BridgeAudioHardeningContractTest {
             "en-tête no-transform conservé sur les réponses audio 200",
             handler.contains("\"Cache-Control\" to \"no-transform\"")
         )
+        assertTrue(
+            "le préfixe virtuel absorbe le double-saut Chromium sur les 206 (audio + vidéo)",
+            handler.contains("RangePrefixInputStream(parsed.start") &&
+                handler.contains("shouldApplyRangePrefix(rangeHeader)")
+        )
     }
 
     @Test
@@ -74,37 +84,57 @@ class BridgeAudioHardeningContractTest {
             handler.contains("range=\${rangeHeader ?: \"-\"}") &&
                 handler.contains("status=\${payload.statusCode}")
         )
+        assertTrue(
+            "miroir fichier borné des diagnostics (récupération sur appareil)",
+            handler.contains("AudioDiagFile.append(context")
+        )
     }
 
     @Test
-    fun bridgeHardensEveryHtmlAudioVoiceInOnePlace() {
+    fun bridgeDrivesEveryHtmlAudioVoiceByExplicitStateMachine() {
         val bridge = assetText("android-v17-bridge.js")
         assertTrue(
-            "durcissement installé une seule fois",
-            bridge.contains("__vitrineAudioHardeningInstalled")
+            "machine à états installée une seule fois",
+            bridge.contains("__vitrineAudioMachineInstalled")
         )
         assertTrue(
-            "rejeu unique du premier play() rejeté",
-            bridge.contains("HTMLMediaElement.prototype.play")
+            "états explicites IDLE/LOADING/READY/PLAYING/PAUSED/ENDED/ERROR",
+            bridge.contains("'PLAYING'") && bridge.contains("'PAUSED'") &&
+                bridge.contains("'ENDED'") && bridge.contains("'ERROR'") &&
+                bridge.contains("'LOADING'")
         )
         assertTrue(
-            "réinitialisation du chargement avant rejeu",
-            bridge.contains("media.load()")
+            "tentatives play() sérialisées par jeton",
+            bridge.contains("m.token++") && bridge.contains("tentative supplantée")
         )
         assertTrue(
-            "une pause explicite de la page annule le rejeu (pas de reprise contre l'utilisateur)",
-            bridge.contains("pauseIntent")
+            "reprise bornée (budget de 2) après réinitialisation du chargement",
+            bridge.contains("m.recoveries >= 2") && bridge.contains("nativeLoad.call(media)")
         )
         assertTrue(
-            "écran maintenu allumé pendant toute lecture audio (pont natif)",
+            "erreurs transitoires absorbées avant les gestionnaires des pages",
+            bridge.contains("stopPropagation")
+        )
+        assertTrue(
+            "watchdog anti-stall (aucun progrès pendant PLAYING)",
+            bridge.contains("stallWatchdog")
+        )
+        assertTrue(
+            "reprise contrôlée après arrière-plan, jamais après une pause utilisateur",
+            bridge.contains("visibilitychange") && bridge.contains("systemPaused") &&
+                bridge.contains("pauseIntent")
+        )
+        assertTrue(
+            "écran maintenu allumé pendant la lecture (pont natif)",
             bridge.contains("setKeepScreenOn")
         )
         assertTrue(
-            "diagnostic unifié des événements média vers logcat",
-            bridge.contains("logAudioDiag") && bridge.contains("[VV_AUDIO] ")
+            "sessions journalisées avec identifiant vers logcat",
+            bridge.contains("logAudioDiag") && bridge.contains("[VV_AUDIO] ") &&
+                bridge.contains("'s=' + m.session")
         )
         assertTrue(
-            "le durcissement ne touche que les éléments AUDIO, jamais les vidéos",
+            "la machine ne touche que les éléments AUDIO, jamais les vidéos",
             bridge.contains("media.tagName !== 'AUDIO'")
         )
     }

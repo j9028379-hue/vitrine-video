@@ -7,6 +7,9 @@ import com.vitrinevideo.app.audio.GuideAudioState
 import com.vitrinevideo.app.audio.GuideAudioTicker
 import com.vitrinevideo.app.bridge.AssetDataSource
 import com.vitrinevideo.app.bridge.AssetResponseBuilder
+import com.vitrinevideo.app.bridge.MediaTakeResponseBuilder
+import com.vitrinevideo.app.bridge.ResolvedMediaTake
+import com.vitrinevideo.app.bridge.shouldApplyRangePrefix
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -14,6 +17,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
+import java.io.File
 import java.io.FilterInputStream
 import java.io.InputStream
 
@@ -390,5 +394,122 @@ class GuideAudioAndAssetTest {
         val atEnd = builder.build(path, "GET", "bytes=208436-")
         assertEquals(416, atEnd.statusCode)
         assertEquals("bytes */208436", atEnd.headers["Content-Range"])
+    }
+
+    private fun memorySource(bytes: ByteArray): AssetDataSource = object : AssetDataSource {
+        override fun openStream(assetPath: String): InputStream = ByteArrayInputStream(bytes)
+        override fun getUncompressedLength(assetPath: String): Long? = bytes.size.toLong()
+    }
+
+    /**
+     * Chargeur Chromium simule (AndroidStreamReaderURLLoader.SkipToRequestedRange) :
+     * pour une plage simple a debut explicite, WebView applique lui-meme la
+     * Range en appelant skip(start) sur le corps retourne par
+     * shouldInterceptRequest — y compris pour une reponse 206 deja decoupee.
+     * Le flux prefixe doit absorber ce second saut : les octets livres sont
+     * exactement la tranche demandee et available() annonce la taille totale.
+     * C'est le mecanisme exact des coupures observees sur appareil
+     * (arrêt à ~39 s et échec au démarrage) : prouve par wry#1864, Pine#381.
+     */
+    private fun chromiumLoad(body: InputStream, rangeHeader: String?): ByteArray {
+        val match = rangeHeader?.trim()?.let { Regex("^bytes=(\\d+)-[^,]*$").find(it) }
+        val start = match?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+        if (start > 0) body.skip(start)
+        return body.readBytes()
+    }
+
+    @Test
+    fun assetResponseBuilder_chromiumDoubleSkipAbsorbedOnAudio206() {
+        val bytes = ByteArray(208_436) { idx -> ((idx * 131 + 17) and 0xFF).toByte() }
+        val builder = AssetResponseBuilder(memorySource(bytes))
+        val path = "mockup/v17/presentations/assets/commerce.mp3"
+
+        // Cas de la coupure à ~39 s : reprise de lecture en milieu de fichier.
+        val mid = builder.build(path, "GET", "bytes=195000-")
+        assertEquals(206, mid.statusCode)
+        assertEquals(208436, mid.body.available())
+        assertArrayEquals(bytes.copyOfRange(195000, bytes.size), chromiumLoad(mid.body, "bytes=195000-"))
+
+        // Cas du démarrage rejeté : première demande déjà en milieu de fichier.
+        val first = builder.build(path, "GET", "bytes=65536-131071")
+        assertEquals(206, first.statusCode)
+        assertEquals(208436, first.body.available())
+        assertArrayEquals(bytes.copyOfRange(65536, 131072), chromiumLoad(first.body, "bytes=65536-131071"))
+
+        // Demande depuis 0 : aucun préfixe, fichier entier.
+        val fromZero = builder.build(path, "GET", "bytes=0-")
+        assertEquals(206, fromZero.statusCode)
+        assertArrayEquals(bytes, chromiumLoad(fromZero.body, "bytes=0-"))
+    }
+
+    @Test
+    fun assetResponseBuilder_pipelineSequenceTilesFileThroughChromiumLoader() {
+        // Séquence du pipeline : bytes=0- (bufferisation), annulation après
+        // 64 Ko, puis bytes=65536- jusqu'à la fin. Le pavage reconstitue le
+        // fichier entier : la lecture va à son terme réel, sans arrêt à ~94 %.
+        val bytes = ByteArray(208_436) { idx -> ((idx * 31 + 7) and 0xFF).toByte() }
+        val builder = AssetResponseBuilder(memorySource(bytes))
+        val path = "mockup/v17/presentations/assets/commerce.mp3"
+
+        val first = builder.build(path, "GET", "bytes=0-")
+        assertEquals(206, first.statusCode)
+        val head = ByteArray(65536)
+        assertEquals(65536, first.body.read(head))
+        val second = builder.build(path, "GET", "bytes=65536-")
+        assertEquals(206, second.statusCode)
+        val tail = chromiumLoad(second.body, "bytes=65536-")
+        assertArrayEquals(bytes, head + tail)
+    }
+
+    @Test
+    fun assetResponseBuilder_suffixAndMultiRangesStayUnwrapped() {
+        val bytes = ByteArray(208_436) { idx -> ((idx * 17 + 3) and 0xFF).toByte() }
+        val builder = AssetResponseBuilder(memorySource(bytes))
+        val path = "mockup/v17/presentations/assets/commerce.mp3"
+
+        // Suffixe : Chromium calcule le début depuis available() (= longueur de
+        // la tranche) et lit la tranche telle quelle — aucun préfixe virtuel.
+        val suffix = builder.build(path, "GET", "bytes=-1024")
+        assertEquals(206, suffix.statusCode)
+        assertEquals(1024, suffix.body.available())
+        assertArrayEquals(bytes.copyOfRange(bytes.size - 1024, bytes.size), suffix.body.readBytes())
+
+        // Plage multiple : Chromium ne saute pas ; première plage servie telle quelle.
+        val multi = builder.build(path, "GET", "bytes=0-99,200-299")
+        assertEquals(206, multi.statusCode)
+        assertEquals(100, multi.body.available())
+        assertArrayEquals(bytes.copyOfRange(0, 100), multi.body.readBytes())
+    }
+
+    @Test
+    fun mediaTake206AbsorbsChromiumDoubleSkip() {
+        // Même mécanisme pour les prises de session servies en 206 (prévisualisation).
+        val bytes = ByteArray(300_000) { idx -> ((idx * 37 + 5) and 0xFF).toByte() }
+        val tmp = File.createTempFile("vitrine-media-test", ".mp4")
+        tmp.writeBytes(bytes)
+        try {
+            val videoId = "0123456789abcdef".repeat(4)
+            val builder = MediaTakeResponseBuilder { _, _ -> ResolvedMediaTake(tmp.absolutePath, bytes.size.toLong()) }
+            val payload = builder.build("vitrine-media/1/$videoId.mp4", "GET", "bytes=195000-")
+            assertEquals(206, payload.statusCode)
+            assertEquals(300000, payload.body.available())
+            assertArrayEquals(
+                bytes.copyOfRange(195000, bytes.size),
+                chromiumLoad(payload.body, "bytes=195000-")
+            )
+        } finally {
+            tmp.delete()
+        }
+    }
+
+    @Test
+    fun shouldApplyRangePrefix_rules() {
+        assertTrue(shouldApplyRangePrefix("bytes=0-"))
+        assertTrue(shouldApplyRangePrefix("bytes=195000-208435"))
+        assertFalse(shouldApplyRangePrefix("bytes=-1024"))
+        assertFalse(shouldApplyRangePrefix("bytes=0-99,200-299"))
+        assertFalse(shouldApplyRangePrefix(null))
+        assertFalse(shouldApplyRangePrefix(""))
+        assertFalse(shouldApplyRangePrefix("garbage"))
     }
 }

@@ -139,10 +139,14 @@ internal class AssetResponseBuilder(
                 "Content-Range" to "bytes ${parsed.start}-${parsed.end}/$total",
                 "Content-Length" to length.toString()
             )
-            val body = if (isHead || length == 0L) {
+            val slice = ByteArrayInputStream(bytes, parsed.start.toInt(), length.toInt())
+            val body: InputStream = if (isHead || length == 0L) {
                 ByteArrayInputStream(ByteArray(0))
+            } else if (parsed.start > 0L && shouldApplyRangePrefix(rangeHeader)) {
+                // Absorbe le skip(rangeStart) reapplique par WebView (voir RangePrefixInputStream).
+                RangePrefixInputStream(parsed.start, slice)
             } else {
-                ByteArrayInputStream(bytes, parsed.start.toInt(), length.toInt())
+                slice
             }
             return AssetHttpPayload(206, "Partial Content", mime, encoding, headers, body)
         }
@@ -322,7 +326,12 @@ internal class MediaTakeResponseBuilder(
                 val raw = java.io.FileInputStream(resolved.absolutePath)
                 try {
                     AssetResponseBuilder.skipFully(raw, parsed.start)
-                    BoundedInputStream(raw, length)
+                    val slice = BoundedInputStream(raw, length)
+                    if (parsed.start > 0L && shouldApplyRangePrefix(rangeHeader)) {
+                        RangePrefixInputStream(parsed.start, slice)
+                    } else {
+                        slice
+                    }
                 } catch (t: Throwable) {
                     raw.close()
                     throw t
@@ -435,7 +444,12 @@ internal class FinalVideoResponseBuilder(
                 val raw = java.io.FileInputStream(resolved.absolutePath)
                 try {
                     AssetResponseBuilder.skipFully(raw, parsed.start)
-                    BoundedInputStream(raw, length)
+                    val slice = BoundedInputStream(raw, length)
+                    if (parsed.start > 0L && shouldApplyRangePrefix(rangeHeader)) {
+                        RangePrefixInputStream(parsed.start, slice)
+                    } else {
+                        slice
+                    }
                 } catch (t: Throwable) {
                     raw.close()
                     throw t
@@ -445,6 +459,65 @@ internal class FinalVideoResponseBuilder(
         }
         val stream: InputStream = if (isHead) ByteArrayInputStream(ByteArray(0)) else java.io.FileInputStream(resolved.absolutePath)
         return AssetHttpPayload(200, "OK", "video/mp4", null, baseHeaders, stream)
+    }
+}
+
+/**
+ * Vrai pour une requete Range simple a debut explicite (bytes=N- ou bytes=N-M),
+ * jamais pour un suffixe (bytes=-N) ni une plage multiple : AndroidStreamReaderURLLoader
+ * ne saute (skip) que dans le premier cas ; pour un suffixe il calcule le debut
+ * depuis available(), et pour une plage multiple il ne saute pas du tout.
+ */
+internal fun shouldApplyRangePrefix(rangeHeader: String?): Boolean {
+    if (rangeHeader.isNullOrBlank()) return false
+    val trimmed = rangeHeader.trim()
+    if (trimmed.contains(',')) return false
+    val spec = trimmed.substringAfter('=', "").trim()
+    return spec.firstOrNull()?.isDigit() == true
+}
+
+/**
+ * Corps d'une reponse 206 deja decoupee, pret a absorber le skip(rangeStart)
+ * qu'Android WebView (AndroidStreamReaderURLLoader) applique lui-meme a tout
+ * flux retourne par shouldInterceptRequest, sans tenir compte du statut 206 :
+ * il suppose que le corps est la ressource complete et saute de rangeStart
+ * octets avant de lire. Sans ce prefixe virtuel (= debut de Content-Range),
+ * Chromium sauterait une seconde fois dans la tranche — octets errones, ou
+ * ERR_FAILED si le saut depasse la tranche : lectures interrompues en cours
+ * de route (presentations, prises de session, video finale) malgre des
+ * reponses RFC 206 correctes. Prouve sur emulateur/appareils reels :
+ * wry#1864/#1865, Pine#381, matrix-axon#1194.
+ * skip() consomme d'abord le prefixe virtuel sans toucher au corps ; read()
+ * ne lit que le corps ; available() rapporte prefixe restant + corps restant
+ * (longueur totale de la ressource, telle que Chromium l'attend).
+ */
+private class RangePrefixInputStream(
+    prefixLength: Long,
+    private val body: InputStream
+) : InputStream() {
+    private var prefixRemaining: Long = prefixLength
+
+    override fun read(): Int = body.read()
+
+    override fun read(b: ByteArray, off: Int, len: Int): Int = body.read(b, off, len)
+
+    override fun available(): Int {
+        val total = prefixRemaining + body.available()
+        return if (total > Int.MAX_VALUE) Int.MAX_VALUE else total.toInt()
+    }
+
+    override fun skip(n: Long): Long {
+        if (n <= 0L) return 0L
+        if (prefixRemaining > 0L) {
+            val skipped = minOf(n, prefixRemaining)
+            prefixRemaining -= skipped
+            return skipped
+        }
+        return body.skip(n)
+    }
+
+    override fun close() {
+        body.close()
     }
 }
 
@@ -582,11 +655,10 @@ internal class AssetWebViewClient(
                 // (chemin, methode, Range recue, statut et longueur servis)
                 // pour prouver sur appareil ce que le pipeline media demande
                 // et ce qui lui est repondu. Aucune donnee commerciale.
-                android.util.Log.i(
-                    "VitrineAudioServe",
-                    "path=$assetPath method=$method range=${rangeHeader ?: "-"} " +
-                        "status=${payload.statusCode} len=${payload.headers["Content-Length"] ?: "-"}"
-                )
+                val serveLine = "path=$assetPath method=$method range=${rangeHeader ?: "-"} " +
+                    "status=${payload.statusCode} len=${payload.headers["Content-Length"] ?: "-"}"
+                android.util.Log.i("VitrineAudioServe", serveLine)
+                AudioDiagFile.append(context, "SERVE $serveLine")
             }
             WebResourceResponse(
                 payload.mimeType,
@@ -598,11 +670,10 @@ internal class AssetWebViewClient(
             )
         } catch (t: Throwable) {
             if (isAudioAsset) {
-                android.util.Log.w(
-                    "VitrineAudioServe",
-                    "path=$assetPath method=$method range=${rangeHeader ?: "-"} " +
-                        "FAILED ${t.javaClass.simpleName}: ${t.message}"
-                )
+                val failLine = "path=$assetPath method=$method range=${rangeHeader ?: "-"} " +
+                    "FAILED ${t.javaClass.simpleName}: ${t.message}"
+                android.util.Log.w("VitrineAudioServe", failLine)
+                AudioDiagFile.append(context, "SERVE $failLine")
             }
             WebResourceResponse(
                 "text/plain",

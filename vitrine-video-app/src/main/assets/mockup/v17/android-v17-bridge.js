@@ -2421,61 +2421,249 @@
     document.querySelectorAll('audio').forEach(audio => { try { audio.pause(); } catch (_) {} });
   };
 
-  // P0 correctif voix — durcissement commun de TOUTES les voix HTMLAudio des
-  // écrans (accueil, abonnement, présentations, pass, renouvellement, démo,
-  // guide de scène, récapitulatif), sans changer aucune interface :
-  // - rejeu unique après réinitialisation du chargement si le premier play()
-  //   est rejeté (état de pipeline empoisonné par le préchargement metadata
-  //   dans le WebView) ; une pause explicite de la page pendant l'attente
-  //   annule le rejeu et résout l'attente sans erreur (pause voulue par
-  //   l'utilisateur, l'UI suit l'événement pause) ; un second échec réel est
-  //   propagé tel quel — aucune erreur réelle n'est masquée en faux succès ;
-  // - écran maintenu allumé pendant toute lecture audio (pont natif) ;
-  // - diagnostic unifié play/pause/ended/error via logcat natif.
-  if (window.HTMLMediaElement && !window.__vitrineAudioHardeningInstalled) {
-    window.__vitrineAudioHardeningInstalled = true;
+  // === VITRINE_AUDIO_MACHINE_BEGIN ===
+  // P0 correctif voix (mission audit complet) — machine à états commune à
+  // TOUTES les voix HTMLAudio (accueil, abonnement, présentations, pass,
+  // renouvellement, démo, guide de scène, récapitulatif), sans changer aucune
+  // interface. Les événements média réels pilotent l'état ; les pages
+  // continuent d'afficher leurs propres événements, jamais un état inventé.
+  //
+  //   IDLE → LOADING → READY → PLAYING → PAUSED → ENDED,  ERROR si échec réel.
+  //
+  // Règles (vérifiables sur appareil via VitrineAudioDiag, session par session) :
+  // - play() est sérialisé par jeton : une tentative supplantée ne peut plus
+  //   modifier l'état ni déclencher de reprise.
+  // - Une pause explicite de la page (pauseIntent) annule toute reprise
+  //   automatique et résout l'attente play() en cours SANS erreur ; jamais de
+  //   reprise automatique après une pause utilisateur.
+  // - Une erreur transitoire (ABORTED=1 supplanté, NETWORK=2 transport) ou un
+  //   stall (aucune progression pendant la lecture) est absorbée en capture,
+  //   AVANT les gestionnaires des pages (stopPropagation) : rechargement à la
+  //   position conservée, budget borné (2 reprises par épisode), puis pause
+  //   propre + propagation si l'échec est réel. Aucune boucle infinie.
+  // - Échec réel (DECODE=3, SRC_NOT_SUPPORTED=4, budget épuisé) : l'événement
+  //   et le rejet sont propagés aux pages (message existant, réessai possible).
+  // - Écran éteint / app en arrière-plan : reprise contrôlée unique au retour
+  //   si la voix jouait et n'a jamais été mise en pause par l'utilisateur.
+  // - Écran maintenu allumé via le pont natif pendant PLAYING/LOADING.
+  if (window.HTMLMediaElement && !window.__vitrineAudioMachineInstalled) {
+    window.__vitrineAudioMachineInstalled = true;
     const nativePlay = HTMLMediaElement.prototype.play;
     const nativePause = HTMLMediaElement.prototype.pause;
-    const pauseIntent = new WeakSet();
-    const audioDiag = (event, media) => {
+    const nativeLoad = HTMLMediaElement.prototype.load;
+    const states = new WeakMap();
+    let sessionSeq = 0;
+
+    function machine(media) {
+      let m = states.get(media);
+      if (!m) {
+        m = { state: 'IDLE', session: 0, token: 0, pauseIntent: false, lastPos: 0, stablePos: 0, systemPaused: false, lastAdvanceWall: 0, recoveries: 0, recovering: false, lastLoggedSecond: -1 };
+        states.set(media, m);
+      }
+      return m;
+    }
+    function fileOf(media) {
+      return (media.currentSrc || media.getAttribute('src') || '').split('/').pop().split('?')[0];
+    }
+    function diag(m, media, event) {
       try {
-        const file = (media.currentSrc || media.getAttribute('src') || '').split('/').pop().split('?')[0];
-        const msg = event + ' file=' + file + ' t=' + (media.currentTime || 0).toFixed(2) + '/' + (Number.isFinite(media.duration) ? media.duration.toFixed(2) : '?') + ' paused=' + media.paused + ' ended=' + media.ended + ' err=' + (media.error ? media.error.code + ':' + media.error.message : 'none');
+        const msg = 's=' + m.session + ' file=' + fileOf(media) + ' ev=' + event + ' state=' + m.state +
+          ' t=' + (media.currentTime || 0).toFixed(2) + '/' + (Number.isFinite(media.duration) ? media.duration.toFixed(2) : '?') +
+          ' paused=' + media.paused + ' ended=' + media.ended + ' net=' + media.networkState + ' rs=' + media.readyState +
+          ' err=' + (media.error ? media.error.code + ':' + media.error.message : 'none');
         console.warn('[VV_AUDIO] ' + msg);
         if (window.VitrineAndroid && typeof window.VitrineAndroid.logAudioDiag === 'function') window.VitrineAndroid.logAudioDiag(msg);
       } catch (_) {}
-    };
-    const setAwake = (on) => {
+    }
+    function setAwake(on) {
       try { if (window.VitrineAndroid && typeof window.VitrineAndroid.setKeepScreenOn === 'function') window.VitrineAndroid.setKeepScreenOn(on); } catch (_) {}
-    };
+    }
+    // Reprise bornée à la position conservée ; true si une reprise est lancée.
+    function recover(m, media, cause) {
+      if (m.recovering) return true; // reprise déjà en cours : objectif atteint, pas de second load()
+      if (m.recoveries >= 2 || m.pauseIntent) return false;
+      m.recoveries++;
+      m.recovering = true;
+      const pos = Number.isFinite(media.currentTime) && media.currentTime > 0 ? media.currentTime : m.lastPos;
+      m.lastPos = pos;
+      m.state = 'LOADING';
+      diag(m, media, 'recover#' + m.recoveries + ' cause=' + cause + ' resumeAt=' + pos.toFixed(2));
+      setAwake(true);
+      const token = m.token;
+      try { nativeLoad.call(media); } catch (_) { m.recovering = false; return false; }
+      // Les pages réagissent à l'événement pause du rechargement en coupant
+      // leur propre maintien d'écran : on le réaffirme après leurs handlers.
+      setTimeout(() => { if (m.recovering && !m.pauseIntent) setAwake(true); }, 80);
+      const onCanPlay = () => {
+        media.removeEventListener('canplay', onCanPlay);
+        if (token !== m.token || m.pauseIntent) { if (token === m.token) m.recovering = false; return; }
+        try { if (pos > 0 && Number.isFinite(media.duration) && media.duration > pos) media.currentTime = pos; } catch (_) {}
+        m.lastAdvanceWall = Date.now();
+        let p;
+        try { p = nativePlay.call(media); } catch (err) { p = Promise.reject(err); }
+        Promise.resolve(p).then(
+          () => { if (token === m.token) m.recovering = false; },
+          () => { if (token === m.token) m.recovering = false; }
+        );
+        diag(m, media, 'recoverPlay');
+      };
+      media.addEventListener('canplay', onCanPlay);
+      return true;
+    }
+
     HTMLMediaElement.prototype.pause = function () {
-      if (this.tagName === 'AUDIO') pauseIntent.add(this);
+      if (this.tagName === 'AUDIO') {
+        const m = machine(this);
+        m.pauseIntent = true;
+        m.token++; // invalide toute tentative play() encore en attente
+        m.recovering = false;
+      }
       return nativePause.call(this);
     };
+
     HTMLMediaElement.prototype.play = function () {
       const media = this;
       if (media.tagName !== 'AUDIO') return nativePlay.call(media);
-      pauseIntent.delete(media);
+      const m = machine(media);
+      m.token++;
+      const token = m.token;
+      m.pauseIntent = false;
+      if (m.state === 'IDLE' || m.state === 'ENDED' || m.state === 'ERROR') {
+        m.session = ++sessionSeq;
+        m.recoveries = 0;
+        m.lastLoggedSecond = -1;
+      }
+      if (m.state !== 'PLAYING') m.state = 'LOADING';
+      m.stablePos = media.currentTime || 0;
+      m.systemPaused = false;
+      diag(m, media, 'playCall');
       let first;
       try { first = nativePlay.call(media); } catch (err) { return Promise.reject(err); }
       return Promise.resolve(first).catch((err) => {
-        if (pauseIntent.has(media)) { pauseIntent.delete(media); return undefined; }
-        const src = media.currentSrc || media.getAttribute('src');
-        if (!src) throw err;
-        try { media.load(); } catch (_) { throw err; }
-        return nativePlay.call(media);
+        if (m.pauseIntent) { diag(m, media, 'playAbortedByUserPause'); return undefined; }
+        if (token !== m.token) return undefined; // tentative supplantée : la plus récente pilote l'état
+        const code = media.error ? media.error.code : 0;
+        diag(m, media, 'playRejected ' + (err && err.name) + ' code=' + code);
+        if ((code === 1 || code === 2 || code === 0) && recover(m, media, 'playRejected')) return undefined;
+        m.state = 'ERROR';
+        diag(m, media, 'fatalPlayError');
+        setAwake(false);
+        throw err;
       });
     };
-    ['play', 'pause', 'ended', 'error'].forEach((type) => {
+
+    // Erreurs média : classification AVANT les gestionnaires des pages.
+    document.addEventListener('error', (event) => {
+      const media = event.target;
+      if (!media || media.tagName !== 'AUDIO') return;
+      const m = machine(media);
+      const code = media.error ? media.error.code : -1;
+      diag(m, media, 'errorEvent code=' + code);
+      if (code === 1 || code === 2) {
+        if (recover(m, media, 'errorEvent')) {
+          event.stopPropagation();
+          event.preventDefault();
+          return;
+        }
+      }
+      if (code === -1) return; // artefact sans MediaError : les pages l'ignorent déjà
+      m.state = 'ERROR';
+      diag(m, media, 'fatalErrorEvent');
+      setAwake(false);
+    }, true);
+
+    // Transitions d'état pilotées par les événements réels + journalisation.
+    ['loadstart', 'emptied', 'loadedmetadata', 'canplay', 'canplaythrough', 'playing', 'play', 'pause', 'ended', 'abort', 'stalled', 'suspend', 'waiting', 'seeking', 'seeked'].forEach((type) => {
       document.addEventListener(type, (event) => {
         const media = event.target;
         if (!media || media.tagName !== 'AUDIO') return;
-        audioDiag(type, media);
-        if (type === 'play') setAwake(true);
-        else setAwake(false);
+        const m = machine(media);
+        if (type === 'play' || type === 'playing') {
+          m.state = 'PLAYING';
+          m.systemPaused = false;
+          m.lastAdvanceWall = Date.now();
+          m.lastPos = media.currentTime || 0;
+          setAwake(true);
+        } else if (type === 'canplay') {
+          if (m.state === 'LOADING') m.state = 'READY';
+        } else if (type === 'pause') {
+          if (!m.recovering) {
+            const prevState = m.state;
+            if (prevState !== 'ERROR') m.state = 'PAUSED';
+            setAwake(false);
+            // Pause non demandée par la page (écran éteint, app en arrière-plan,
+            // interruption système) : candidate à une reprise contrôlée au retour.
+            if (!m.pauseIntent && !media.ended && (prevState === 'PLAYING' || prevState === 'READY')) m.systemPaused = true;
+          }
+        } else if (type === 'ended') {
+          m.state = 'ENDED';
+          m.recoveries = 0;
+          m.systemPaused = false;
+          setAwake(false);
+        } else if (type === 'seeked') {
+          m.lastPos = media.currentTime || 0;
+          m.lastAdvanceWall = Date.now();
+        }
+        diag(m, media, type);
       }, true);
     });
+
+    // Progression + journalisation bornée (~1 ligne / 5 s de média).
+    document.addEventListener('timeupdate', (event) => {
+      const media = event.target;
+      if (!media || media.tagName !== 'AUDIO') return;
+      const m = machine(media);
+      if (media.currentTime > m.lastPos) { m.lastPos = media.currentTime; m.lastAdvanceWall = Date.now(); }
+      const whole = Math.floor(media.currentTime || 0);
+      if (m.state === 'PLAYING' && whole % 5 === 0 && whole !== m.lastLoggedSecond) {
+        m.lastLoggedSecond = whole;
+        diag(m, media, 'timeupdate~' + whole + 's');
+      }
+    }, true);
+
+    // Cycle de vie page : reprise contrôlée unique après arrière-plan/écran.
+    document.addEventListener('visibilitychange', () => {
+      document.querySelectorAll('audio').forEach((media) => {
+        const m = machine(media);
+        diag(m, media, document.hidden ? 'visibilityHidden' : 'visibilityVisible');
+        if (!document.hidden && m.systemPaused && !m.pauseIntent && media.paused && !media.ended) {
+          m.systemPaused = false;
+          let p;
+          try { p = nativePlay.call(media); } catch (_) { p = Promise.reject(new Error('resume throw')); }
+          Promise.resolve(p).catch(() => { recover(m, media, 'visibilityResume'); });
+        }
+      });
+    });
+
+    // Watchdog anti-stall : aucune progression pendant PLAYING = pipeline
+    // bloqué (réseau/transport) sans événement — reprise bornée ou ERROR.
+    setInterval(() => {
+      try {
+        document.querySelectorAll('audio').forEach((media) => {
+          const m = states.get(media);
+          if (!m || m.state !== 'PLAYING' || m.pauseIntent || m.recovering) return;
+          if (media.paused || media.ended) return;
+          const now = Date.now();
+          if (media.currentTime > m.lastPos + 0.05) {
+            m.lastPos = media.currentTime; m.lastAdvanceWall = now;
+            if (media.currentTime > m.stablePos + 2.0) { m.stablePos = media.currentTime; m.recoveries = 0; }
+            return;
+          }
+          if (now - m.lastAdvanceWall > 3000) {
+            diag(m, media, 'stallWatchdog');
+            if (!recover(m, media, 'stall')) {
+              m.state = 'ERROR';
+              diag(m, media, 'fatalStall');
+              try { nativePause.call(media); } catch (_) {}
+              setAwake(false);
+              m.lastAdvanceWall = now;
+            }
+          }
+        });
+      } catch (_) {}
+    }, 500);
   }
+  // === VITRINE_AUDIO_MACHINE_END ===
 
   // Public parent-window contract used by the native host and by browser harnesses.
   // It is intentionally the only place where native operation responses enter the

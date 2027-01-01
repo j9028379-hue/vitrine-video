@@ -45,6 +45,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.vitrinevideo.app.audio.GuideAudioPlayer
 import com.vitrinevideo.app.audio.GuideAudioState
 import com.vitrinevideo.app.bridge.AssetWebViewClient
+import com.vitrinevideo.app.bridge.AudioDiagFile
 import com.vitrinevideo.app.camera.CameraXSceneRecorder
 import com.vitrinevideo.app.camera.RecordingCountdown
 import com.vitrinevideo.app.flow.CapturedSceneTake
@@ -2894,6 +2895,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        audioDiag("lifecycle onResume")
         if (::webView.isInitialized) {
             webView.onResume()
         }
@@ -2906,6 +2908,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        audioDiag("lifecycle onPause")
         // Sécurité batterie : le maintien d'écran des voix off ne survit pas
         // à la mise en pause de l'activité (la reprise refera play côté JS).
         window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -2927,6 +2930,12 @@ class MainActivity : AppCompatActivity() {
         mediaPlayer.release()
         renderEngine?.cancel()
         ioExec.shutdownNow()
+    }
+
+    // Diagnostics audio unifiés : logcat (tag VitrineAudioDiag) + miroir fichier borné.
+    private fun audioDiag(line: String) {
+        android.util.Log.w("VitrineAudioDiag", line)
+        AudioDiagFile.append(this, line)
     }
 
     inner class VitrineJsBridge {
@@ -2972,7 +2981,7 @@ class MainActivity : AppCompatActivity() {
         // alors toute lecture HTML en cours (coupure prématurée des voix).
         @JavascriptInterface
         fun logAudioDiag(message: String) {
-            android.util.Log.w("VitrineAudioDiag", message)
+            audioDiag(message)
         }
 
         @JavascriptInterface
