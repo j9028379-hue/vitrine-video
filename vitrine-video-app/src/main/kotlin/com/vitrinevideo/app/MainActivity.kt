@@ -23,11 +23,13 @@ import java.util.UUID
 import android.view.Gravity
 import android.view.TextureView
 import android.view.View
+import android.view.KeyEvent
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
@@ -124,6 +126,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var revValidationNote: TextView
     private lateinit var revRedoBtn: Button
     private lateinit var revNextBtn: Button
+    private lateinit var revPlayerFrame: FrameLayout
+    private lateinit var revBody: LinearLayout
+    private lateinit var revScroll: ScrollView
+    private lateinit var revVoirGrandBtn: LinearLayout
+    private lateinit var revRetourBtn: LinearLayout
     // V18 — écran natif de prévisualisation au design V17. Les boutons QUITTER
     // et VOIR EN GRAND (V17.3) sont supprimés. Le lecteur réel, le son, la
     // lecture/pause, la barre, REFAIRE et SCÈNE SUIVANTE / PASSER AU MONTAGE
@@ -145,6 +152,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var finPlayPauseBtn: Button
     private lateinit var finSeekBar: SeekBar
     private lateinit var finTimeText: TextView
+    private lateinit var finPlayerFrame: FrameLayout
+    private lateinit var finScroll: ScrollView
+    private lateinit var finVoirGrandBtn: LinearLayout
+    private lateinit var finRetourBtn: LinearLayout
     private lateinit var finReplaySoundBtn: Button
     private lateinit var finStatsText: TextView
     private lateinit var finShareBtn: Button
@@ -374,6 +385,155 @@ class MainActivity : AppCompatActivity() {
             cornerRadius = dp(radiusDp).toFloat()
             if (strokeHex != null) setStroke(dp(1), Color.parseColor(strokeHex))
         }
+
+    // ---------- Voir grand natif : agrandissement du lecteur existant ----------
+    // Même TextureView, même session VitrineMediaPlayer/ExoPlayer : seul le
+    // conteneur change de taille. Aucun lecteur n'est arrêté, recréé ou
+    // re-préparé ; source, position de lecture et son sont inchangés.
+    private fun makePillButton(iconRes: Int, label: String, onClick: () -> Unit): LinearLayout {
+        val pill = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            background = pillDrawable("#FF6200")
+            setPadding(dp(16), dp(10), dp(18), dp(10))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { onClick() }
+        }
+        val icon = ImageView(this).apply {
+            setImageResource(iconRes)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        pill.addView(icon, LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginEnd = dp(8) })
+        pill.addView(TextView(this).apply {
+            text = label
+            setTextColor(Color.WHITE)
+            textSize = 15.5f
+            setTypeface(null, Typeface.BOLD)
+            letterSpacing = 0.03f
+        })
+        return pill
+    }
+
+    private fun makeVoirGrandButton(onClick: () -> Unit): LinearLayout =
+        makePillButton(
+            R.drawable.ic_voir_grand,
+            if (fr()) "VOIR GRAND" else "VIEW FULL SCREEN",
+            onClick
+        )
+
+    private fun makeRetourButton(onClick: () -> Unit): LinearLayout =
+        makePillButton(
+            R.drawable.ic_retour,
+            if (fr()) "RETOUR" else "BACK",
+            onClick
+        )
+
+    private var fsActive = false
+    private var fsPlayerFrame: FrameLayout? = null
+    private var fsBody: LinearLayout? = null
+    private var fsScrollView: ScrollView? = null
+    private var fsRootLayout: LinearLayout? = null
+    private var fsRetourBtn: View? = null
+    private var fsSavedPlayerLp: LinearLayout.LayoutParams? = null
+    private var fsSavedBodyW: Int = 0
+    private var fsSavedBodyH: Int = 0
+    private var fsSavedBodyLpGravity: Int = Gravity.NO_GRAVITY
+    private var fsSavedBodyGravity: Int = Gravity.NO_GRAVITY
+    private var fsSavedBodyPadding: IntArray? = null
+    private var fsSavedRootBg: android.graphics.drawable.Drawable? = null
+    private var fsSavedScrollY: Int = 0
+    private val fsHiddenViews = mutableListOf<Pair<View, Int>>()
+
+    private fun enterNativeFullscreen(
+        playerFrame: FrameLayout,
+        body: LinearLayout,
+        scroll: ScrollView,
+        rootLayout: LinearLayout,
+        retourBtn: View,
+        extraHide: List<View>
+    ) {
+        if (fsActive) return
+        val origLp = playerFrame.layoutParams as? LinearLayout.LayoutParams ?: return
+        fsSavedPlayerLp = LinearLayout.LayoutParams(origLp)
+        val bodyLp = body.layoutParams
+        fsSavedBodyW = bodyLp?.width ?: ViewGroup.LayoutParams.MATCH_PARENT
+        fsSavedBodyH = bodyLp?.height ?: ViewGroup.LayoutParams.WRAP_CONTENT
+        fsSavedBodyLpGravity = (bodyLp as? FrameLayout.LayoutParams)?.gravity ?: Gravity.NO_GRAVITY
+        fsSavedBodyGravity = body.gravity
+        fsSavedBodyPadding = intArrayOf(body.paddingLeft, body.paddingTop, body.paddingRight, body.paddingBottom)
+        fsSavedRootBg = rootLayout.background
+        fsSavedScrollY = scroll.scrollY
+        fsScrollView = scroll
+        fsRootLayout = rootLayout
+        fsRetourBtn = retourBtn
+        fsPlayerFrame = playerFrame
+        fsBody = body
+        fsHiddenViews.clear()
+        for (v in extraHide) {
+            fsHiddenViews.add(v to v.visibility)
+            v.visibility = View.GONE
+        }
+        for (i in 0 until body.childCount) {
+            val child = body.getChildAt(i)
+            if (child !== playerFrame) {
+                fsHiddenViews.add(child to child.visibility)
+                child.visibility = View.GONE
+            }
+        }
+        body.layoutParams = ScrollView.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        )
+        body.gravity = Gravity.CENTER_VERTICAL
+        body.setPadding(0, 0, 0, 0)
+        val screenW = resources.displayMetrics.widthPixels
+        val screenH = resources.displayMetrics.heightPixels
+        val fitH = (screenW.toLong() * 16L / 9L).toInt().coerceAtMost(screenH)
+        playerFrame.layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, fitH
+        ).apply { gravity = Gravity.CENTER_HORIZONTAL }
+        rootLayout.setBackgroundColor(Color.BLACK)
+        scroll.isEnabled = false
+        scroll.scrollTo(0, 0)
+        retourBtn.visibility = View.VISIBLE
+        fsActive = true
+        videoFullscreen = true
+        applyVideoFullscreenBars(true)
+    }
+
+    private fun exitNativeFullscreen() {
+        if (!fsActive) return
+        fsSavedPlayerLp?.let { fsPlayerFrame?.layoutParams = it }
+        fsBody?.let { b ->
+            b.layoutParams = ScrollView.LayoutParams(fsSavedBodyW, fsSavedBodyH).apply {
+                gravity = fsSavedBodyLpGravity
+            }
+            b.gravity = fsSavedBodyGravity
+            fsSavedBodyPadding?.let { p -> b.setPadding(p[0], p[1], p[2], p[3]) }
+        }
+        fsRootLayout?.background = fsSavedRootBg
+        for ((v, vis) in fsHiddenViews) v.visibility = vis
+        fsHiddenViews.clear()
+        fsRetourBtn?.visibility = View.GONE
+        fsScrollView?.let { sc -> sc.isEnabled = true; sc.scrollTo(0, fsSavedScrollY) }
+        fsActive = false
+        videoFullscreen = false
+        applyVideoFullscreenBars(false)
+        fsPlayerFrame = null
+        fsBody = null
+        fsScrollView = null
+        fsRootLayout = null
+        fsRetourBtn = null
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (fsActive && event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_ESCAPE) {
+            exitNativeFullscreen()
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
 
     private fun buildLayout() {
         rootContainer = FrameLayout(this).apply {
@@ -683,6 +843,8 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(4), dp(16), dp(12))
         }
+        revScroll = scroll
+        revBody = body
         scroll.addView(body)
 
         revMainTitle = TextView(this).apply {
@@ -707,6 +869,7 @@ class MainActivity : AppCompatActivity() {
             background = pillDrawable("#030303", radiusDp = 22)
             clipToOutline = true
         }
+        revPlayerFrame = playerFrame
         revTextureView = TextureView(this)
         playerFrame.addView(
             revTextureView,
@@ -752,11 +915,31 @@ class MainActivity : AppCompatActivity() {
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
         )
 
+        revRetourBtn = makeRetourButton { exitNativeFullscreen() }.apply { visibility = View.GONE }
+        playerFrame.addView(
+            revRetourBtn,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(46), Gravity.TOP or Gravity.START).apply {
+                leftMargin = dp(14)
+                topMargin = dp(14)
+            }
+        )
+
         val (revW, revH) = responsivePlayerDimensions(heightFraction = 0.40f, minDp = 240, maxDp = 390)
         val playerLp = LinearLayout.LayoutParams(revW, revH).apply {
             gravity = Gravity.CENTER_HORIZONTAL
             topMargin = dp(12)
         }
+        revVoirGrandBtn = makeVoirGrandButton {
+            enterNativeFullscreen(revPlayerFrame, revBody, revScroll, root, revRetourBtn, listOf(revHeaderContainer, revFooterContainer))
+        }.apply { visibility = View.GONE }
+        body.addView(
+            revVoirGrandBtn,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(46)).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                topMargin = dp(12)
+                bottomMargin = dp(2)
+            }
+        )
         body.addView(playerFrame, playerLp)
 
         val mediaRow = LinearLayout(this).apply {
@@ -913,6 +1096,7 @@ class MainActivity : AppCompatActivity() {
         val scroll = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
         }
+        finScroll = scroll
         finBodyContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(18), dp(18), dp(18))
@@ -932,6 +1116,7 @@ class MainActivity : AppCompatActivity() {
             background = pillDrawable("#030303", radiusDp = 22)
             clipToOutline = true
         }
+        finPlayerFrame = playerFrame
         finTextureView = TextureView(this)
         playerFrame.addView(
             finTextureView,
@@ -979,7 +1164,27 @@ class MainActivity : AppCompatActivity() {
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
         )
 
+        finRetourBtn = makeRetourButton { exitNativeFullscreen() }.apply { visibility = View.GONE }
+        playerFrame.addView(
+            finRetourBtn,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(46), Gravity.TOP or Gravity.START).apply {
+                leftMargin = dp(14)
+                topMargin = dp(14)
+            }
+        )
+
         val (finW, finH) = responsivePlayerDimensions(heightFraction = 0.42f, minDp = 240, maxDp = 400)
+        finVoirGrandBtn = makeVoirGrandButton {
+            enterNativeFullscreen(finPlayerFrame, finBodyContainer, finScroll, root, finRetourBtn, listOf(finFooterContainer))
+        }.apply { visibility = View.GONE }
+        finBodyContainer.addView(
+            finVoirGrandBtn,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(46)).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                topMargin = dp(12)
+                bottomMargin = dp(2)
+            }
+        )
         finBodyContainer.addView(
             playerFrame,
             LinearLayout.LayoutParams(finW, finH).apply {
@@ -1348,6 +1553,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showOverlay(target: OverlayState) {
+        if (fsActive) exitNativeFullscreen()
         overlayState = target
         cameraOverlay.visibility = if (target == OverlayState.CAMERA) View.VISIBLE else View.GONE
         reviewOverlay.visibility = if (target == OverlayState.REVIEW) View.VISIBLE else View.GONE
@@ -2265,6 +2471,7 @@ class MainActivity : AppCompatActivity() {
         guideAudioPlayer.stopAndReset()
         cameraRecorder.unbind()
         showOverlay(OverlayState.REVIEW)
+        revVoirGrandBtn.visibility = View.GONE
 
         val spec = getSceneGuideSpec(sceneIndex)
         val isLast = sceneIndex == 3
@@ -2300,6 +2507,7 @@ class MainActivity : AppCompatActivity() {
             autoPlay = true,
             listener = object : VitrineMediaPlayer.Listener {
                 override fun onProgress(positionMs: Long, durationMs: Long, isPlaying: Boolean) {
+                    if (durationMs > 0L) revVoirGrandBtn.visibility = View.VISIBLE
                     val posS = (positionMs / 1000L).toInt()
                     val durS = (durationMs / 1000L).toInt().coerceAtLeast(spec.durationSec)
                     revTimeText.text = "00:${posS.toString().padStart(2, '0')} / 00:${durS.toString().padStart(2, '0')}"
@@ -2315,6 +2523,7 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 override fun onPlaybackError(message: String) {
+                    revVoirGrandBtn.visibility = View.GONE
                     revValidationNote.text = message
                 }
             }
@@ -2890,6 +3099,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showFinalPlayer(success: RenderOutcome.Success, mp4File: File, publishedLocation: String) {
         showOverlay(OverlayState.FINAL_PLAYER)
+        finVoirGrandBtn.visibility = View.GONE
         // Merchant-facing name, never the internal template id.
         finTitle.text = if (fr()) "Ta publicité est prête !" else "Your ad is ready!"
         finReplaySoundBtn.text = if (fr()) "🔊 Revoir depuis le début avec le son" else "🔊 Replay from start with sound"
@@ -2925,6 +3135,7 @@ class MainActivity : AppCompatActivity() {
             autoPlay = true,
             listener = object : VitrineMediaPlayer.Listener {
                 override fun onProgress(positionMs: Long, durationMs: Long, isPlaying: Boolean) {
+                    if (durationMs > 0L) finVoirGrandBtn.visibility = View.VISIBLE
                     val p = (positionMs / 1000L).toInt()
                     val d = (durationMs / 1000L).toInt().coerceAtLeast(30)
                     finTimeText.text = "00:${p.toString().padStart(2, '0')} / 00:${d.toString().padStart(2, '0')}"
@@ -2935,6 +3146,7 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 override fun onPlaybackError(message: String) {
+                    finVoirGrandBtn.visibility = View.GONE
                     // Technical playback text stays in the logcat/diagnostics;
                     // the merchant only gets an actionable, plain message.
                     android.util.Log.w("VitrineFinalPlayer", "playback error: $message")
@@ -3004,6 +3216,10 @@ class MainActivity : AppCompatActivity() {
     private fun setupBackNavigation() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                if (fsActive) {
+                    exitNativeFullscreen()
+                    return
+                }
                 when (overlayState) {
                     OverlayState.CAMERA -> handleCameraBackClick()
                     OverlayState.REVIEW -> handleReviewBack()
