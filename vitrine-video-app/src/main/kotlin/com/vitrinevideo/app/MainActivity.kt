@@ -1066,7 +1066,7 @@ class MainActivity : AppCompatActivity() {
             finalVideoResolver = { videoId, byteStart, byteEnd ->
                 resolveRegisteredFinalVideo(videoId, byteStart, byteEnd, verifyIntegrity = false)
             })
-        webView.loadUrl(AssetWebViewClient.ENTRY_URL)
+        webView.loadUrl(uiRestoreInitialUrl() ?: AssetWebViewClient.ENTRY_URL)
     }
 
     private fun preloadTemplatePackage(templateId: String = sessionManager.templateId) {
@@ -1118,6 +1118,137 @@ class MainActivity : AppCompatActivity() {
         val json = JSONObject(sessionManager.responses as Map<*, *>).toString()
         val quoted = JSONObject.quote(json)
         webView.evaluateJavascript("window.VitrineNativeCallback && window.VitrineNativeCallback.restoreResponses($quoted);", null)
+    }
+
+    // Écrans restaurables après mort du processus : miroir natif de
+    // RESTORABLE_SCREENS (pont JS), hors écrans résultat et aperçu gratuit.
+    // Aucun registre durable du résultat final n'existe côté natif : la
+    // reprise conserve alors les scènes validées et les réponses (travail
+    // jamais perdu) et l'utilisateur peut relancer la génération.
+    private val restorableUiScreens = setOf(
+        "s-lang", "s-intro", "s-sector", "s-specialty",
+        "s-presentation-commerce", "s-formats-commerce", "s-presentation-resto", "s-formats-resto",
+        "s-presentation-beaute", "s-formats-beaute", "s-montre", "s-questions",
+        "s-guide-intro", "s-film-intro", "s-capture", "s-review", "s-loading",
+        "s-pays", "s-abo-choix", "s-payer", "s-abonnement", "s-active-express",
+        "s-active-pro", "s-renouvellement", "s-echec", "s-no-network", "s-expire"
+    )
+
+    /**
+     * URL initiale de reprise (C4) : si un checkpoint UI durable correspond
+     * à la session restaurée, charger directement la page de l'écran exact
+     * (miroir de routeForScreen du pont) plutôt que l'accueil — ni flash
+     * d'écran de démarrage, ni second chargement. Null = démarrage normal.
+     */
+    private fun uiRestoreInitialUrl(): String? {
+        val ui = synchronized(sessionManager) { sessionManager.loadUiCheckpoint() } ?: return null
+        if (ui.optString("creationId", "") != sessionManager.creationId) return null
+        val screenId = ui.optString("screenId", "")
+        if (screenId !in restorableUiScreens) return null
+        return routeUrlForCheckpoint(screenId, ui)
+    }
+
+    /** Mêmes chemins et mêmes paramètres, dans le même ordre, que routeForScreen/route() du pont (langue d'abord). */
+    private fun routeUrlForCheckpoint(screenId: String, ui: JSONObject): String? {
+        val lang = ui.optString("language", ui.optString("lang", "fr")).ifBlank { "fr" }
+        val format = ui.optString("format", "").ifBlank { "t1" }
+        val specialty = ui.optString("specialty", "").ifBlank { "coiffeur" }
+        val beautyExtra = if (ui.optString("sector", "") == "beaute") {
+            "&specialite=${android.net.Uri.encode(specialty)}"
+        } else {
+            ""
+        }
+        val scene = ui.optInt("sceneIndex", 0).coerceIn(0, 3) + 1
+        val country = ui.optString("country", "")
+        val base = "https://${AssetWebViewClient.HOST}/mockup/v17/"
+        val langParam = "lang=${android.net.Uri.encode(lang)}"
+        val encFormat = android.net.Uri.encode(format)
+        return when (screenId) {
+            "s-lang" -> "${base}etapes/index.html?$langParam&ecran=langue"
+            "s-intro" -> "${base}etapes/index.html?$langParam&ecran=accueil"
+            "s-abonnement" -> "${base}etapes/index.html?$langParam&ecran=abonnement"
+            "s-active-express" -> "${base}etapes/index.html?$langParam&ecran=actif-express"
+            "s-active-pro" -> "${base}etapes/index.html?$langParam&ecran=actif-pro"
+            "s-expire" -> "${base}etapes/index.html?$langParam&ecran=expire"
+            "s-no-network" -> "${base}etapes/index.html?$langParam&ecran=hors-ligne"
+            "s-echec" -> "${base}suite/index.html?$langParam&ecran=echec&format=$encFormat"
+            "s-renouvellement" -> "${base}renouvellement/index.html?$langParam"
+            "s-sector" -> "${base}parcours/index.html?$langParam&ecran=secteurs"
+            "s-specialty" -> "${base}parcours/index.html?$langParam&ecran=specialites"
+            "s-formats-beaute" -> "${base}parcours/index.html?$langParam&ecran=formats-beaute&specialite=${android.net.Uri.encode(specialty)}"
+            "s-presentation-commerce" -> "${base}presentations/index.html?$langParam&ecran=commerce"
+            "s-presentation-resto" -> "${base}presentations/index.html?$langParam&ecran=restauration"
+            "s-presentation-beaute" -> "${base}presentations/index.html?$langParam&ecran=${android.net.Uri.encode(specialty)}"
+            "s-formats-commerce" -> "${base}formats/index.html?$langParam&secteur=commerce"
+            "s-formats-resto" -> "${base}formats/index.html?$langParam&secteur=restauration"
+            "s-montre" -> "${base}index.html?$langParam&format=$encFormat$beautyExtra"
+            "s-questions" -> "${base}suite/index.html?$langParam&ecran=questions&format=$encFormat"
+            "s-guide-intro" -> "${base}avant-tournage/guide-intro.html?$langParam&format=$encFormat$beautyExtra&scene=$scene"
+            "s-film-intro" -> "${base}avant-tournage/parle-fort.html?$langParam&format=$encFormat$beautyExtra&scene=$scene"
+            "s-capture" -> "${base}scenes/guide.html?$langParam&format=$encFormat$beautyExtra&scene=$scene"
+            "s-loading" -> "${base}suite/index.html?$langParam&ecran=chargement&format=$encFormat"
+            "s-review" -> "${base}previsualisation/vue.html?$langParam&format=$encFormat$beautyExtra&scene=$scene"
+            "s-pays" -> "${base}pays/index.html?$langParam"
+            "s-abo-choix" -> "${base}pass/index.html?$langParam" +
+                if (country.isNotBlank()) "&country=${android.net.Uri.encode(country)}" else ""
+            "s-payer" -> "${base}pass/index.html?$langParam" +
+                if (country.isNotBlank()) "&country=${android.net.Uri.encode(country)}&ecran=payer" else "&ecran=payer"
+            else -> null
+        }
+    }
+
+    /**
+     * Payload de reprise (C4) pour VitrineNativeCallback.restoreSessionUi :
+     * checkpoint UI + réponses (le natif fait foi, le checkpoint complète
+     * pour un formulaire pas encore soumis) + prises validées décrites par
+     * leurs URIs média de session. Le pont revérifie chaque prise contre
+     * l'autorité native : une prise non validée ne peut pas revenir comme
+     * validée. Null si le checkpoint ne correspond pas à la session courante.
+     */
+    private fun buildUiRestorePayload(ui: JSONObject): String? {
+        val screenId = ui.optString("screenId", "")
+        synchronized(sessionManager) {
+            if (ui.optString("creationId", "") != sessionManager.creationId) return null
+            if (screenId !in restorableUiScreens) return null
+            val captures = JSONArray()
+            val takes = sessionManager.progression.allValidatedTakes().sortedBy { it.sceneIndex }
+            for (take in takes) {
+                val scene1Based = (take.sceneIndex + 1).coerceIn(1, 4)
+                val uri = mediaUriForTake(scene1Based, take) ?: continue
+                val videoId = sessionManager.progression.getValidatedSceneVideoId(take.sceneIndex) ?: take.sha256
+                captures.put(JSONObject().apply {
+                    put("scene", scene1Based)
+                    put("creationId", sessionManager.creationId)
+                    put("videoId", videoId)
+                    put("videoUri", uri)
+                    put("validated", true)
+                })
+            }
+            val mergedResponses = JSONObject()
+            ui.optJSONObject("answers")?.let { fromUi ->
+                val keys = fromUi.keys()
+                while (keys.hasNext()) {
+                    val key = keys.next()
+                    mergedResponses.put(key, fromUi.optString(key, ""))
+                }
+            }
+            for ((key, value) in sessionManager.responses) mergedResponses.put(key, value)
+            val payload = JSONObject().apply {
+                put("protocolVersion", 1)
+                put("uiStateJson", ui.toString())
+                put("templateId", sessionManager.templateId)
+                put("screenId", screenId)
+                put("sceneIndex", ui.optInt("sceneIndex", 0).coerceIn(0, 3))
+                put("language", ui.optString("language", ui.optString("lang", "")))
+                put("sector", ui.optString("sector", ""))
+                put("specialty", ui.optString("specialty", ""))
+                put("format", ui.optString("format", ""))
+                put("country", ui.optString("country", ""))
+                put("responses", mergedResponses)
+                put("validatedCaptures", captures)
+            }
+            return payload.toString()
+        }
     }
 
     private fun getSceneGuideSpec(sceneIndex: Int): SceneCaptureGuideSpec {
@@ -2951,8 +3082,24 @@ class MainActivity : AppCompatActivity() {
                 pushSavedResponsesToWeb()
                 pushCreationIdToWeb()
                 guideAudioPlayer.onHostResume()
+                // C4 — reprise après mort du processus : si un checkpoint UI
+                // durable correspond à la session restaurée, le pousser au
+                // pont AVANT le signal de fin de restauration. Le pont
+                // revérifie tout (écran autorisé, prises validées contre
+                // l'autorité native) avant de bouger quoi que ce soit ; en
+                // cas de rejet, le comportement historique ci-dessous suit.
+                val uiCheckpoint = synchronized(sessionManager) { sessionManager.loadUiCheckpoint() }
+                val restorePayload = uiCheckpoint?.let { buildUiRestorePayload(it) }
+                if (restorePayload != null) {
+                    val quotedPayload = JSONObject.quote(restorePayload)
+                    webView.evaluateJavascript(
+                        "window.VitrineNativeCallback && window.VitrineNativeCallback.restoreSessionUi($quotedPayload);",
+                        null
+                    )
+                }
                 // Signal de fin de restauration native : le pont peut alors
-                // reprendre un montage interrompu (récupération après kill).
+                // reprendre un montage interrompu (récupération après kill) et
+                // commencer à enregistrer le checkpoint UI durable.
                 webView.evaluateJavascript(
                     "window.VitrineNativeCallback && window.VitrineNativeCallback.markNativeRestoreComplete();",
                     null
@@ -3129,6 +3276,14 @@ class MainActivity : AppCompatActivity() {
             synchronized(sessionManager) {
                 return JSONObject(sessionManager.responses as Map<*, *>).toString()
             }
+        }
+
+        // C4 — checkpoint UI durable poussé par le pont (écran exact, champs
+        // en cours, scroll, paramètres du tunnel). Écriture bornée et
+        // atomique dans SessionLifecycleManager ; aucune copie vidéo.
+        @JavascriptInterface
+        fun saveUiCheckpoint(uiStateJson: String) {
+            synchronized(sessionManager) { sessionManager.saveUiCheckpoint(uiStateJson) }
         }
 
         @JavascriptInterface

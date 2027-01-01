@@ -44,12 +44,12 @@ body{margin:0}
 
 /* ---------- Rythme général ---------- */
 .content{padding:8px 18px 26px;text-align:center}
-.content>*{animation:rise .45s ease both}
-.content>*:nth-child(2){animation-delay:.05s}
-.content>*:nth-child(3){animation-delay:.1s}
-.content>*:nth-child(4){animation-delay:.15s}
-.content>*:nth-child(5){animation-delay:.2s}
-.content>*:nth-child(6){animation-delay:.25s}
+.content>*{animation:rise .22s ease both}
+.content>*:nth-child(2){animation-delay:.025s}
+.content>*:nth-child(3){animation-delay:.05s}
+.content>*:nth-child(4){animation-delay:.075s}
+.content>*:nth-child(5){animation-delay:.1s}
+.content>*:nth-child(6){animation-delay:.125s}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 h1{font-size:clamp(26px,7.6vw,36px);line-height:1.12;letter-spacing:-.02em;
   margin:14px 6px 12px;font-weight:900;color:var(--navy);text-wrap:balance}

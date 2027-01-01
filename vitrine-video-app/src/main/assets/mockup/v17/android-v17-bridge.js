@@ -80,6 +80,7 @@
   let nativeProtocolRestored = false;
   let nativeFormContract = null;
   let lastFormVisibilityAudit = null;
+  let lastFormVisibilitySignature = null;
 
   const safeRequestId = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 256;
   const safeVideoId = value => typeof value === 'string' && value.trim().length > 0 && value.length <= 256;
@@ -1304,6 +1305,7 @@
   let handlingBack = false;
   function navigate(path, extra = {}) {
     persistState();
+    persistUiCheckpoint();
     if (window.__vitrineScrollSave) window.__vitrineScrollSave();
     const target = route(path, extra);
     if (location.href !== target) {
@@ -1393,20 +1395,38 @@
       const conditions = Array.isArray(question.visibilityConditions) ? question.visibilityConditions : [];
       const visible = groupVisible && conditions.every(condition => conditionMatches(condition, answers));
       questionVisibility[question.key] = visible;
-      const input = inputForContractKey(question.key);
-      const field = input && (input.closest('.field') || input.parentElement);
-      if (field) {
-        field.hidden = !visible;
-        field.setAttribute('aria-hidden', visible ? 'false' : 'true');
-        field.dataset.visibilityEvaluated = visible ? 'visible' : 'hidden';
-      }
-      if (input) {
-        input.required = visible && question.required === true;
-        input.disabled = !visible;
-        input.dataset.contractRequired = question.required === true ? 'true' : 'false';
-      }
       if (visible && question.required === true) requiredVisibleKeys.push(question.key);
     });
+    // C3 — pendant la frappe, la visibilité ne change presque jamais : ne
+    // réécrire le DOM que si sa signature change. L'audit retourné plus bas
+    // reste calculé à chaque appel ; seules les mutations DOM (et leurs
+    // cascades d'observation) sont sautées quand rien n'a bougé.
+    const visibilitySignature = JSON.stringify([groupVisibility, questionVisibility]);
+    // Garde anti-course : si le formulaire a été (re)construit après une
+    // première évaluation, ses champs n'ont jamais reçu l'application —
+    // la signature seule ne suffit pas, on vérifie aussi leur marquage.
+    const formDomApplied = contract.questions.every(question => {
+      const input = inputForContractKey(question.key);
+      return !input || input.dataset.contractRequired !== undefined;
+    });
+    if (visibilitySignature !== lastFormVisibilitySignature || !formDomApplied) {
+      lastFormVisibilitySignature = visibilitySignature;
+      contract.questions.forEach(question => {
+        const visible = questionVisibility[question.key] === true;
+        const input = inputForContractKey(question.key);
+        const field = input && (input.closest('.field') || input.parentElement);
+        if (field) {
+          field.hidden = !visible;
+          field.setAttribute('aria-hidden', visible ? 'false' : 'true');
+          field.dataset.visibilityEvaluated = visible ? 'visible' : 'hidden';
+        }
+        if (input) {
+          input.required = visible && question.required === true;
+          input.disabled = !visible;
+          input.dataset.contractRequired = question.required === true ? 'true' : 'false';
+        }
+      });
+    }
     const visibleQuestionKeys = Object.keys(questionVisibility).filter(key => questionVisibility[key]);
     const visibleGroupIds = Object.keys(groupVisibility).filter(key => groupVisibility[key]);
     lastFormVisibilityAudit = {
@@ -1587,6 +1607,7 @@
       country: state.country,
       sceneIndex: state.scene,
       offerOrigin: state.offerOrigin,
+      scrollY: Math.round(window.scrollY || 0),
       inputs,
       answers: state.answers
     };
@@ -1601,6 +1622,12 @@
     if (!nativeRestoreComplete || restoredUi.__applying) return;
     callNative('saveUiCheckpoint', JSON.stringify(currentUiCheckpoint()));
   }
+
+  // Flush durable aux moments où la page peut disparaître (passage en
+  // arrière-plan, déchargement, destruction du processus) : la reprise ne
+  // doit jamais dépendre du prochain écran visité.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) persistUiCheckpoint(); });
+  window.addEventListener('pagehide', () => persistUiCheckpoint());
 
   // Diagnostic interne uniquement : aucun message technique n'est affiché au
   // commerçant. L'hôte et les tests lisent cet attribut.
@@ -2026,7 +2053,7 @@
     const answers = answerMap && typeof answerMap === 'object' ? answerMap : {};
     const put = (id, ...keys) => {
       const input = document.getElementById(id);
-      if (!input || input.value) return;
+      if (!input || input.value || document.activeElement === input) return;
       for (const key of keys) {
         if (Object.prototype.hasOwnProperty.call(answers, key) && answers[key] !== null && answers[key] !== undefined) {
           input.value = String(answers[key]);
@@ -2045,7 +2072,7 @@
     if (restoredUi.inputs && typeof restoredUi.inputs === 'object') {
       Object.entries(restoredUi.inputs).forEach(([id, value]) => {
         const input = document.getElementById(id);
-        if (input && value !== undefined && value !== null) input.value = String(value);
+        if (input && value !== undefined && value !== null && !input.value && document.activeElement !== input) input.value = String(value);
       });
     }
   }
@@ -2123,6 +2150,13 @@
 
   function applyRestoredPageState() {
     updateStateFromLocation();
+    // C4 — reprise après mort du processus : retrouver la position de
+    // défilement enregistrée dans le checkpoint natif. Sans checkpoint,
+    // la restauration sessionStorage propre à la page reste seule en vigueur.
+    const restoredScrollY = Number(restoredUi && restoredUi.scrollY);
+    if (Number.isFinite(restoredScrollY) && restoredScrollY > 0) {
+      window.setTimeout(() => { try { window.scrollTo(0, restoredScrollY); } catch (_) {} }, 0);
+    }
     if (pageName() === 'suite/index.html') {
       window.setTimeout(() => {
         restoredUi.__applying = true;

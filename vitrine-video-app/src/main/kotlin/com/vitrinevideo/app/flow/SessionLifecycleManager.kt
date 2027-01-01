@@ -47,6 +47,12 @@ class SessionLifecycleManager(
     val activeCheckpointFile = File(checkpointsDir, "active_session.json")
     val legacyCheckpointFile = File(checkpointsDir, "active_t3_session.json")
     val closedSessionsFile = File(checkpointsDir, "closed_sessions.json")
+    val uiCheckpointFile = File(checkpointsDir, "ui_checkpoint.json")
+
+    private companion object {
+        const val UI_CHECKPOINT_VERSION = 1
+        const val MAX_UI_CHECKPOINT_CHARS = 128 * 1024
+    }
 
     var creationId: String = UUID.randomUUID().toString()
         private set
@@ -74,7 +80,7 @@ class SessionLifecycleManager(
         loadClosedRegistry()
         legacyCheckpointFile.delete()
 
-        val restored = tryRestoreUnfinishedCheckpoint()
+        val restored = tryRestoreUnfinishedCheckpoint() || tryRestoreUiCheckpointIdentity()
         sweepOrphanedTempSessions(keepSessionId = if (restored) creationId else null)
         if (!restored) {
             startNewBlankSession(templateId)
@@ -380,6 +386,9 @@ class SessionLifecycleManager(
         templateId = newTemplateId
         creationId = UUID.randomUUID().toString()
         status = CreationSessionStatus.DRAFT
+        // Une nouvelle création ne doit jamais hériter de l'écran, des champs
+        // ou du scroll de la précédente : son checkpoint UI est effacé avec elle.
+        clearUiCheckpoint()
         return true
     }
 
@@ -407,6 +416,7 @@ class SessionLifecycleManager(
     fun persistActiveCheckpoint() {
         if (status == CreationSessionStatus.COMPLETED_CLEANED) {
             activeCheckpointFile.delete()
+            uiCheckpointFile.delete()
             return
         }
         runCatching {
@@ -446,8 +456,108 @@ class SessionLifecycleManager(
                     }
                 })
             }
-            activeCheckpointFile.writeText(root.toString(2))
+            writeJsonAtomically(activeCheckpointFile, root.toString(2))
         }
+    }
+
+    /**
+     * Écriture atomique tmp+rename (+fsync) : une mort en pleine écriture
+     * laisse l'ancien fichier intact, jamais un JSON tronqué.
+     */
+    private fun writeJsonAtomically(target: File, content: String) {
+        runCatching {
+            target.parentFile?.mkdirs()
+            val tmp = File(target.parentFile, target.name + ".tmp")
+            tmp.outputStream().use { out ->
+                out.write(content.toByteArray(Charsets.UTF_8))
+                out.flush()
+                runCatching { out.fd.sync() }
+            }
+            if (!tmp.renameTo(target)) {
+                target.delete()
+                tmp.renameTo(target)
+            }
+        }.onFailure {
+            android.util.Log.w("VitrineSession", "writeJsonAtomically failed for ${target.name}: ${it.message}")
+        }
+    }
+
+    /**
+     * Checkpoint UI durable (C4) : écran exact, paramètres du tunnel, champs
+     * en cours de saisie et scroll, tels que produits par le pont JS.
+     * Enveloppe versionnée, taille bornée, aucune copie vidéo (les prises
+     * validées restent décrites par le checkpoint de session). Un checkpoint
+     * d'une autre création est refusé : jamais de mélange entre créations.
+     */
+    fun saveUiCheckpoint(uiStateJson: String) {
+        if (uiStateJson.length > MAX_UI_CHECKPOINT_CHARS) {
+            android.util.Log.w(
+                "VitrineSession",
+                "saveUiCheckpoint ignored: payload too large (${uiStateJson.length} chars)"
+            )
+            return
+        }
+        val parsed = runCatching { JSONObject(uiStateJson) }.getOrNull() ?: return
+        val foreignCreationId = parsed.optString("creationId", "").trim()
+        if (foreignCreationId.isNotBlank() && foreignCreationId != creationId) {
+            android.util.Log.w("VitrineSession", "saveUiCheckpoint ignored: foreign creationId")
+            return
+        }
+        val envelope = JSONObject().apply {
+            put("version", UI_CHECKPOINT_VERSION)
+            put("saved_at_epoch_ms", System.currentTimeMillis())
+            put("creation_id", creationId)
+            put("ui_state", parsed)
+        }
+        writeJsonAtomically(uiCheckpointFile, envelope.toString())
+    }
+
+    /**
+     * Lit le checkpoint UI s'il est présent, versionné et sain ; sinon null.
+     * Un fichier corrompu ou d'une autre version est supprimé pour ne pas
+     * boucler dessus à chaque démarrage.
+     */
+    fun loadUiCheckpoint(): JSONObject? {
+        if (!uiCheckpointFile.isFile) return null
+        val envelope = runCatching { JSONObject(uiCheckpointFile.readText()) }.getOrNull()
+        val uiState = if (envelope != null && envelope.optInt("version", -1) == UI_CHECKPOINT_VERSION) {
+            envelope.optJSONObject("ui_state")
+        } else {
+            null
+        }
+        if (uiState == null) {
+            runCatching { uiCheckpointFile.delete() }
+        }
+        return uiState
+    }
+
+    fun clearUiCheckpoint() {
+        runCatching {
+            uiCheckpointFile.delete()
+            File(checkpointsDir, uiCheckpointFile.name + ".tmp").delete()
+        }
+    }
+
+    /**
+     * Reprise précoce (C4) : les écrans amont du tunnel (langue, secteur,
+     * spécialité, modèle…) n'écrivent encore ni réponses ni prises, donc
+     * aucun checkpoint de session. Si un checkpoint UI durable décrit une
+     * création en cours, on en restaure l'identité (création + gabarit) pour
+     * que le pont retrouve exactement la même création ; réponses, champs
+     * et scroll sont ensuite restaurés par le pont depuis le même checkpoint.
+     */
+    private fun tryRestoreUiCheckpointIdentity(): Boolean {
+        val ui = loadUiCheckpoint() ?: return false
+        val savedId = ui.optString("creationId", "").trim()
+        val savedTemplate = ui.optString("templateId", "").trim()
+        val idOk = runCatching { UUID.fromString(savedId) }.isSuccess
+        if (!idOk || savedId in closedSessionIds || !TemplateCatalogue.isSupported(savedTemplate)) {
+            return false
+        }
+        creationId = savedId
+        templateId = savedTemplate
+        status = CreationSessionStatus.DRAFT
+        return true
     }
 
     private fun tryRestoreUnfinishedCheckpoint(): Boolean {

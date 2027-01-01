@@ -458,13 +458,13 @@ window.vitrineQuestionsV10 = {
     },
     {
       "id": "q-produit",
-      "fr": "Quelle prestation ou quel service veux-tu présenter ?",
-      "en": "Which service do you want to feature?",
-      "pfr": "Tresses africaines et pose de perruque",
-      "pen": "African braids and wig installation",
+      "fr": "Qu’est-ce qui rend ton salon unique ?",
+      "en": "What makes your salon unique?",
+      "pfr": "Salon propre, accueil chaleureux et travail soigné",
+      "pen": "Clean salon, warm welcome and careful work",
       "required": true,
-      "hint": "Par exemple : tresses africaines, maquillage ou pose de perruque.",
-      "hen": "For example: African braids, makeup or wig installation."
+      "hint": "Par exemple : salon propre, accueil chaleureux et travail soigné.",
+      "hen": "For example: clean salon, warm welcome and careful work."
     },
     {
       "id": "q-quartier",
@@ -505,13 +505,13 @@ window.vitrineQuestionsV10 = {
     },
     {
       "id": "q-produit",
-      "fr": "Quelle offre ou quel service de prestation veux-tu promouvoir ?",
-      "en": "Which service offer do you want to promote?",
-      "pfr": "Formule coupe + tresses",
-      "pen": "Cut + braids package",
+      "fr": "Que veux-tu faire découvrir pendant la visite ?",
+      "en": "What do you want to show off during the tour?",
+      "pfr": "Salon propre, espace climatisé et coins coiffure",
+      "pen": "Clean salon, air-conditioned space and styling stations",
       "required": true,
-      "hint": "Par exemple : formule coupe + tresses, ou offre spéciale maquillage.",
-      "hen": "For example: cut + braids package, or a special makeup offer."
+      "hint": "Par exemple : salon propre, espace climatisé et coins coiffure.",
+      "hen": "For example: clean salon, air-conditioned space and styling stations."
     },
     {
       "id": "q-quartier",

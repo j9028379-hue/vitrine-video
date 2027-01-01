@@ -209,3 +209,13 @@ Présence APK : tous les fichiers de `src/main/assets` sont empaquetés ; les `.
 
 - `GuideAudioPlayer.kt` (natif, consignes de capture) lit les mêmes familles de guides via `prepare(assetPath)` — circuit distinct, non modifié.
 
+
+## Contrat de conception des voix off futures (directive permanente du fondateur)
+
+Règle inscrite le 2026-12-30, à appliquer à toute future production vocale de l'application :
+
+1. **Référence permanente** : l'identité vocale validée par le fondateur sur les 192 fichiers ci-dessus (voix de présentation, guides de scènes, voix caméra) est la référence définitive. Aucun changement de timbre, de style, de rythme ou d'identité n'est autorisé sans validation explicite du fondateur sur téléphone réel.
+2. **Futures voix off = même identité générique** : toute nouvelle voix (nouvel écran, nouvelle langue, nouveau guide) reprend la même identité générique que la référence validée. Aucune nouvelle voix « vedette », aucun changement de casting sans décision du fondateur.
+3. **Fichiers et lecteur validés intouchés** : les fichiers MP3 inventoriés ici, le lecteur personnalisé et le système de lecture/reprise (reprises bornées après `systemPaused`, événements média comme source de vérité de l'UI) ne sont jamais réécrits ni « améliorés » en passant. Tout correctif audio passe par la procédure de preuve (diagnostics `VitrineAudioServe`/`VitrineAudioDiag`) et les listes de vérification du fondateur.
+4. **Nouveau fichier audio = nouvelle ligne dans cet inventaire**, avec SHA-256, durée réelle décodée et écran/lecteur appelant, avant livraison. Un fichier non inventorié ne part pas en production.
+5. **Validation obligatoire** : toute voix nouvelle ou modifiée est validée sur téléphone réel par le fondateur (lecture complète, pauses/reprises, fins de lecture) avant d'être déclarée terminée. L'émulateur CI ne valide jamais une voix.
