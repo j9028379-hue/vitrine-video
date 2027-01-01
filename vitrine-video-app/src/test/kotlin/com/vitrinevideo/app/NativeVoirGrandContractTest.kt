@@ -108,7 +108,7 @@ class NativeVoirGrandContractTest {
 
         // Sortie : restauration exacte des paramètres et des visibilités.
         assertTrue(exit.contains("fsSavedPlayerLp?.let { fsPlayerFrame?.layoutParams = it }"))
-        assertTrue(exit.contains("ScrollView.LayoutParams(fsSavedBodyW, fsSavedBodyH)"))
+        assertTrue(exit.contains("FrameLayout.LayoutParams(fsSavedBodyW, fsSavedBodyH)"))
         assertTrue(exit.contains("applyVideoFullscreenBars(false)"))
     }
 
