@@ -88,9 +88,11 @@
 @media (max-width:350px){.review .top{gap:6px;font-size:14px}.review .top .state{font-size:11px;padding:7px 8px}.quit{padding-right:12px;gap:6px;font-size:14px}.quit svg{width:28px;height:28px}}
 
 /* « Voir en grand » : le bouton de la prévisualisation finale, posé sur la vidéo. Il ne déplace donc aucun autre bouton. */
-.see-big{--vv-grand-version:"grand3";position:absolute;z-index:2;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:6px;width:max-content;max-width:calc(100% - 12px);min-height:44px;padding:6px 9px;border:0;border-radius:14px;background:#F95C0F;color:#FFFFFF;font:700 13px/1.15 Poppins,Arial,sans-serif;box-shadow:0 6px 16px #04245959;cursor:pointer}
-.see-big svg,.leave-big svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.see-big:active{transform:translateX(-50%) scale(.97)}
+.see-big{--vv-grand-version:"grand4";display:inline-flex;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:calc(100% - 12px);min-height:46px;padding:9px 20px 9px 15px;border:0;border-radius:999px;background:#ff6200;color:#FFFFFF;font:800 15.5px/1.2 Poppins,Arial,sans-serif;letter-spacing:.4px;box-shadow:0 5px 14px #ff620059;cursor:pointer;white-space:nowrap}
+.see-big-row{display:flex;justify-content:center;margin:14px 0 12px}
+.review.is-full .see-big-row{display:none!important}
+.see-big svg{width:20px;height:20px}.leave-big svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.see-big:active{transform:scale(.97)}
 @media (min-height:900px){.see-big{gap:8px;min-height:48px;padding:8px 14px;font-size:15px}.see-big svg{width:21px;height:21px}}
 .review.is-full .player{position:fixed;inset:0;z-index:2147483000;width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:auto;margin:0;border:0;border-radius:0;background:#000000;box-shadow:none}
 .review.is-full .player video{padding-bottom:var(--vv-b,0px)}

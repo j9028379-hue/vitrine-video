@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-window.__vvVoirGrandVersion='grand3';document.documentElement.dataset.voirGrandVersion='grand3';console.info('[VitrineVoirGrand] version=grand3 page=previsualisation');
+window.__vvVoirGrandVersion='grand4';document.documentElement.dataset.voirGrandVersion='grand4';console.info('[VitrineVoirGrand] version=grand4 page=previsualisation');
 const vvDiag=(tag)=>{try{const b=document.getElementById('open-full');const cs=b?window.getComputedStyle(b):null;const r=b?b.getBoundingClientRect():null;const cssLink=document.querySelector('link[href*="vue.css"]');const jsSrc=document.querySelector('script[src*="vue.js"]');const line='[VitrineVoirGrandDiag] '+tag+' page='+location.pathname+' jsVersion='+(window.__vvVoirGrandVersion||'?')+' cssHref='+(cssLink?cssLink.getAttribute('href'):'?')+' jsSrc='+(jsSrc?jsSrc.getAttribute('src'):'?')+' cssVar='+(cs?cs.getPropertyValue('--vv-grand-version').trim():'?')+' btnExists='+!!b+' btnHidden='+(b?String(b.hidden):'?')+' btnRect='+(r?Math.round(r.width)+'x'+Math.round(r.height)+'@'+Math.round(r.left)+','+Math.round(r.top):'?')+' display='+(cs?cs.display:'?')+' visibility='+(cs?cs.visibility:'?')+' opacity='+(cs?cs.opacity:'?')+' readyState='+video.readyState+' video='+video.videoWidth+'x'+video.videoHeight+' ready='+ready+' full='+full+' videoError='+(video.error?video.error.code+':'+video.error.message:'none');console.info(line);if(window.VitrineAndroid&&typeof window.VitrineAndroid.logAudioDiag==='function')window.VitrineAndroid.logAudioDiag(line);}catch(_){}};
 const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),data=window.vitrineSceneData;
 const demo=q.get('demo')==='1';
@@ -15,7 +15,7 @@ $('scene-number').textContent=(fr?'Scène ':'Scene ')+scene;$('state').textConte
 $('review-title').textContent=example?(fr?'Vidéo d’exemple':'Example video'):(fr?'Regarde ta vidéo':'Watch your video');
 $('review-hint').hidden=example;$('review-hint').textContent=example?'':(fr?'Ta vidéo est prête ? Regarde-la, puis choisis de refaire la scène ou de continuer.':'Is your video ready? Watch it, then choose to retake or continue.');
 $('redo-label').textContent=fr?'REFAIRE LA SCÈNE':'RETAKE THE SCENE';$('next-label').textContent=fr?'VALIDER ET CONTINUER':'CONFIRM AND CONTINUE';
-$('sound-label').textContent=fr?'Revoir avec le son':'Watch with sound';seek.setAttribute('aria-label',fr?'Position de lecture':'Playback position');$('open-full-label').textContent=fr?'Voir grand':'View full screen';$('close-full-label').textContent=fr?'RETOUR':'BACK';
+$('sound-label').textContent=fr?'Revoir avec le son':'Watch with sound';seek.setAttribute('aria-label',fr?'Position de lecture':'Playback position');$('open-full-label').textContent=fr?'VOIR GRAND':'VIEW FULL SCREEN';$('close-full-label').textContent=fr?'RETOUR':'BACK';
 $('recap-label').textContent=fr?'ÉCOUTE L’AUDIO':'LISTEN TO THE AUDIO';
 // Le guide audio n'existe que sur la prévisualisation de la scène 1.
 const hasGuide=scene===1;recapBtn.hidden=!hasGuide;

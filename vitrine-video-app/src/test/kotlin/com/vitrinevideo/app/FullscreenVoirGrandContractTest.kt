@@ -50,13 +50,20 @@ class FullscreenVoirGrandContractTest {
         assertTrue(html.contains("class=\"see-big\" id=\"open-full\""))
         assertTrue(html.contains("<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/>"))
         assertTrue(html.contains("M15.3 15.3 20 20M10.5 8v5M8 10.5h5"))
-        assertTrue(html.contains(">Voir grand</span>"))
+        assertTrue(html.contains(">VOIR GRAND</span>"))
         assertTrue(html.contains("class=\"leave-big\" id=\"close-full\""))
         assertTrue(html.contains(">RETOUR</span>"))
         assertFalse(html.contains("Voir en grand"))
+        // Design approuvé : bouton dans la bande centrée au-dessus du
+        // lecteur, jamais en superposition sur la vidéo.
+        assertTrue(html.contains("class=\"see-big-row\""))
+        assertTrue(
+            "open-full hors du lecteur, dans la bande au-dessus",
+            html.indexOf("id=\"open-full\"") < html.indexOf("id=\"player\"")
+        )
 
         // Libellés posés par le script (FR/EN) et garde anti-double-appui.
-        assertTrue(js.contains("fr?'Voir grand':'View full screen'"))
+        assertTrue(js.contains("fr?'VOIR GRAND':'VIEW FULL SCREEN'"))
         assertTrue(js.contains("fr?'RETOUR':'BACK'"))
         assertTrue(js.contains("if(open===full||(open&&!ready&&video.readyState<2))return false"))
         assertTrue(js.contains("if(!ready&&video.readyState<2)setFull(false)"))
@@ -68,24 +75,28 @@ class FullscreenVoirGrandContractTest {
     }
 
     @Test
-    fun finalPreviewHasVoirGrandButtonInsideVideoFrame() {
+    fun finalPreviewHasVoirGrandButtonAboveVideoFrame() {
         val html = text("assets/mockup/v17/resultat/index.html")
         val js = text("assets/mockup/v17/resultat/resultat.js")
 
         assertTrue(html.contains("class=\"see-big\" id=\"open-full\""))
         assertTrue(html.contains("<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/>"))
-        assertTrue(html.contains(">Voir grand</span>"))
+        assertTrue(html.contains(">VOIR GRAND</span>"))
         assertTrue(html.contains(">RETOUR</span>"))
         assertFalse(html.contains("Voir en grand"))
 
-        // Le bouton est dans la zone vidéo (avant RETOUR), pas sous la vidéo.
+        // Design approuvé : bouton dans la bande centrée au-dessus du cadre
+        // vidéo ; RETOUR reste dans le cadre pour le mode agrandi.
+        assertTrue(html.contains("class=\"see-big-row\""))
+        val row = html.indexOf("class=\"see-big-row\"")
         val frame = html.indexOf("id=\"video-frame\"")
         val open = html.indexOf("id=\"open-full\"")
         val close = html.indexOf("id=\"close-full\"")
-        assertTrue("open-full doit suivre video-frame", frame in 0 until open)
-        assertTrue("open-full doit précéder close-full", open < close)
+        assertTrue("la bande précède le cadre vidéo", row in 0 until frame)
+        assertTrue("open-full dans la bande, avant le cadre", row < open && open < frame)
+        assertTrue("close-full reste dans le cadre vidéo", frame < close)
 
-        assertTrue(js.contains("en?'View full screen':'Voir grand'"))
+        assertTrue(js.contains("en?'VIEW FULL SCREEN':'VOIR GRAND'"))
         assertTrue(js.contains("en?'BACK':'RETOUR'"))
         assertTrue(js.contains("if(open===full||(open&&!usable&&video.readyState<2))return false"))
         // En immersion, « Voir grand » disparaît (RETOUR prend sa place).
@@ -112,7 +123,12 @@ class FullscreenVoirGrandContractTest {
         assertTrue("RETOUR finale orange", resCss.contains("background:#ff6200;color:#FFFFFF"))
 
         // Finale : « Voir grand » superposé à la vidéo, icône visible.
-        assertTrue(resCss.contains("html #result-screen .see-big{position:absolute!important;"))
+        assertTrue(vueCss.contains(".see-big-row"))
+        assertTrue(resCss.contains("html #result-screen .see-big-row"))
+        assertFalse(
+            "plus de superposition sur la vidéo (design approuvé)",
+            resCss.contains("html #result-screen .see-big{position:absolute")
+        )
         assertFalse(
             "l'icône loupe+ ne doit plus être masquée sur la finale",
             resCss.contains("html #result-screen .see-big svg{display:none")
@@ -158,17 +174,17 @@ class FullscreenVoirGrandContractTest {
     }
 
     @Test
-    fun pagesReferenceGrand3ResourceVersions() {
+    fun pagesReferenceGrand4ResourceVersions() {
         val vueHtml = text("assets/mockup/v17/previsualisation/vue.html")
         val resHtml = text("assets/mockup/v17/resultat/index.html")
 
-        assertTrue(vueHtml.contains("vue.css?v=grand3"))
-        assertTrue(vueHtml.contains("vue.js?v=grand3"))
+        assertTrue(vueHtml.contains("vue.css?v=grand4"))
+        assertTrue(vueHtml.contains("vue.js?v=grand4"))
         assertFalse(vueHtml.contains("vue.css?v=final9"))
         assertFalse(vueHtml.contains("vue.js?v=guide1"))
 
-        assertTrue(resHtml.contains("resultat.css?v=grand3"))
-        assertTrue(resHtml.contains("resultat.js?v=grand3"))
+        assertTrue(resHtml.contains("resultat.css?v=grand4"))
+        assertTrue(resHtml.contains("resultat.js?v=grand4"))
         assertFalse(resHtml.contains("resultat.css?v=reference141"))
         assertFalse(resHtml.contains("resultat.js?v=reference142"))
     }
@@ -179,9 +195,9 @@ class FullscreenVoirGrandContractTest {
         val resJs = text("assets/mockup/v17/resultat/resultat.js")
 
         for (js in listOf(vueJs, resJs)) {
-            assertTrue(js.contains("window.__vvVoirGrandVersion='grand3'"))
-            assertTrue(js.contains("document.documentElement.dataset.voirGrandVersion='grand3'"))
-            assertTrue(js.contains("[VitrineVoirGrand] version=grand3"))
+            assertTrue(js.contains("window.__vvVoirGrandVersion='grand4'"))
+            assertTrue(js.contains("document.documentElement.dataset.voirGrandVersion='grand4'"))
+            assertTrue(js.contains("[VitrineVoirGrand] version=grand4"))
         }
     }
 
@@ -221,7 +237,9 @@ class FullscreenVoirGrandContractTest {
         assertTrue(vueHtml.contains("controlslist=\"nodownload noremoteplayback\" preload=\"auto\""))
         assertTrue(resHtml.contains("playsinline preload=\"auto\""))
         assertFalse(vueHtml.contains("?v=grand2"))
+        assertFalse(vueHtml.contains("?v=grand3"))
         assertFalse(resHtml.contains("?v=grand2"))
+        assertFalse(resHtml.contains("?v=grand3"))
     }
 
     @Test
