@@ -254,15 +254,17 @@ class MainActivity : AppCompatActivity() {
     private var pendingReviewOverlayTimeout: Runnable? = null
     private val reviewOverlayTimeoutMs: Long = 20_000L
 
-    // Correctif flash « AVANT DE FILMER » — même patron que la protection §9 de
-    // prévisualisation ci-dessus, appliqué aux navigations vers un guide de
-    // scène (returnToSceneGuide) et au retour sélection des secteurs
-    // (startFreshSession) : un couvercle opaque natif, au-dessus de tous les
-    // overlays, reste visible pendant le chargement WebView et n'est retiré
-    // qu'après confirmation de la destination attendue (onSceneGuideReady /
-    // onScreenChanged), avec timeout borné et une seule réémission.
+    // Correctifs flash « AVANT DE FILMER » puis écran noir — même patron que la
+    // protection §9 de prévisualisation ci-dessus, appliqué aux navigations vers
+    // un guide de scène (returnToSceneGuide) et au retour sélection des secteurs
+    // (startFreshSession) : pendant le chargement WebView, l'écran courant reste
+    // affiché tel quel (aucune surface noire, aucune ancienne page) derrière un
+    // bloqueur de touches transparent ; la libération — confirmation de la
+    // destination attendue (onSceneGuideReady / onScreenChanged) ou timeout
+    // borné après une seule réémission — bascule alors atomiquement.
     private val pendingTransitionGuard = PendingTransitionGuard()
     private var pendingTransitionTimeout: Runnable? = null
+    private var pendingTransitionReleaseAction: (() -> Unit)? = null
     private val guideTransitionTimeoutMs: Long = 4_000L
     private lateinit var navTransitionCover: FrameLayout
 
@@ -387,10 +389,11 @@ class MainActivity : AppCompatActivity() {
         rootContainer.addView(renderOverlay)
         rootContainer.addView(finalOverlay)
 
-        // Couvercle opaque des transitions protégées (correctif flash) : ajouté
-        // en dernier, donc au-dessus de la WebView et de tous les overlays.
+        // Bloqueur des transitions protégées : ajouté en dernier, donc au-dessus
+        // de la WebView et de tous les overlays. Mission écran noir : AUCUN fond
+        // (transparent) — il absorbe seulement les touches pendant la navigation ;
+        // l'écran courant reste visible tel quel jusqu'à la bascule atomique.
         navTransitionCover = FrameLayout(this).apply {
-            setBackgroundColor(Color.parseColor("#050505"))
             visibility = View.GONE
             isClickable = true
             layoutParams = FrameLayout.LayoutParams(
@@ -2061,7 +2064,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun returnToGuideFromCamera() {
-        cameraRecorder.unbind()
+        // Le débind caméra est différé à la libération de la transition
+        // (returnToSceneGuide) : l'aperçu reste vivant pendant le chargement
+        // du guide, aucun écran noir entre le retour et la destination.
         returnToSceneGuide(activeSceneIndex)
     }
 
@@ -2180,7 +2185,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun onRetakeCurrentScene() {
-        mediaPlayer.release()
+        // Pas de libération immédiate du lecteur : returnToSceneGuide la diffère
+        // à l'accusé du guide — la revue reste affichée pendant le chargement.
         sessionManager.retakeScene(activeSceneIndex)
         invalidateWebCapture(activeSceneIndex)
         returnToSceneGuide(activeSceneIndex)
@@ -2228,22 +2234,40 @@ class MainActivity : AppCompatActivity() {
         pendingReviewOverlayTimeout = null
         if (pendingPreviewOverlayHide) {
             pendingPreviewOverlayHide = false
-            showOverlay(OverlayState.NONE)
+            // Coordination avec les transitions protégées (guide / s-sector) :
+            // si la destination est encore en cours de chargement, l'écran
+            // courant reste affiché ; la libération de la transition masquera
+            // les overlays atomiquement à l'accusé de destination prête.
+            if (!pendingTransitionGuard.isArmed) {
+                showOverlay(OverlayState.NONE)
+            }
             android.util.Log.i("VitrineTransfer", "REVIEW_OVERLAY_HIDDEN")
         }
     }
 
-    // Correctif flash « AVANT DE FILMER » — transitions protégées : le couvercle
-    // opaque reste en place pendant la navigation WebView (l'ancienne page —
-    // « parle fort » ou prévisualisation — ne doit jamais devenir visible). Il
-    // n'est retiré qu'après confirmation de la destination attendue ; un timeout
-    // borné réémet une seule fois la navigation puis libère la protection
-    // (jamais d'attente infinie, jamais de libération par un callback périmé —
-    // voir PendingTransitionGuard).
-    private fun armPendingTransition(token: Int, jsAction: () -> Unit) {
+    // Transitions protégées (correctifs flash puis écran noir) : pendant la
+    // navigation WebView, l'écran courant reste affiché TEL QUEL (revue, caméra,
+    // page courante — jamais de surface noire ; jamais l'ancienne page
+    // « parle fort » : les overlays restent devant la WebView et la page WebView
+    // conserve son contenu jusqu'au commit de la nouvelle page). Le bloqueur
+    // transparent absorbe seulement les touches. À la libération — confirmation
+    // de la destination attendue ou timeout borné après une seule réémission —
+    // le nettoyage différé, le retrait du bloqueur et le masquage des overlays
+    // s'enchaînent dans le même bloc synchrone : remplacement atomique, sans
+    // frame noire ni frame d'ancienne page (voir PendingTransitionGuard).
+    private fun armPendingTransition(token: Int, releaseAction: () -> Unit, jsAction: () -> Unit) {
+        pendingTransitionReleaseAction = releaseAction
         navTransitionCover.visibility = View.VISIBLE
         schedulePendingTransitionTimeout(token, jsAction)
         jsAction()
+    }
+
+    // Nettoyage différé des transitions protégées : exécuté uniquement à la
+    // libération (destination prête ou timeout borné), pour ne pas éteindre
+    // l'écran conservé pendant le chargement. Idempotent et sûr.
+    private fun releasePlayerAndUnbindCamera() {
+        runCatching { mediaPlayer.release() }
+        runCatching { cameraRecorder.unbind() }
     }
 
     private fun schedulePendingTransitionTimeout(token: Int, jsAction: () -> Unit) {
@@ -2271,6 +2295,11 @@ class MainActivity : AppCompatActivity() {
     private fun hidePendingTransitionCover() {
         pendingTransitionTimeout?.let { mainHandler.removeCallbacks(it) }
         pendingTransitionTimeout = null
+        val releaseAction = pendingTransitionReleaseAction
+        pendingTransitionReleaseAction = null
+        // Nettoyage différé puis bascule atomique : tout se joue dans ce bloc
+        // synchrone, aucun rendu intermédiaire n'est possible entre-temps.
+        releaseAction?.invoke()
         navTransitionCover.visibility = View.GONE
         showOverlay(OverlayState.NONE)
     }
@@ -2326,7 +2355,11 @@ class MainActivity : AppCompatActivity() {
     // dispatcher review.accept de la Sandbox) : seul acceptScene décide — le
     // web ne se déclare jamais validé.
     private fun navigateAfterSceneAccepted(sceneIndex: Int) {
-        mediaPlayer.release()
+        // Mission écran noir : le lecteur n'est PAS libéré ici — pour les scènes
+        // 1 à 3, returnToSceneGuide diffère la libération à l'accusé du guide
+        // (l'écran de revue reste visible et vivant pendant le chargement) ;
+        // pour la scène 4, launchRealMontageRender libère lui-même avant
+        // d'afficher l'écran de progression, dans le même bloc synchrone.
         if (sceneIndex < 3) {
             returnToSceneGuide(sceneIndex + 1)
         } else {
@@ -2352,19 +2385,23 @@ class MainActivity : AppCompatActivity() {
 
     private fun returnToSceneGuide(sceneIndex: Int) {
         if (::recordingCountdown.isInitialized) recordingCountdown.cancel()
-        mediaPlayer.release()
-        cameraRecorder.unbind()
-        // Correctif flash : ne plus masquer l'overlay avant la fin de la
-        // navigation WebView (l'ancienne page — « parle fort » ou preview —
-        // restait visible pendant le chargement du guide). La protection reste
-        // en place jusqu'à l'accusé onSceneGuideReady de la scène attendue.
+        // Correctifs flash + écran noir : ni masquage d'overlay, ni libération
+        // du lecteur / débind caméra avant la navigation — l'écran courant
+        // (revue ou caméra) reste visible et vivant pendant le chargement du
+        // guide, et la bascule est atomique à l'accusé onSceneGuideReady de la
+        // scène attendue : libération différée, retrait du bloqueur et
+        // masquage des overlays dans le même bloc synchrone.
         val token = pendingTransitionGuard.armGuide(sceneIndex + 1)
-        armPendingTransition(token) {
-            webView.evaluateJavascript(
-                "window.VitrineNativeCallback && window.VitrineNativeCallback.goToSceneGuide($sceneIndex);",
-                null
-            )
-        }
+        armPendingTransition(
+            token,
+            releaseAction = { releasePlayerAndUnbindCamera() },
+            jsAction = {
+                webView.evaluateJavascript(
+                    "window.VitrineNativeCallback && window.VitrineNativeCallback.goToSceneGuide($sceneIndex);",
+                    null
+                )
+            }
+        )
     }
 
     private fun launchRealMontageRender(renderRequestId: String? = null) {
@@ -2773,7 +2810,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun startFreshSession() {
         guideAudioPlayer.stopAndReset()
-        mediaPlayer.release()
+        // Pas de libération immédiate du lecteur (mission écran noir) : elle est
+        // différée à l'accusé s-sector dans armPendingTransition ci-dessous —
+        // l'écran du résultat final reste visible pendant le chargement.
         // If user starts fresh from an incomplete draft, wipe draft temp files cleanly;
         // if coming from COMPLETED_CLEANED, sessionManager already rotated to a blank creation_id.
         if (sessionManager.responses.isNotEmpty() || sessionManager.progression.allValidatedTakes().isNotEmpty()) {
@@ -2796,15 +2835,19 @@ class MainActivity : AppCompatActivity() {
         // V18 — retour à la SÉLECTION DES SECTEURS de la maquette V17 (s-sector,
         // parcours/index.html?ecran=secteurs), pas à l'accueil (s-intro). Le
         // MP4 final produit est préservé ; le solde de crédits n'est pas réinitialisé.
-        // Correctif flash : même protection que returnToSceneGuide — l'écran
-        // courant reste couvert jusqu'à la confirmation s-sector.
+        // Même protection que returnToSceneGuide : écran courant conservé tel
+        // quel jusqu'à la confirmation s-sector, libération différée atomique.
         val token = pendingTransitionGuard.armScreen("s-sector")
-        armPendingTransition(token) {
-            webView.evaluateJavascript(
-                "window.VitrineNativeCallback && window.VitrineNativeCallback.resetSessionToBlank('s-sector');",
-                null
-            )
-        }
+        armPendingTransition(
+            token,
+            releaseAction = { releasePlayerAndUnbindCamera() },
+            jsAction = {
+                webView.evaluateJavascript(
+                    "window.VitrineNativeCallback && window.VitrineNativeCallback.resetSessionToBlank('s-sector');",
+                    null
+                )
+            }
+        )
     }
 
     private fun setupBackNavigation() {
