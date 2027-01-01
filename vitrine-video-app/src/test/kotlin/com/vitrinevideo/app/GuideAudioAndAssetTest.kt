@@ -431,9 +431,10 @@ class GuideAudioAndAssetTest {
         assertArrayEquals(bytes.copyOfRange(195000, bytes.size), chromiumLoad(mid.body, "bytes=195000-"))
 
         // Cas du démarrage rejeté : première demande déjà en milieu de fichier.
+        // Plage bornée : available() = début + tranche = fin demandée + 1.
         val first = builder.build(path, "GET", "bytes=65536-131071")
         assertEquals(206, first.statusCode)
-        assertEquals(208436, first.body.available())
+        assertEquals(131072, first.body.available())
         assertArrayEquals(bytes.copyOfRange(65536, 131072), chromiumLoad(first.body, "bytes=65536-131071"))
 
         // Demande depuis 0 : aucun préfixe, fichier entier.
