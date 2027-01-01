@@ -14,6 +14,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
+import java.io.FilterInputStream
 import java.io.InputStream
 
 class GuideAudioAndAssetTest {
@@ -330,5 +331,64 @@ class GuideAudioAndAssetTest {
         val htmlResp = builder.build("mockup/vitrine-video-maquette.html", "GET", null)
         assertEquals("text/html", htmlResp.mimeType)
         assertEquals("UTF-8", htmlResp.encoding)
+    }
+
+    /**
+     * P0 correctif voix — les reponses audio sont servies depuis des tranches
+     * memoire exactes : meme avec une source dont les flux rendent des lectures
+     * courtes, un skip() nul et un available() a zero (semantiques hostiles
+     * possibles d'un flux vivant expose au pipeline media), le pavage des
+     * plages doit reconstituer le fichier au caractere pres — fin complete,
+     * aucune troncature — et les en-tetes 200/206/416/HEAD restent ceux du
+     * contrat precedent.
+     */
+    @Test
+    fun assetResponseBuilder_audioMemorySlicesTileExactlyWithHostileStreams() {
+        val bytes = ByteArray(208_436) { idx -> ((idx * 131 + 17) and 0xFF).toByte() }
+        val hostile = object : AssetDataSource {
+            override fun openStream(assetPath: String): InputStream {
+                val raw = ByteArrayInputStream(bytes)
+                return object : FilterInputStream(raw) {
+                    override fun read(b: ByteArray, off: Int, len: Int): Int =
+                        raw.read(b, off, minOf(len, 997))
+                    override fun skip(n: Long): Long = 0L
+                    override fun available(): Int = 0
+                }
+            }
+            override fun getUncompressedLength(assetPath: String): Long? = null
+        }
+        val builder = AssetResponseBuilder(hostile)
+        val path = "mockup/v17/presentations/assets/commerce.mp3"
+
+        val full = builder.build(path, "GET", null)
+        assertEquals(200, full.statusCode)
+        assertEquals("208436", full.headers["Content-Length"])
+        assertTrue("reponse audio servie depuis la memoire", full.body is ByteArrayInputStream)
+        assertArrayEquals(bytes, full.body.readBytes())
+
+        // Pavage sequentiel (sonde metadata 64 Ko, milieu, fin ouverte) : le
+        // fichier entier, sans trou ni recouvrement — la lecture va a son
+        // terme reel au lieu de s'arreter avant la fin.
+        val probe = builder.build(path, "GET", "bytes=0-65535")
+        assertEquals(206, probe.statusCode)
+        assertEquals("bytes 0-65535/208436", probe.headers["Content-Range"])
+        val middle = builder.build(path, "GET", "bytes=65536-150000")
+        assertEquals(206, middle.statusCode)
+        val tail = builder.build(path, "GET", "bytes=150001-")
+        assertEquals(206, tail.statusCode)
+        assertEquals("bytes 150001-208435/208436", tail.headers["Content-Range"])
+        val tiled = probe.body.readBytes() + middle.body.readBytes() + tail.body.readBytes()
+        assertArrayEquals(bytes, tiled)
+
+        // HEAD avec Range : en-tetes exacts, corps vide.
+        val headRange = builder.build(path, "HEAD", "bytes=0-65535")
+        assertEquals(206, headRange.statusCode)
+        assertEquals("65536", headRange.headers["Content-Length"])
+        assertEquals(0, headRange.body.readBytes().size)
+
+        // Debut exactement a la fin du fichier : 416, jamais de plage vide 206.
+        val atEnd = builder.build(path, "GET", "bytes=208436-")
+        assertEquals(416, atEnd.statusCode)
+        assertEquals("bytes */208436", atEnd.headers["Content-Range"])
     }
 }

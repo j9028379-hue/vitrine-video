@@ -2421,6 +2421,62 @@
     document.querySelectorAll('audio').forEach(audio => { try { audio.pause(); } catch (_) {} });
   };
 
+  // P0 correctif voix — durcissement commun de TOUTES les voix HTMLAudio des
+  // écrans (accueil, abonnement, présentations, pass, renouvellement, démo,
+  // guide de scène, récapitulatif), sans changer aucune interface :
+  // - rejeu unique après réinitialisation du chargement si le premier play()
+  //   est rejeté (état de pipeline empoisonné par le préchargement metadata
+  //   dans le WebView) ; une pause explicite de la page pendant l'attente
+  //   annule le rejeu et résout l'attente sans erreur (pause voulue par
+  //   l'utilisateur, l'UI suit l'événement pause) ; un second échec réel est
+  //   propagé tel quel — aucune erreur réelle n'est masquée en faux succès ;
+  // - écran maintenu allumé pendant toute lecture audio (pont natif) ;
+  // - diagnostic unifié play/pause/ended/error via logcat natif.
+  if (window.HTMLMediaElement && !window.__vitrineAudioHardeningInstalled) {
+    window.__vitrineAudioHardeningInstalled = true;
+    const nativePlay = HTMLMediaElement.prototype.play;
+    const nativePause = HTMLMediaElement.prototype.pause;
+    const pauseIntent = new WeakSet();
+    const audioDiag = (event, media) => {
+      try {
+        const file = (media.currentSrc || media.getAttribute('src') || '').split('/').pop().split('?')[0];
+        const msg = event + ' file=' + file + ' t=' + (media.currentTime || 0).toFixed(2) + '/' + (Number.isFinite(media.duration) ? media.duration.toFixed(2) : '?') + ' paused=' + media.paused + ' ended=' + media.ended + ' err=' + (media.error ? media.error.code + ':' + media.error.message : 'none');
+        console.warn('[VV_AUDIO] ' + msg);
+        if (window.VitrineAndroid && typeof window.VitrineAndroid.logAudioDiag === 'function') window.VitrineAndroid.logAudioDiag(msg);
+      } catch (_) {}
+    };
+    const setAwake = (on) => {
+      try { if (window.VitrineAndroid && typeof window.VitrineAndroid.setKeepScreenOn === 'function') window.VitrineAndroid.setKeepScreenOn(on); } catch (_) {}
+    };
+    HTMLMediaElement.prototype.pause = function () {
+      if (this.tagName === 'AUDIO') pauseIntent.add(this);
+      return nativePause.call(this);
+    };
+    HTMLMediaElement.prototype.play = function () {
+      const media = this;
+      if (media.tagName !== 'AUDIO') return nativePlay.call(media);
+      pauseIntent.delete(media);
+      let first;
+      try { first = nativePlay.call(media); } catch (err) { return Promise.reject(err); }
+      return Promise.resolve(first).catch((err) => {
+        if (pauseIntent.has(media)) { pauseIntent.delete(media); return undefined; }
+        const src = media.currentSrc || media.getAttribute('src');
+        if (!src) throw err;
+        try { media.load(); } catch (_) { throw err; }
+        return nativePlay.call(media);
+      });
+    };
+    ['play', 'pause', 'ended', 'error'].forEach((type) => {
+      document.addEventListener(type, (event) => {
+        const media = event.target;
+        if (!media || media.tagName !== 'AUDIO') return;
+        audioDiag(type, media);
+        if (type === 'play') setAwake(true);
+        else setAwake(false);
+      }, true);
+    });
+  }
+
   // Public parent-window contract used by the native host and by browser harnesses.
   // It is intentionally the only place where native operation responses enter the
   // official pages.

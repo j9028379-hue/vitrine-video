@@ -65,16 +65,15 @@ internal class AssetResponseBuilder(
         val isHead = method.equals("HEAD", ignoreCase = true)
         val isAudio = assetPath.endsWith(".mp3", ignoreCase = true)
 
-        if (!rangeHeader.isNullOrBlank() && isAudio) {
-            return buildRangePayload(assetPath, mime, encoding, rangeHeader, isHead)
+        // Voix integrees : reponse audio servie depuis une tranche memoire
+        // exacte du fichier (voir buildAudioPayload) - aucun flux AssetManager
+        // vivant n'est expose au pipeline media Chromium/WebView.
+        if (isAudio) {
+            return buildAudioPayload(assetPath, mime, encoding, isHead, rangeHeader)
         }
 
-        val knownLength = if (isAudio) resolveExactLength(assetPath) else dataSource.getUncompressedLength(assetPath)
+        val knownLength = dataSource.getUncompressedLength(assetPath)
         val headers = LinkedHashMap<String, String>()
-        if (isAudio) {
-            headers["Accept-Ranges"] = "bytes"
-            headers["Cache-Control"] = "no-transform"
-        }
         if (knownLength != null && knownLength >= 0L) {
             headers["Content-Length"] = knownLength.toString()
         }
@@ -95,83 +94,66 @@ internal class AssetResponseBuilder(
         )
     }
 
-    private fun buildRangePayload(
+    /**
+     * Reponses audio (voix integrees, quelques centaines de Ko) servies depuis
+     * des tranches memoire exactes du fichier complet.
+     *
+     * Audit P0 correctif : les fichiers sont intacts, les longueurs exactes et
+     * la logique de plage RFC 206 correcte, mais alimenter le pipeline media
+     * Chromium/WebView avec un flux AssetManager vivant (semantique read/skip/
+     * available du flux, annulations en cours de lecture) produit des echecs
+     * de demarrage (accueil) et des lectures interrompues avant la fin
+     * (presentation Commerce) selon les versions de WebView. Un
+     * ByteArrayInputStream sur la tranche demandee a une semantique exacte et
+     * stable (read/skip/available sans surprise), identique a celle d'un
+     * serveur de fichiers local. En-tetes inchanges (200/206/416, HEAD).
+     */
+    private fun buildAudioPayload(
         assetPath: String,
         mime: String,
         encoding: String?,
-        rangeHeader: String,
-        isHead: Boolean
+        isHead: Boolean,
+        rangeHeader: String?
     ): AssetHttpPayload {
-        val total = resolveExactLength(assetPath)
-        if (total <= 0L) {
-            return AssetHttpPayload(
-                statusCode = 416,
-                reasonPhrase = "Range Not Satisfiable",
-                mimeType = "text/plain",
-                encoding = "UTF-8",
-                headers = mapOf("Content-Range" to "bytes */0"),
-                body = ByteArrayInputStream(ByteArray(0))
+        val bytes = dataSource.openStream(assetPath).use { it.readBytes() }
+        val total = bytes.size.toLong()
+
+        if (!rangeHeader.isNullOrBlank()) {
+            val parsed = parseByteRange(rangeHeader, total)
+            if (!parsed.valid) {
+                return AssetHttpPayload(
+                    statusCode = 416,
+                    reasonPhrase = "Range Not Satisfiable",
+                    mimeType = "text/plain",
+                    encoding = "UTF-8",
+                    headers = mapOf(
+                        "Accept-Ranges" to "bytes",
+                        "Content-Range" to "bytes */$total"
+                    ),
+                    body = ByteArrayInputStream(ByteArray(0))
+                )
+            }
+            val length = (parsed.end - parsed.start + 1L).coerceAtLeast(0L)
+            val headers = linkedMapOf(
+                "Accept-Ranges" to "bytes",
+                "Content-Range" to "bytes ${parsed.start}-${parsed.end}/$total",
+                "Content-Length" to length.toString()
             )
+            val body = if (isHead || length == 0L) {
+                ByteArrayInputStream(ByteArray(0))
+            } else {
+                ByteArrayInputStream(bytes, parsed.start.toInt(), length.toInt())
+            }
+            return AssetHttpPayload(206, "Partial Content", mime, encoding, headers, body)
         }
 
-        val parsed = parseByteRange(rangeHeader, total)
-        if (!parsed.valid) {
-            return AssetHttpPayload(
-                statusCode = 416,
-                reasonPhrase = "Range Not Satisfiable",
-                mimeType = "text/plain",
-                encoding = "UTF-8",
-                headers = mapOf(
-                    "Accept-Ranges" to "bytes",
-                    "Content-Range" to "bytes */$total"
-                ),
-                body = ByteArrayInputStream(ByteArray(0))
-            )
-        }
-
-        val length = (parsed.end - parsed.start + 1L).coerceAtLeast(0L)
         val headers = linkedMapOf(
             "Accept-Ranges" to "bytes",
             "Cache-Control" to "no-transform",
-            "Content-Range" to "bytes ${parsed.start}-${parsed.end}/$total",
-            "Content-Length" to length.toString()
+            "Content-Length" to total.toString()
         )
-
-        val stream: InputStream = if (isHead || length == 0L) {
-            ByteArrayInputStream(ByteArray(0))
-        } else {
-            val raw = dataSource.openStream(assetPath)
-            try {
-                skipFully(raw, parsed.start)
-                BoundedInputStream(raw, length)
-            } catch (t: Throwable) {
-                raw.close()
-                throw t
-            }
-        }
-
-        return AssetHttpPayload(
-            statusCode = 206,
-            reasonPhrase = "Partial Content",
-            mimeType = mime,
-            encoding = encoding,
-            headers = headers,
-            body = stream
-        )
-    }
-
-    private fun resolveExactLength(assetPath: String): Long {
-        dataSource.getUncompressedLength(assetPath)?.let { return it }
-        return dataSource.openStream(assetPath).use { input ->
-            var count = 0L
-            val buf = ByteArray(16 * 1024)
-            while (true) {
-                val read = input.read(buf)
-                if (read <= 0) break
-                count += read
-            }
-            count
-        }
+        val body = if (isHead) ByteArrayInputStream(ByteArray(0)) else ByteArrayInputStream(bytes)
+        return AssetHttpPayload(200, "OK", mime, encoding, headers, body)
     }
 
     companion object {
@@ -592,8 +574,20 @@ internal class AssetWebViewClient(
 
         val assetPath = rawPath.ifEmpty { "mockup/v17/etapes/index.html" }
 
+        val isAudioAsset = assetPath.endsWith(".mp3", ignoreCase = true)
         return try {
             val payload = responseBuilder.build(assetPath, method, rangeHeader)
+            if (isAudioAsset) {
+                // Diagnostic P0 correctif : chaque requete des voix integrees
+                // (chemin, methode, Range recue, statut et longueur servis)
+                // pour prouver sur appareil ce que le pipeline media demande
+                // et ce qui lui est repondu. Aucune donnee commerciale.
+                android.util.Log.i(
+                    "VitrineAudioServe",
+                    "path=$assetPath method=$method range=${rangeHeader ?: "-"} " +
+                        "status=${payload.statusCode} len=${payload.headers["Content-Length"] ?: "-"}"
+                )
+            }
             WebResourceResponse(
                 payload.mimeType,
                 payload.encoding,
@@ -602,7 +596,14 @@ internal class AssetWebViewClient(
                 payload.headers,
                 payload.body
             )
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            if (isAudioAsset) {
+                android.util.Log.w(
+                    "VitrineAudioServe",
+                    "path=$assetPath method=$method range=${rangeHeader ?: "-"} " +
+                        "FAILED ${t.javaClass.simpleName}: ${t.message}"
+                )
+            }
             WebResourceResponse(
                 "text/plain",
                 "UTF-8",
