@@ -328,6 +328,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Masque/ré-affiche les barres système pour le mode immersif des prévisualisations. */
+    private fun applyVideoFullscreenBars(open: Boolean) {
+        val controller = WindowInsetsControllerCompat(window, rootContainer)
+        if (open) {
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            controller.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
     private fun updateSystemBarsAppearance() {
         val controller = WindowInsetsControllerCompat(window, rootContainer)
         val useLightTextBars = when (overlayState) {
@@ -1127,6 +1139,10 @@ class MainActivity : AppCompatActivity() {
     // jamais perdu) et l'utilisateur peut relancer la génération.
     // Restauration UI à usage unique par processus : voir onWebReady.
     private var uiRestorePushed: Boolean = false
+
+    // Mode immersif « Voir grand » ouvert sur une prévisualisation (les
+    // barres système sont alors masquées ; voir setVideoFullscreen).
+    private var videoFullscreen: Boolean = false
 
     private val restorableUiScreens = setOf(
         "s-lang", "s-intro", "s-sector", "s-specialty",
@@ -3034,6 +3050,9 @@ class MainActivity : AppCompatActivity() {
             webView.onResume()
         }
         guideAudioPlayer.onHostResume()
+        // Retour d'arrière-plan : le système a pu réafficher les barres
+        // pendant l'immersion — on les remasque si le mode est toujours ouvert.
+        if (videoFullscreen) applyVideoFullscreenBars(true)
         if (overlayState == OverlayState.CAMERA && cameraRecorder.hasPermissions() && !isRecordingNow) {
             camPermissionPanel.visibility = View.GONE
             bindCameraPreview()
@@ -3300,6 +3319,17 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun saveUiCheckpoint(uiStateJson: String) {
             synchronized(sessionManager) { sessionManager.saveUiCheckpoint(uiStateJson) }
+        }
+
+        // « Voir grand » : le pont relaie l'ouverture/fermeture du mode
+        // immersif des prévisualisations. Même lecteur, même source — seul
+        // l'habillage système change (barres masquées pendant la lecture).
+        @JavascriptInterface
+        fun setVideoFullscreen(open: Boolean) {
+            mainHandler.post {
+                videoFullscreen = open
+                applyVideoFullscreenBars(open)
+            }
         }
 
         @JavascriptInterface

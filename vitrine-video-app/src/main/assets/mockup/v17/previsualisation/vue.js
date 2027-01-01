@@ -13,7 +13,7 @@ $('scene-number').textContent=(fr?'Scène ':'Scene ')+scene;$('state').textConte
 $('review-title').textContent=example?(fr?'Vidéo d’exemple':'Example video'):(fr?'Regarde ta vidéo':'Watch your video');
 $('review-hint').hidden=example;$('review-hint').textContent=example?'':(fr?'Ta vidéo est prête ? Regarde-la, puis choisis de refaire la scène ou de continuer.':'Is your video ready? Watch it, then choose to retake or continue.');
 $('redo-label').textContent=fr?'REFAIRE LA SCÈNE':'RETAKE THE SCENE';$('next-label').textContent=fr?'VALIDER ET CONTINUER':'CONFIRM AND CONTINUE';
-$('sound-label').textContent=fr?'Revoir avec le son':'Watch with sound';seek.setAttribute('aria-label',fr?'Position de lecture':'Playback position');$('open-full-label').textContent=fr?'Voir en grand':'Watch full screen';$('close-full-label').textContent=fr?'Retour':'Back';
+$('sound-label').textContent=fr?'Revoir avec le son':'Watch with sound';seek.setAttribute('aria-label',fr?'Position de lecture':'Playback position');$('open-full-label').textContent=fr?'Voir grand':'View full screen';$('close-full-label').textContent=fr?'RETOUR':'BACK';
 $('recap-label').textContent=fr?'ÉCOUTE L’AUDIO':'LISTEN TO THE AUDIO';
 // Le guide audio n'existe que sur la prévisualisation de la scène 1.
 const hasGuide=scene===1;recapBtn.hidden=!hasGuide;
