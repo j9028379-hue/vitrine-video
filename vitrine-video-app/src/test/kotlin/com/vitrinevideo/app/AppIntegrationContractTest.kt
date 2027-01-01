@@ -3399,8 +3399,11 @@ class AppIntegrationContractTest {
             "packages/RESTAURATION-T2-1.0.0.zip",
             TemplatePackageRepository.packageAssetPath("RESTAURATION-T2"))
         // Les deux ZIP résolvent des fichiers réels, non vides, dans les assets.
-        TemplatePackageRepository.packageAssetPath("COMMERCE-T1")
-            .let { p -> val f = File(assetsRoot(), p); assertTrue("ZIP COMMERCE-T1 réel", f.exists() && f.length() > 0L) }
+        val commerceT1PathCheck = requireNotNull(
+            TemplatePackageRepository.packageAssetPath("COMMERCE-T1")
+        ) { "Le registre ne résout pas le package COMMERCE-T1" }
+        val commerceT1FileCheck = File(assetsRoot(), commerceT1PathCheck)
+        assertTrue("ZIP COMMERCE-T1 réel", commerceT1FileCheck.exists() && commerceT1FileCheck.length() > 0L)
         val restaurationT2Path = requireNotNull(
             TemplatePackageRepository.packageAssetPath("RESTAURATION-T2")
         ) { "Le registre ne résout pas le package RESTAURATION-T2" }
