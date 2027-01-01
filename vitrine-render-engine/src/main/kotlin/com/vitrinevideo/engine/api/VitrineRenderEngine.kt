@@ -534,8 +534,8 @@ class VitrineRenderEngine(
         }
         android.util.Log.e(
             "VitrineRender",
-            "render failed stage=$stage code=$code diagnostic=${diagnostic.orEmpty()}
-causeChain=$chain",
+            "render failed stage=$stage code=$code diagnostic=${diagnostic.orEmpty()} " +
+                "causeChain=$chain",
             t
         )
         return fail(
