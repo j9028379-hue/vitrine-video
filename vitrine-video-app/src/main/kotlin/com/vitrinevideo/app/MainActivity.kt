@@ -2906,6 +2906,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        // Sécurité batterie : le maintien d'écran des voix off ne survit pas
+        // à la mise en pause de l'activité (la reprise refera play côté JS).
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (isRecordingNow) {
             cameraRecorder.cancelActiveRecording()
         }
@@ -2959,6 +2962,27 @@ class MainActivity : AppCompatActivity() {
                     hidePendingTransitionCover()
                 }
                 updateSystemBarsAppearance()
+            }
+        }
+
+        // Voix off des écrans de présentation : diagnostic structuré des
+        // événements média (logcat, aucune donnée commerciale) et maintien
+        // de l'écran allumé pendant la lecture uniquement — une extinction
+        // automatique met l'activité en pause et webView.onPause() coupe
+        // alors toute lecture HTML en cours (coupure prématurée des voix).
+        @JavascriptInterface
+        fun logAudioDiag(message: String) {
+            android.util.Log.w("VitrineAudioDiag", message)
+        }
+
+        @JavascriptInterface
+        fun setKeepScreenOn(enabled: Boolean) {
+            mainHandler.post {
+                if (enabled) {
+                    window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                } else {
+                    window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
             }
         }
 

@@ -34,12 +34,34 @@
     return mode==='playing'?'En écoute…':mode==='paused'?'Continuer l’écoute':'Écouter les<br>explications';
   }
   function fmtTime(s){if(!Number.isFinite(s)||s<0)s=0;return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');}
+  // Diagnostic technique : chaque événement média journalisé (console +
+  // logcat natif) — fichier, position, durée, readyState, réseau, erreur,
+  // visibilité. Aucune donnée commerciale.
+  function vvLog(msg){try{console.warn('[VV_AUDIO] '+msg);}catch(_){}try{if(window.VitrineAndroid&&typeof window.VitrineAndroid.logAudioDiag==='function')window.VitrineAndroid.logAudioDiag(msg);}catch(_){}}
+  let vvWake=null,vvWantAwake=false;
+  // Écran maintenu allumé pendant la lecture uniquement (une extinction
+  // automatique coupe la voix via onPause natif). Pont natif si présent,
+  // sinon Screen Wake Lock du navigateur (best effort).
+  function setScreenAwake(on){
+    vvWantAwake=!!on;
+    try{if(window.VitrineAndroid&&typeof window.VitrineAndroid.setKeepScreenOn==='function'){window.VitrineAndroid.setKeepScreenOn(vvWantAwake);return;}}catch(_){}
+    try{
+      if(vvWantAwake&&navigator.wakeLock){navigator.wakeLock.request('screen').then(l=>{if(vvWantAwake){vvWake=l;}else{l.release().catch(()=>{});}}).catch(()=>{});}
+      else if(vvWake){const l=vvWake;vvWake=null;l.release().catch(()=>{});}
+    }catch(_){}
+  }
+  function diag(event){
+    const f=(track.src||'').split('/').pop().split('?')[0];
+    vvLog(event+' file='+f+' t='+(track.currentTime||0).toFixed(2)+'/'+(Number.isFinite(track.duration)?track.duration.toFixed(2):'?')+' ready='+track.readyState+' net='+track.networkState+' paused='+track.paused+' ended='+track.ended+' err='+(track.error?track.error.code+':'+track.error.message:'none')+' vis='+document.visibilityState);
+  }
+  ['loadedmetadata','play','pause','ended','error','stalled','waiting','abort','emptied'].forEach(ev=>track.addEventListener(ev,()=>diag(ev)));
+  document.addEventListener('visibilitychange',()=>diag('visibilitychange'));
   const playTrack=playFill.parentElement;playTrack.setAttribute('aria-label',en?'Go to a specific place in the audio':'Aller à un endroit précis de l’audio');
   function syncPlayTime(){const d=track.duration||0,c=track.currentTime||0;playFill.style.width=(d>0?Math.min(100,c/d*100):0)+'%';playTime.textContent=fmtTime(c)+' / '+fmtTime(d);playTrack.setAttribute('aria-valuenow',Math.round(d>0?c/d*100:0));playTrack.setAttribute('aria-valuetext',fmtTime(c)+' / '+fmtTime(d));}
-  function resetPlayer(){playbar.hidden=true;track.pause();track.currentTime=0;listen.classList.remove('is-playing');listen.classList.remove('is-paused');listen.setAttribute('aria-pressed','false');listenLabel.innerHTML=listenText('idle');syncPlayTime();}
+  function resetPlayer(){playbar.hidden=true;track.pause();track.currentTime=0;listen.classList.remove('is-playing');listen.classList.remove('is-paused');listen.setAttribute('aria-pressed','false');listenLabel.innerHTML=listenText('idle');setScreenAwake(false);syncPlayTime();}
   listen.addEventListener('click',async()=>{status.hidden=true;if(!track.paused&&!track.ended){track.pause();return;}try{playbar.hidden=false;await track.play();}catch(e){resetPlayer();status.textContent=en?"Audio could not start. Please try again.":"La lecture n’a pas pu démarrer. Réessayez.";status.hidden=false;}});
-  track.addEventListener('play',()=>{listen.classList.add('is-playing');listen.classList.remove('is-paused');listen.setAttribute('aria-pressed','true');listenLabel.innerHTML=listenText('playing');playbar.hidden=false;syncPlayTime();});
-  track.addEventListener('pause',()=>{if(playbar.hidden||track.ended)return;listen.classList.remove('is-playing');listen.classList.add('is-paused');listen.setAttribute('aria-pressed','false');listenLabel.innerHTML=listenText('paused');syncPlayTime();});
+  track.addEventListener('play',()=>{listen.classList.add('is-playing');listen.classList.remove('is-paused');listen.setAttribute('aria-pressed','true');listenLabel.innerHTML=listenText('playing');playbar.hidden=false;setScreenAwake(true);syncPlayTime();});
+  track.addEventListener('pause',()=>{if(playbar.hidden||track.ended)return;listen.classList.remove('is-playing');listen.classList.add('is-paused');listen.setAttribute('aria-pressed','false');listenLabel.innerHTML=listenText('paused');setScreenAwake(false);syncPlayTime();});
   track.addEventListener('loadedmetadata',syncPlayTime);
   track.addEventListener('timeupdate',syncPlayTime);
   // Barre de progression cliquable (25/12) : toucher/glisser pour aller
@@ -68,7 +90,9 @@
     event.preventDefault();syncPlayTime();
   });
   track.addEventListener('ended',resetPlayer);
-  track.addEventListener('error',()=>{resetPlayer();status.textContent=en?"The audio could not be loaded.":"La voix n’a pas pu être chargée.";status.hidden=false;});
+  // Erreur réelle uniquement : un événement `error` sans code sur le média est
+  // un artefact WebView connu — il ne doit pas arrêter une lecture en cours.
+  track.addEventListener('error',()=>{if(!track.error)return;resetPlayer();status.textContent=en?"The audio could not be loaded.":"La voix n’a pas pu être chargée.";status.hidden=false;});
   function emit(action){const event=new CustomEvent('vitrine:presentation-action',{bubbles:true,cancelable:true,detail:{action,screen:requested}});root.dispatchEvent(event);}
   // §A NAVIGATION PENDANT LA LECTURE : NEXT/BACK doivent arrêter la voix-off
   // EXPLICITEMENT (pause + reset) AVANT de naviguer. Ne pas dépendre du
@@ -77,5 +101,5 @@
   // l'interface revient à l'état idle, la transition reste propre.
   document.querySelector('#presentation-back').addEventListener('click',()=>{resetPlayer();emit('back');});
   document.querySelector('#presentation-next').addEventListener('click',()=>{resetPlayer();emit('next');});
-  window.addEventListener('pagehide',()=>{track.pause();});
+  window.addEventListener('pagehide',()=>{setScreenAwake(false);track.pause();});
 })();

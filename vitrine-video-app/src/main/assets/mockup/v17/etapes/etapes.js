@@ -10,7 +10,8 @@ function button(label,action,secondary=false){return `<button type="button" clas
 
 /* ---- Icônes ---- */
 const I={
-  play:'<svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>',
+  play:'<svg class="listen-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>',
+  pause:'<svg class="listen-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>',
   bolt:'<svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>',
   check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5L20 7"/></svg>',
   clock:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
@@ -21,24 +22,112 @@ const I={
 };
 function chip(kind,icon,label){return `<span class="chip ${kind}">${icon}<span>${label}</span></span>`}
 
-/* ---- Carte audio commune ---- */
+/* ---- Carte audio commune ----
+   Lecteur personnalisé harmonisé avec les présentations sectorielles
+   (presentation.js) : l'élément <audio> reste technique et invisible, jamais
+   de commandes natives Android. Le bouton orange lit/met en pause/reprend,
+   la barre sous le bouton permet d'avancer et de revenir. Les événements
+   média réels (play/pause/ended) sont la seule source de vérité de l'UI. */
 function audioCard(name,label){
-  return `<div class="audio-card"><button type="button" class="listen" id="listen" aria-label="${label}">
-  <span class="listen-disc" aria-hidden="true">${I.play}</span>
+  return `<div class="audio-card"><button type="button" class="listen" id="listen" aria-label="${label}" aria-pressed="false">
+  <span class="listen-disc" aria-hidden="true">${I.play}${I.pause}</span>
   <span class="listen-label">${t('Écouter l’audio','Listen to the audio')}</span>
-  ${I.wave}</button>
-  <audio id="audio" controls preload="metadata" hidden></audio>
+  ${I.wave}<span class="listen-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+  <audio id="audio" preload="metadata" hidden></audio>
+  <div class="listen-playbar" id="listen-playbar" hidden>
+    <div class="listen-playbar-track" id="listen-playbar-track"><span id="listen-playbar-fill"></span></div>
+    <span class="listen-playbar-time" id="listen-playbar-time">0:00 / 0:00</span>
+  </div>
   <p id="audio-error" class="audio-error" role="status" hidden></p></div>`
 }
-function setupAudio(name){audio=document.querySelector('#audio');const listen=document.querySelector('#listen'),error=document.querySelector('#audio-error');
-let endedNormally=false;
+function setupAudio(name){
+audio=document.querySelector('#audio');
+const listen=document.querySelector('#listen'),error=document.querySelector('#audio-error');
+const playbar=document.querySelector('#listen-playbar'),playTrack=document.querySelector('#listen-playbar-track');
+const playFill=document.querySelector('#listen-playbar-fill'),playTime=document.querySelector('#listen-playbar-time');
+const listenLabel=listen.querySelector('.listen-label');
 audio.src='assets/'+name+(lang==='en'?'-en':'')+'.mp3';
-listen.addEventListener('click',async()=>{error.hidden=true;endedNormally=false;listen.hidden=true;audio.hidden=false;try{await audio.play()}catch(e){audio.hidden=true;listen.hidden=false;error.textContent=t('Impossible de lire cet audio.','Unable to play this audio.');error.hidden=false}});
-// §8 CYCLE DE VIE : `ended` = fin normale. On réinitialise l'interface et on
-// interdit qu'un événement `error` ultérieur (rechargement média après fin,
-// comportement WebView) affiche le message d'erreur après une lecture normal.
-audio.addEventListener('ended',()=>{endedNormally=true;error.hidden=true;audio.hidden=true;listen.hidden=false});
-audio.addEventListener('error',()=>{if(endedNormally){audio.hidden=true;listen.hidden=false;error.hidden=true;return}audio.hidden=true;listen.hidden=false;error.textContent=t('Impossible de lire cet audio.','Unable to play this audio.');error.hidden=false})}
+// Diagnostic technique : chaque événement média est journalisé avec l'état
+// réel du lecteur (fichier, position, durée, readyState, réseau, erreur,
+// visibilité) — console + logcat natif, aucune donnée commerciale.
+function vvLog(msg){try{console.warn('[VV_AUDIO] '+msg);}catch(_){}try{if(window.VitrineAndroid&&typeof window.VitrineAndroid.logAudioDiag==='function')window.VitrineAndroid.logAudioDiag(msg);}catch(_){}}
+let vvWake=null,vvWantAwake=false;
+// Maintien de l'écran allumé pendant la lecture uniquement : une extinction
+// automatique coupe la lecture (onPause natif -> webView.onPause). Pont natif
+// si présent, sinon Screen Wake Lock du navigateur (best effort).
+function setScreenAwake(on){
+  vvWantAwake=!!on;
+  try{if(window.VitrineAndroid&&typeof window.VitrineAndroid.setKeepScreenOn==='function'){window.VitrineAndroid.setKeepScreenOn(vvWantAwake);return;}}catch(_){}
+  try{
+    if(vvWantAwake&&navigator.wakeLock){navigator.wakeLock.request('screen').then(l=>{if(vvWantAwake){vvWake=l;}else{l.release().catch(()=>{});}}).catch(()=>{});}
+    else if(vvWake){const l=vvWake;vvWake=null;l.release().catch(()=>{});}
+  }catch(_){}
+}
+function diag(event){
+  const f=(audio.src||'').split('/').pop().split('?')[0];
+  vvLog(event+' file='+f+' t='+(audio.currentTime||0).toFixed(2)+'/'+(Number.isFinite(audio.duration)?audio.duration.toFixed(2):'?')+' ready='+audio.readyState+' net='+audio.networkState+' paused='+audio.paused+' ended='+audio.ended+' err='+(audio.error?audio.error.code+':'+audio.error.message:'none')+' vis='+document.visibilityState);
+}
+['loadedmetadata','play','pause','ended','error','stalled','waiting','abort','emptied'].forEach(ev=>audio.addEventListener(ev,()=>diag(ev)));
+document.addEventListener('visibilitychange',()=>diag('visibilitychange'));
+function fmtTime(s){if(!Number.isFinite(s)||s<0)s=0;return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');}
+function syncPlayTime(){const d=audio.duration||0,c=audio.currentTime||0;playFill.style.width=(d>0?Math.min(100,c/d*100):0)+'%';playTime.textContent=fmtTime(c)+' / '+fmtTime(d);playTrack.setAttribute('aria-valuenow',Math.round(d>0?c/d*100:0));playTrack.setAttribute('aria-valuetext',fmtTime(c)+' / '+fmtTime(d));}
+function listenText(mode){
+  if(lang==='en')return mode==='playing'?'Listening…':mode==='paused'?'Resume listening':'Listen to the audio';
+  return mode==='playing'?'En écoute…':mode==='paused'?'Continuer l’écoute':'Écouter l’audio';
+}
+function resetPlayer(){
+  playbar.hidden=true;audio.pause();audio.currentTime=0;
+  listen.classList.remove('is-playing');listen.classList.remove('is-paused');
+  listen.setAttribute('aria-pressed','false');listenLabel.textContent=listenText('idle');
+  setScreenAwake(false);error.hidden=true;syncPlayTime();
+}
+listen.addEventListener('click',async()=>{
+  error.hidden=true;
+  if(!audio.paused&&!audio.ended){audio.pause();return;}
+  try{playbar.hidden=false;await audio.play();}
+  catch(e){resetPlayer();error.textContent=t('Impossible de lire cet audio.','Unable to play this audio.');error.hidden=false;}
+});
+audio.addEventListener('play',()=>{listen.classList.add('is-playing');listen.classList.remove('is-paused');listen.setAttribute('aria-pressed','true');listenLabel.textContent=listenText('playing');playbar.hidden=false;setScreenAwake(true);syncPlayTime();});
+audio.addEventListener('pause',()=>{if(playbar.hidden||audio.ended)return;listen.classList.remove('is-playing');listen.classList.add('is-paused');listen.setAttribute('aria-pressed','false');listenLabel.textContent=listenText('paused');setScreenAwake(false);syncPlayTime();});
+audio.addEventListener('loadedmetadata',syncPlayTime);
+audio.addEventListener('timeupdate',syncPlayTime);
+// Barre de progression cliquable : toucher/glisser et clavier (±5 s,
+// Début/Fin), comme les présentations sectorielles. Le déplacement change
+// currentTime uniquement — il ne détruit jamais la lecture.
+function seekFromClientX(clientX){
+  const r=playTrack.getBoundingClientRect(),d=audio.duration||0;
+  if(!r.width||!(d>0)||!Number.isFinite(d))return;
+  const ratio=Math.min(1,Math.max(0,(clientX-r.left)/r.width));
+  audio.currentTime=ratio*d;syncPlayTime();
+}
+playTrack.setAttribute('role','slider');playTrack.setAttribute('aria-valuemin','0');playTrack.setAttribute('aria-valuemax','100');playTrack.tabIndex=0;
+playTrack.setAttribute('aria-label',t('Aller à un endroit précis de l’audio','Go to a specific place in the audio'));
+playTrack.addEventListener('pointerdown',event=>{
+  event.preventDefault();playTrack.classList.add('is-seeking');seekFromClientX(event.clientX);
+  const move=e=>seekFromClientX(e.clientX);
+  const stop=()=>{playTrack.classList.remove('is-seeking');window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',stop);window.removeEventListener('pointercancel',stop);};
+  window.addEventListener('pointermove',move);window.addEventListener('pointerup',stop);window.addEventListener('pointercancel',stop);
+});
+playTrack.addEventListener('keydown',event=>{
+  const d=audio.duration||0;if(!(d>0))return;
+  if(event.key==='ArrowRight'){audio.currentTime=Math.min(d,audio.currentTime+5);}
+  else if(event.key==='ArrowLeft'){audio.currentTime=Math.max(0,audio.currentTime-5);}
+  else if(event.key==='Home'){audio.currentTime=0;}
+  else if(event.key==='End'){audio.currentTime=d;}
+  else return;
+  event.preventDefault();syncPlayTime();
+});
+audio.addEventListener('ended',resetPlayer);
+// Erreur réelle uniquement : un événement `error` sans code d'erreur sur le
+// média est un artefact WebView connu (rechargement média, déjà observé §8) —
+// il ne doit ni arrêter une lecture en cours ni s'afficher après la fin normale.
+audio.addEventListener('error',()=>{
+  if(!audio.error)return;
+  if(audio.ended){resetPlayer();return;}
+  resetPlayer();error.textContent=t('Impossible de lire cet audio.','Unable to play this audio.');error.hidden=false;
+});
+window.addEventListener('pagehide',()=>setScreenAwake(false));
+}
 
 function render(){document.documentElement.lang=lang;root.dataset.view=view;
 back.setAttribute('aria-label',t('Retour','Back'));back.hidden=['langue','hors-ligne','actif-express','actif-pro'].includes(view);
