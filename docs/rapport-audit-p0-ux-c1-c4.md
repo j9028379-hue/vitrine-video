@@ -154,4 +154,7 @@ Protocole de confirmation appareil (fondateur) : sur téléphone réel, enchaîn
 
 ## Compilation et APK de test
 
-Complétés après exécution du run CI du commit de correction (lien du run, total JUnit, SHA-256 de l'APK Release et artefact `release-apk-transfer`).
+- **Run CI** : [53147084217](https://github.com/j9028379-hue/vitrine-video/actions/runs/53147084217) — `completed/success` sur le commit de correction `ca8c29a990b81376f35186528664dfde1816c18b`.
+- **Tests JVM** : `JUNIT_TOTAL=453 FAILURES=0 ERRORS=0 SKIPPED=0` (428 historiques + 25 nouveaux, aucun test désactivé ni affaibli). Job émulateur `skipped` par procédure (validation téléphone réel par le fondateur).
+- **APK Release (test)** : SHA-256 `53a600d3ad7d1beff0d04dd97216f25fc8b419d8fc30a993941a81be859b09fb` ; artefact `release-apk-transfer` (160 670 951 o, expire le 2027-01-31T13:56:50Z). Signature CI temporaire normale — signature officielle Play Store inchangée.
+- **Reste à prouver sur téléphone réel** : les textes b2/b4 à l'écran (coiffeur/coiffeuse/esthéticienne), le p95 de navigation ordinaire, la frappe rapide/IME, et les scénarios de reprise après destruction de processus (y compris la limite documentée sur l'écran résultat).
