@@ -2,6 +2,7 @@ package com.vitrinevideo.app
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -40,6 +41,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.view.PreviewView
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -132,6 +134,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var revScroll: ScrollView
     private lateinit var revVoirGrandBtn: LinearLayout
     private lateinit var revRetourBtn: LinearLayout
+    private lateinit var revQuitBtn: LinearLayout
     // V18 — écran natif de prévisualisation au design V17. Les boutons QUITTER
     // et VOIR EN GRAND (V17.3) sont supprimés. Le lecteur réel, le son, la
     // lecture/pause, la barre, REFAIRE et SCÈNE SUIVANTE / PASSER AU MONTAGE
@@ -429,6 +432,33 @@ class MainActivity : AppCompatActivity() {
             if (fr()) "RETOUR" else "BACK",
             onClick
         )
+
+    // Bouton QUITTER de l'en-tête de prévisualisation (UX V2) : pilule rouge
+    // contour/fond clair/icône de sortie, comme la référence visuelle validée.
+    // L'action passe toujours par la confirmation avant tout abandon.
+    private fun makeQuitButton(onClick: () -> Unit): LinearLayout {
+        val pill = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            background = pillDrawable("#FFF5F5", "#D92B2B")
+            setPadding(dp(12), dp(8), dp(15), dp(8))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { onClick() }
+        }
+        val icon = ImageView(this).apply {
+            setImageResource(R.drawable.ic_quitter)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        pill.addView(icon, LinearLayout.LayoutParams(dp(18), dp(18)).apply { marginEnd = dp(7) })
+        pill.addView(TextView(this).apply {
+            text = if (fr()) "Quitter" else "Quit"
+            setTextColor(Color.parseColor("#D92B2B"))
+            textSize = 14.5f
+            setTypeface(null, Typeface.BOLD)
+        })
+        return pill
+    }
 
     private var fsActive = false
     private var fsPlayerFrame: FrameLayout? = null
@@ -934,6 +964,8 @@ class MainActivity : AppCompatActivity() {
             background = pillDrawable("#FFE6D2")
             setPadding(dp(12), dp(6), dp(12), dp(6))
         }
+        revQuitBtn = makeQuitButton { showQuitShootConfirmation() }
+        revHeaderContainer.addView(revQuitBtn)
         revHeaderContainer.addView(revHeaderTitle, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         revHeaderContainer.addView(revHeaderBadge)
         root.addView(revHeaderContainer)
@@ -1097,6 +1129,12 @@ class MainActivity : AppCompatActivity() {
             background = pillDrawable("#14265D")
             isAllCaps = false
             setOnClickListener { onAcceptCurrentScene() }
+            // Flèche droite en icône vectorielle : le glyphe texte « → »
+            // (U+2192) est mal rendu par la police de l'appareil (« ’n »).
+            val arrowIcon = ContextCompat.getDrawable(context, R.drawable.ic_suivant)
+            arrowIcon?.setBounds(0, 0, dp(20), dp(20))
+            setCompoundDrawablesRelative(null, null, arrowIcon, null)
+            compoundDrawablePadding = dp(8)
         }
         revFooterContainer.addView(revRedoBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(50)))
         revFooterContainer.addView(revNextBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56)).apply { topMargin = dp(10) })
@@ -2597,9 +2635,9 @@ class MainActivity : AppCompatActivity() {
         // V20 — aucune identité n'est capture-only : après la 4e scène, le bouton
         // passe toujours au montage natif (comme T1).
         revNextBtn.text = if (isLast) {
-            if (fr()) "PASSER AU MONTAGE →" else "GO TO EDITING →"
+            if (fr()) "PASSER AU MONTAGE" else "GO TO EDITING"
         } else {
-            if (fr()) "SCÈNE SUIVANTE →" else "NEXT SCENE →"
+            if (fr()) "SCÈNE SUIVANTE" else "NEXT SCENE"
         }
 
         mediaPlayer.playFile(
@@ -2794,7 +2832,7 @@ class MainActivity : AppCompatActivity() {
     // Fermeture de session Sandbox (« Quitter ce modèle ? ») : prise en charge
     // native de la suppression des prises/checkpoint et de l'identité de
     // création ; le retour à la maquette se fait par le seul circuit existant.
-    private fun closeActiveCreationAndExitToTemplates() {
+    private fun closeActiveCreationAndExitToTemplates(): Boolean {
         if (::recordingCountdown.isInitialized) recordingCountdown.cancel()
         runCatching { cameraRecorder.unbind() }
         runCatching { mediaPlayer.release() }
@@ -2812,13 +2850,62 @@ class MainActivity : AppCompatActivity() {
                 "window.VitrineNativeCallback && window.VitrineNativeCallback.showQuitCleanupFailed();",
                 null
             )
-            return
+            return false
         }
         pushCreationIdToWeb()
         webView.evaluateJavascript(
             "window.VitrineNativeCallback && window.VitrineNativeCallback.exitToTemplates();",
             null
         )
+        return true
+    }
+
+    // UX V2 — confirmation avant abandon depuis la prévisualisation native.
+    // ANNULER ne change rien (ni session, ni fichiers) ; OUI, QUITTER délègue
+    // au circuit de nettoyage existant et vérifié
+    // (closeActiveCreationAndExitToTemplates → abandonActiveCreation) puis
+    // révèle les templates du secteur déjà sélectionné. Si le nettoyage
+    // échoue, l'état reste récupérable et un message honnête s'affiche :
+    // jamais de retour aux modèles avec des fichiers de session actifs.
+    private fun showQuitShootConfirmation() {
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(if (fr()) "Abandonner ce tournage ?" else "Abandon this shoot?")
+            .setMessage(
+                if (fr()) {
+                    "Attention, si vous quittez maintenant, vous perdez les vidéos que vous venez de faire. Voulez-vous vraiment sortir ?"
+                } else {
+                    "Warning — if you leave now, you will lose the videos you just made. Do you really want to leave?"
+                }
+            )
+            .setNegativeButton(if (fr()) "ANNULER" else "CANCEL", null)
+            .setPositiveButton(if (fr()) "OUI, QUITTER" else "YES, QUIT") { _, _ ->
+                quitCurrentShootFromPreview()
+            }
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(Color.parseColor("#D92B2B"))
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(Color.parseColor("#111E52"))
+        }
+        dialog.show()
+    }
+
+    private fun quitCurrentShootFromPreview() {
+        val abandoned = closeActiveCreationAndExitToTemplates()
+        if (abandoned) {
+            showOverlay(OverlayState.NONE)
+        } else {
+            AlertDialog.Builder(this)
+                .setTitle(if (fr()) "Abandon impossible" else "Could not abandon")
+                .setMessage(
+                    if (fr()) {
+                        "La suppression de cette session a échoué : ton tournage est toujours là, rien n'a été perdu. Tu peux continuer ton tournage ou réessayer."
+                    } else {
+                        "Session cleanup failed: your shoot is still there, nothing was lost. You can keep shooting or try again."
+                    }
+                )
+                .setPositiveButton("OK", null)
+                .show()
+        }
     }
 
     // Navigation partagée après une acceptation native (overlay historique ou
