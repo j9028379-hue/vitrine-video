@@ -51,15 +51,22 @@ class NativeVoirGrandContractTest {
         // Revue des scènes : bande au-dessus du lecteur + RETOUR dans le cadre.
         assertTrue(review.contains("revVoirGrandBtn = makeVoirGrandButton {"))
         assertTrue(review.contains("enterNativeFullscreen(revPlayerFrame, revBody, revScroll, root, revRetourBtn"))
+        assertTrue(review.contains("revRetourBtn, revVoirGrandBtn, revTextureView,"))
         assertTrue(review.contains("revRetourBtn = makeRetourButton { exitNativeFullscreen() }"))
         assertTrue(review.contains("playerFrame.addView(\n            revRetourBtn,"))
 
         // Finale montée : même dispositif, même constructeur partagé.
         assertTrue(finale.contains("finVoirGrandBtn = makeVoirGrandButton {"))
         assertTrue(finale.contains("enterNativeFullscreen(finPlayerFrame, finBodyContainer, finScroll, root, finRetourBtn"))
+        assertTrue(finale.contains("finRetourBtn, finVoirGrandBtn, finTextureView,"))
         assertTrue(finale.contains("finRetourBtn = makeRetourButton { exitNativeFullscreen() }"))
 
         // Un seul constructeur de bouton pour les deux écrans.
+        // Les commandes restent des enfants superposés du conteneur vidéo
+        // (play/pause central, barre + durées en bas) : elles restent
+        // visibles et fonctionnelles en plein écran, jamais repoussées.
+        assertTrue(review.contains("playerFrame.addView(\n            revCenterPlayBtn,"))
+        assertTrue(finale.contains("playerFrame.addView(\n            finPlayPauseBtn,"))
         assertTrue(main.contains("private fun makeVoirGrandButton(onClick: () -> Unit): LinearLayout"))
         assertTrue(main.contains("\"VOIR GRAND\""))
         assertTrue(main.contains("\"RETOUR\""))
@@ -88,11 +95,23 @@ class NativeVoirGrandContractTest {
         val enter = segment(main, "fun enterNativeFullscreen(", "fun exitNativeFullscreen()")
         val exit = segment(main, "fun exitNativeFullscreen()", "override fun dispatchKeyEvent")
 
-        // Le conteneur existant change de taille (pleine largeur, hauteur 9:16
-        // bornée à l'écran), les barres système sont masquées via le relais
-        // déjà utilisé par les prévisualisations.
-        assertTrue(enter.contains("playerFrame.layoutParams = LinearLayout.LayoutParams("))
-        assertTrue(enter.contains("ViewGroup.LayoutParams.MATCH_PARENT, fitH"))
+        // Le conteneur existant occupe TOUTE la surface de l'écran (largeur ET
+        // hauteur) — plus de plafond 9:16 laissant une zone noire sous la
+        // vidéo — en conservant la classe LayoutParams du parent réel, les
+        // barres système sont masquées via le relais déjà utilisé.
+        assertTrue(enter.contains("val frameParams = playerFrame.layoutParams as LinearLayout.LayoutParams"))
+        assertTrue(enter.contains("frameParams.width = ViewGroup.LayoutParams.MATCH_PARENT"))
+        assertTrue(enter.contains("frameParams.height = ViewGroup.LayoutParams.MATCH_PARENT"))
+        assertTrue(enter.contains("playerFrame.requestLayout()"))
+        assertFalse(enter.contains("fitH"))
+        assertFalse(enter.contains("coerceAtMost"))
+
+        // CENTER_CROP équivalent TextureView (pas de PlayerView ici) : le
+        // scale non uniforme rétablit les proportions 9:16 d'origine en
+        // couvrant l'écran, centre fixe, sans déformation.
+        assertTrue(enter.contains("videoSurface.scaleX = videoAspect / screenAspect"))
+        assertTrue(enter.contains("videoSurface.scaleY = screenAspect / videoAspect"))
+        assertTrue(enter.contains("val videoAspect = 9f / 16f"))
         assertTrue(enter.contains("applyVideoFullscreenBars(true)"))
         assertTrue(enter.contains("retourBtn.visibility = View.VISIBLE"))
 
@@ -128,6 +147,8 @@ class NativeVoirGrandContractTest {
         assertTrue(exit.contains("applyVideoFullscreenBars(false)"))
         assertTrue(exit.contains("fsRootLayout?.setBackgroundColor(savedBgColor)"))
         assertTrue(exit.contains("fsVoirGrandBtn?.visibility = fsSavedVoirGrandVis"))
+        assertTrue(exit.contains("it.scaleX = fsSavedSurfaceScaleX"))
+        assertTrue(exit.contains("it.scaleY = fsSavedSurfaceScaleY"))
         assertTrue(exit.contains("if (!fsActive) return"))
     }
 

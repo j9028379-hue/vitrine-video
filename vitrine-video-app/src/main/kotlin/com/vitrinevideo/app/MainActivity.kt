@@ -446,6 +446,9 @@ class MainActivity : AppCompatActivity() {
     private var fsSavedRootBgColor: Int? = null
     private var fsVoirGrandBtn: View? = null
     private var fsSavedVoirGrandVis: Int = View.VISIBLE
+    private var fsVideoSurface: TextureView? = null
+    private var fsSavedSurfaceScaleX: Float = 1f
+    private var fsSavedSurfaceScaleY: Float = 1f
     private var fsSavedScrollY: Int = 0
     private val fsHiddenViews = mutableListOf<Pair<View, Int>>()
 
@@ -456,6 +459,7 @@ class MainActivity : AppCompatActivity() {
         rootLayout: LinearLayout,
         retourBtn: View,
         voirGrandBtn: View,
+        videoSurface: TextureView,
         extraHide: List<View>
     ) {
         if (fsActive) return
@@ -475,6 +479,9 @@ class MainActivity : AppCompatActivity() {
         fsVoirGrandBtn = voirGrandBtn
         fsSavedVoirGrandVis = voirGrandBtn.visibility
         voirGrandBtn.visibility = View.GONE
+        fsVideoSurface = videoSurface
+        fsSavedSurfaceScaleX = videoSurface.scaleX
+        fsSavedSurfaceScaleY = videoSurface.scaleY
         fsSavedScrollY = scroll.scrollY
         fsScrollView = scroll
         fsRootLayout = rootLayout
@@ -501,10 +508,31 @@ class MainActivity : AppCompatActivity() {
         body.setPadding(0, 0, 0, 0)
         val screenW = resources.displayMetrics.widthPixels
         val screenH = resources.displayMetrics.heightPixels
-        val fitH = (screenW.toLong() * 16L / 9L).toInt().coerceAtMost(screenH)
-        playerFrame.layoutParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, fitH
-        ).apply { gravity = Gravity.CENTER_HORIZONTAL }
+        // Le conteneur vidéo occupe TOUTE la surface de l'écran (largeur et
+        // hauteur) : plus de plafond 9:16 qui laissait une zone noire sous la
+        // vidéo sur les écrans plus hauts que 9:16. On conserve la classe de
+        // LayoutParams du parent réel (LinearLayout du body).
+        val frameParams = playerFrame.layoutParams as LinearLayout.LayoutParams
+        frameParams.width = ViewGroup.LayoutParams.MATCH_PARENT
+        frameParams.height = ViewGroup.LayoutParams.MATCH_PARENT
+        playerFrame.layoutParams = frameParams
+        playerFrame.requestLayout()
+        // CENTER_CROP équivalent pour TextureView (ce lecteur n'utilise pas
+        // PlayerView) : sans transform, le flux vidéo est étiré sur les bornes
+        // de la vue. Un scale non uniforme rétablit les proportions d'origine
+        // (sources 1080x1920) en couvrant tout l'écran ; le débordement est
+        // rogné par le FrameLayout parent, le centre reste fixe (pivot par
+        // défaut), l'image n'est jamais déformée ni étirée.
+        val videoAspect = 9f / 16f
+        val screenAspect = screenW.toFloat() / screenH.toFloat()
+        if (videoAspect >= screenAspect) {
+            videoSurface.scaleX = videoAspect / screenAspect
+            videoSurface.scaleY = 1f
+        } else {
+            videoSurface.scaleX = 1f
+            videoSurface.scaleY = screenAspect / videoAspect
+        }
+        videoSurface.requestLayout()
         rootLayout.setBackgroundColor(Color.BLACK)
         scroll.isEnabled = false
         scroll.scrollTo(0, 0)
@@ -531,6 +559,10 @@ class MainActivity : AppCompatActivity() {
             fsRootLayout?.background = fsSavedRootBg
         }
         fsVoirGrandBtn?.visibility = fsSavedVoirGrandVis
+        fsVideoSurface?.let {
+            it.scaleX = fsSavedSurfaceScaleX
+            it.scaleY = fsSavedSurfaceScaleY
+        }
         for ((v, vis) in fsHiddenViews) v.visibility = vis
         fsHiddenViews.clear()
         fsRetourBtn?.visibility = View.GONE
@@ -544,6 +576,7 @@ class MainActivity : AppCompatActivity() {
         fsRootLayout = null
         fsRetourBtn = null
         fsVoirGrandBtn = null
+        fsVideoSurface = null
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -949,7 +982,7 @@ class MainActivity : AppCompatActivity() {
             topMargin = dp(12)
         }
         revVoirGrandBtn = makeVoirGrandButton {
-            enterNativeFullscreen(revPlayerFrame, revBody, revScroll, root, revRetourBtn, revVoirGrandBtn, listOf(revHeaderContainer, revFooterContainer))
+            enterNativeFullscreen(revPlayerFrame, revBody, revScroll, root, revRetourBtn, revVoirGrandBtn, revTextureView, listOf(revHeaderContainer, revFooterContainer))
         }.apply { visibility = View.GONE }
         body.addView(
             revVoirGrandBtn,
@@ -1194,7 +1227,7 @@ class MainActivity : AppCompatActivity() {
 
         val (finW, finH) = responsivePlayerDimensions(heightFraction = 0.42f, minDp = 240, maxDp = 400)
         finVoirGrandBtn = makeVoirGrandButton {
-            enterNativeFullscreen(finPlayerFrame, finBodyContainer, finScroll, root, finRetourBtn, finVoirGrandBtn, listOf(finFooterContainer))
+            enterNativeFullscreen(finPlayerFrame, finBodyContainer, finScroll, root, finRetourBtn, finVoirGrandBtn, finTextureView, listOf(finFooterContainer))
         }.apply { visibility = View.GONE }
         finBodyContainer.addView(
             finVoirGrandBtn,
