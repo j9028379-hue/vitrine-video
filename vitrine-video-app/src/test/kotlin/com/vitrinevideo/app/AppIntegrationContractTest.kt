@@ -1431,13 +1431,19 @@ class AppIntegrationContractTest {
 
     @Test
     fun v18_renderCompleted_opensNativeFinalPlayer() {
-        // V18 — la terminaison réussie ouvre le lecteur final natif (showFinalPlayer),
-        // pas l'écran Sandbox resultat/index.html.
+        // Intégration APERÇU GRATUIT (maquette validée par le fondateur) : la
+        // terminaison réussie ouvre d'abord l'écran intermédiaire Sandbox
+        // exact ; son bouton délègue au lecteur final natif historique
+        // (showFinalPlayer), inchangé — jamais resultat/index.html.
         val main = mainActivitySource()
         val launchIdx = main.indexOf("private fun launchRealMontageRender")
         val launchBlock = main.substring(launchIdx, main.indexOf("/** Merchant wording for a render stage"))
-        assertTrue("onCompleted succès ouvre showFinalPlayer (lecteur natif)",
+        assertTrue("onCompleted succès ouvre l'écran intermédiaire APERÇU GRATUIT",
+            launchBlock.contains("showFreePreview(result, mp4File)"))
+        assertFalse("onCompleted ne saute plus directement au lecteur final",
             launchBlock.contains("showFinalPlayer(result, mp4File, \"\""))
+        assertTrue("le bouton de l'écran gratuit délègue au lecteur final natif",
+            main.contains("mainHandler.post { showFinalPlayer(pending, mp4, \"\" }"))
         assertFalse("onCompleted ne pousse plus 'ready' vers la Sandbox",
             launchBlock.contains("renderStatus = \"ready\""))
         // Les protections de finalisation sont conservées.

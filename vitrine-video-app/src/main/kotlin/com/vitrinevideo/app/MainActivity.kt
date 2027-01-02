@@ -300,6 +300,13 @@ class MainActivity : AppCompatActivity() {
     private val pendingTransitionGuard = PendingTransitionGuard()
     private var pendingTransitionTimeout: Runnable? = null
     private var pendingTransitionReleaseAction: (() -> Unit)? = null
+
+    // Écran intermédiaire APERÇU GRATUIT : résultat du montage vérifié en
+    // attente du bouton « OK, voir ma vidéo » de la page Sandbox exacte.
+    // Consommé une seule fois par showNativeFinalPlayer (pont JS).
+    @Volatile private var pendingFreePreviewResult: RenderOutcome.Success? = null
+    @Volatile private var pendingFreePreviewMp4: File? = null
+    @Volatile private var freePreviewFinalShown = false
     private val guideTransitionTimeoutMs: Long = 4_000L
     private lateinit var navTransitionCover: FrameLayout
 
@@ -3537,9 +3544,10 @@ class MainActivity : AppCompatActivity() {
                                         )
                                     }
                                 }
-                                // V18 — écran final natif historique (pas resultat/index.html).
-                                // publishedLocation vide : vidéo privée jusqu'à un export explicite.
-                                runOnUiThread { showFinalPlayer(result, mp4File, "") }
+                                // Écran intermédiaire APERÇU GRATUIT (source Sandbox exacte) :
+                                // son bouton délègue au lecteur final natif historique
+                                // (showFinalPlayer), inchangé.
+                                runOnUiThread { showFreePreview(result, mp4File) }
                             }.onFailure { failure ->
                                 sessionManager.onRenderFailed()
                                 android.util.Log.e("VitrineRender", "finalization/publish failed: ${failure.message}", failure)
@@ -3633,6 +3641,28 @@ class MainActivity : AppCompatActivity() {
         rndStageText.text = if (fr()) "Le montage n'a pas pu aboutir." else "Rendering failed."
         rndErrorDetails.text = details
         rndErrorBox.visibility = View.VISIBLE
+    }
+
+    // Montage vérifié et enregistré : présentation de l'écran intermédiaire
+    // APERÇU GRATUIT (page Sandbox exacte en WebView, langue de l'app). Même
+    // garde que les autres transitions protégées : la progression reste
+    // affichée pendant le chargement, bascule atomique à la confirmation de
+    // l'écran réel — aucun écran noir, aucune page parasite. Aucun crédit ni
+    // Pass n'est consommé ici.
+    private fun showFreePreview(success: RenderOutcome.Success, mp4File: File) {
+        pendingFreePreviewResult = success
+        pendingFreePreviewMp4 = mp4File
+        freePreviewFinalShown = false
+        val lang = if (fr()) "fr" else "en"
+        val url = "https://${AssetWebViewClient.HOST}/mockup/v17/apercu-gratuit/index.html?lang=$lang"
+        val token = pendingTransitionGuard.armScreen("s-free-preview")
+        armPendingTransition(
+            token,
+            releaseAction = { },
+            jsAction = {
+                webView.evaluateJavascript("location.replace('$url');", null)
+            }
+        )
     }
 
     private fun showFinalPlayer(success: RenderOutcome.Success, mp4File: File, publishedLocation: String) {
@@ -3857,6 +3887,22 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun startNewSessionFromUi() {
             mainHandler.post { startFreshSession() }
+        }
+
+        // Écran intermédiaire APERÇU GRATUIT : le bouton « OK, voir ma vidéo »
+        // de la page Sandbox ouvre le lecteur final natif existant, une seule
+        // fois (pressions répétées sans effet). Retourne false si aucun
+        // montage n'est en attente : le pont reprend alors sa navigation web.
+        @JavascriptInterface
+        fun showNativeFinalPlayer(): Boolean {
+            if (freePreviewFinalShown) return true
+            val pending = pendingFreePreviewResult ?: return false
+            val mp4 = pendingFreePreviewMp4 ?: return false
+            pendingFreePreviewResult = null
+            pendingFreePreviewMp4 = null
+            freePreviewFinalShown = true
+            mainHandler.post { showFinalPlayer(pending, mp4, "") }
+            return true
         }
 
         @JavascriptInterface

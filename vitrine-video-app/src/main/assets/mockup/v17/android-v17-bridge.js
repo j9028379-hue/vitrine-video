@@ -2844,6 +2844,7 @@
   // Keep its OK button in the V17 controller so the saved render is reused.
   function openFreePreviewResult() {
     if (pageName() !== 'apercu-gratuit/index.html') return false;
+    if (hasNative('showNativeFinalPlayer') && callNative('showNativeFinalPlayer') === true) return true;
     const query = new URLSearchParams(location.search);
     if (query.get('demo') === '1') {
       navigate('resultat/apercu.html', {
