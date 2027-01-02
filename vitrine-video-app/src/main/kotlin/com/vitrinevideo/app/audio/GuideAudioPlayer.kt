@@ -73,6 +73,8 @@ class GuideAudioController(
     companion object {
         private const val TICK_INTERVAL_MS = 150L
         private const val PREFIX_MOCKUP = "mockup/assets/audio/"
+        // Voix récap scène 1 de la Sandbox V17 (bouton natif ÉCOUTE-MOI).
+        private const val PREFIX_RECAP = "mockup/v17/previsualisation/audio/"
         private const val PREFIX_RELATIVE = "assets/audio/"
 
         fun normalizeAssetPath(rawPath: String?): String? {
@@ -93,7 +95,8 @@ class GuideAudioController(
                 candidate = "mockup/$candidate"
             }
             if (candidate.contains("..")) return null
-            if (!candidate.startsWith(PREFIX_MOCKUP) || !candidate.endsWith(".mp3", ignoreCase = true)) {
+            val prefixOk = candidate.startsWith(PREFIX_MOCKUP) || candidate.startsWith(PREFIX_RECAP)
+            if (!prefixOk || !candidate.endsWith(".mp3", ignoreCase = true)) {
                 return null
             }
             return candidate

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Main du guidage tactile natif (même tracé que tap-guide.js Sandbox) :
+     pointe le bouton ÉCOUTE-MOI, purement visuelle, non tactile. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="38dp"
+    android:viewportWidth="32"
+    android:viewportHeight="38">
+    <path
+        android:pathData="M10,3 a3,3 0 0,1 6,0 v13 a2.5,2.5 0 0,1 5,1 a2.5,2.5 0 0,1 5,1.5 a2.5,2.5 0 0,1 5,1.5 V27 c0,6 -4,10 -10,10 h-3 c-4,0 -6,-2 -8,-5 l-7,-10 c-2,-3 1.5,-6 4,-3.5 l3,3.5 z"
+        android:fillColor="#FFFFFF"
+        android:strokeWidth="0.7"
+        android:strokeColor="#B9976F"
+        android:strokeLineJoin="round" />
+</vector>

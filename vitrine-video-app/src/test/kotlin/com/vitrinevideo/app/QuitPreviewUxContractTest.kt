@@ -18,10 +18,11 @@ import java.io.File
  * - le dialogue affiche le titre et le message d'avertissement exacts,
  *   ANNULER neutre, OUI, QUITTER ;
  * - la confirmation réutilise le circuit de nettoyage existant et vérifié
- *   (closeActiveCreationAndExitToTemplates → abandonActiveCreation →
- *   exitToTemplates) et ne révèle les templates qu'en cas de succès :
- *   un échec laisse la session récupérable, jamais de retour aux modèles
- *   avec des fichiers de session encore actifs.
+ *   (abandonActiveCreationSession → abandonActiveCreation) puis arme le
+ *   garde de transition (UX V3) : la revue reste affichée pendant le
+ *   chargement des modèles du secteur et ne bascule qu'à la confirmation
+ *   de l'écran réel — jamais de flash « Parle fort », jamais d'écran noir.
+ *   Un échec de nettoyage laisse la session récupérable.
  */
 class QuitPreviewUxContractTest {
 
@@ -106,15 +107,25 @@ class QuitPreviewUxContractTest {
     fun confirmedQuitReusesVerifiedCleanupAndReturnsToTemplates() {
         val main = mainActivityText()
 
-        // La sortie confirmée réutilise le circuit existant et vérifié :
-        // templates révélés (overlay NONE) seulement si l'abandon a réussi.
+        // La sortie confirmée nettoie via le circuit vérifié puis arme le
+        // garde de transition : l'overlay n'est PAS masqué immédiatement
+        // (la bascule atomique appartient à hidePendingTransitionCover).
         val quit = segment(main, "fun quitCurrentShootFromPreview()", "fun navigateAfterSceneAccepted")
-        assertTrue(quit.contains("val abandoned = closeActiveCreationAndExitToTemplates()"))
-        assertTrue(quit.contains("showOverlay(OverlayState.NONE)"))
+        assertTrue(quit.contains("val abandoned = abandonActiveCreationSession()"))
+        assertTrue(quit.contains("pendingTransitionGuard.armScreen(sectorModelsScreenId())"))
+        assertTrue(quit.contains("armPendingTransition("))
+        assertFalse(quit.contains("showOverlay(OverlayState.NONE)"))
+
+        // Destination par secteur, identifiée par l'accusé onScreenChanged.
+        val dest = segment(main, "fun sectorModelsScreenId()", "fun quitCurrentShootFromPreview()")
+        assertTrue(dest.contains("\"s-formats-beaute\""))
+        assertTrue(dest.contains("\"s-formats-resto\""))
+        assertTrue(dest.contains("\"s-formats-commerce\""))
 
         // Le circuit réutilisé : suppression vérifiée puis retour templates.
+        val abandon = segment(main, "fun abandonActiveCreationSession()", "fun closeActiveCreationAndExitToTemplates()")
+        assertTrue(abandon.contains("sessionManager.abandonActiveCreation()"))
         val close = segment(main, "fun closeActiveCreationAndExitToTemplates()", "fun showQuitShootConfirmation()")
-        assertTrue(close.contains("sessionManager.abandonActiveCreation()"))
         assertTrue(close.contains("VitrineNativeCallback.exitToTemplates()"))
         assertTrue(close.contains("return false"))
         assertTrue(close.contains("return true"))

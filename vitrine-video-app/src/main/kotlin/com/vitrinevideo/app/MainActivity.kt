@@ -2,6 +2,8 @@ package com.vitrinevideo.app
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
@@ -135,6 +137,24 @@ class MainActivity : AppCompatActivity() {
     private lateinit var revVoirGrandBtn: LinearLayout
     private lateinit var revRetourBtn: LinearLayout
     private lateinit var revQuitBtn: LinearLayout
+
+    // UX V3 — bouton ÉCOUTE-MOI (prévisualisation scène 1 uniquement) + guidage
+    // tactile main/onde, au-dessus du lecteur, sous VOIR GRAND. Le lecteur
+    // audio récap est isolé du lecteur vidéo (instance GuideAudioPlayer
+    // dédiée, même moteur que les voix guide) et ne perturbe pas ExoPlayer.
+    private lateinit var revEcouteWrap: FrameLayout
+    private lateinit var revEcouteBtn: LinearLayout
+    private lateinit var revEcouteLabel: TextView
+    private lateinit var revEcouteEq: LinearLayout
+    private val revEcouteEqBars = mutableListOf<View>()
+    private val recapEqAnimators = mutableListOf<ObjectAnimator>()
+    private lateinit var revTapHand: ImageView
+    private lateinit var revTapWave: View
+    private var recapHandAnimator: ValueAnimator? = null
+    private var recapHandDismissed = false
+    private var recapPlaying = false
+    private var recapEnded = false
+    private var recapAudioPlayer: GuideAudioPlayer? = null
     // V18 — écran natif de prévisualisation au design V17. Les boutons QUITTER
     // et VOIR EN GRAND (V17.3) sont supprimés. Le lecteur réel, le son, la
     // lecture/pause, la barre, REFAIRE et SCÈNE SUIVANTE / PASSER AU MONTAGE
@@ -458,6 +478,208 @@ class MainActivity : AppCompatActivity() {
             setTypeface(null, Typeface.BOLD)
         })
         return pill
+    }
+
+    // Bouton ÉCOUTE-MOI : pilule orange (blanc sur orange en lecture → marine),
+    // icône haut-parleur, libellé d'état et mini-égaliseur animé en lecture.
+    private fun makeEcouteButton(onClick: () -> Unit): LinearLayout {
+        val pill = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            background = pillDrawable("#FF6B05")
+            setPadding(dp(16), dp(11), dp(18), dp(11))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { onClick() }
+        }
+        val icon = ImageView(this).apply {
+            setImageResource(R.drawable.ic_ecoute)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        pill.addView(icon, LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginEnd = dp(8) })
+        revEcouteLabel = TextView(this).apply {
+            text = if (fr()) "ÉCOUTE-MOI" else "LISTEN TO ME"
+            setTextColor(Color.WHITE)
+            textSize = 15.5f
+            setTypeface(null, Typeface.BOLD)
+            letterSpacing = 0.03f
+        }
+        pill.addView(revEcouteLabel)
+        revEcouteEq = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            visibility = View.GONE
+        }
+        repeat(3) {
+            val bar = View(this).apply { background = pillDrawable("#FFFFFF") }
+            revEcouteEqBars.add(bar)
+            revEcouteEq.addView(bar, LinearLayout.LayoutParams(dp(3), dp(14)).apply { marginStart = dp(3) })
+        }
+        pill.addView(
+            revEcouteEq,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { marginStart = dp(8) }
+        )
+        return pill
+    }
+
+    // ---------- UX V3 : narration scène 1 (bouton ÉCOUTE-MOI) ----------
+    // Instance GuideAudioPlayer dédiée, isolée du lecteur vidéo ExoPlayer.
+    // Voix originales Sandbox réutilisées à l'identique (aucun ré-encodage),
+    // sélectionnées par la langue active. Toute préparation s'exécute sur
+    // ioExec : le toucher ne subit jamais de MediaPlayer.prepare() bloquant
+    // sur le thread principal, et l'état revient sur le thread principal via
+    // le callback (mainHandler.post).
+
+    private fun recapPlayer(): GuideAudioPlayer =
+        recapAudioPlayer ?: GuideAudioPlayer(this) { state ->
+            mainHandler.post { updateEcouteUi(state) }
+        }.also { recapAudioPlayer = it }
+
+    private fun recapAssetPath(): String =
+        if (fr()) "mockup/v17/previsualisation/audio/vo-recap-scene1.mp3"
+        else "mockup/v17/previsualisation/audio/en/vo-recap-scene1.mp3"
+
+    private fun prepareRecapAudio() {
+        val path = recapAssetPath()
+        ioExec.execute { recapPlayer().prepare(path) }
+    }
+
+    private fun toggleRecapAudio() {
+        dismissRecapHand()
+        // Jamais deux sons : si la narration va démarrer/reprendre, la vidéo
+        // est mise en pause dès le toucher (retour visuel immédiat), puis la
+        // lecture effective la confirme dans updateEcouteUi.
+        if (!recapPlaying) runCatching { mediaPlayer.pause() }
+        ioExec.execute { recapPlayer().togglePlayPause() }
+    }
+
+    private fun pauseRecapAudio() {
+        if (recapPlaying) {
+            val player = recapAudioPlayer ?: return
+            ioExec.execute { player.pause() }
+        }
+    }
+
+    private fun stopRecapAudio() {
+        recapHandAnimator?.cancel()
+        recapHandAnimator = null
+        if (::revTapHand.isInitialized) revTapHand.visibility = View.GONE
+        if (::revTapWave.isInitialized) revTapWave.visibility = View.GONE
+        recapAudioPlayer?.let { ioExec.execute { it.stopAndReset() } }
+        recapPlaying = false
+        recapEnded = false
+        if (::revEcouteBtn.isInitialized) updateEcouteUi(GuideAudioState())
+    }
+
+    private fun updateEcouteUi(state: GuideAudioState) {
+        if (!::revEcouteBtn.isInitialized) return
+        recapPlaying = state.isPlaying
+        // État autoritatif : narration en lecture ⇒ vidéo en pause (même
+        // session ExoPlayer, position vidéo conservée).
+        if (state.isPlaying) runCatching { mediaPlayer.pause() }
+        recapEnded = state.isEnded && state.isPrepared
+        revEcouteBtn.background = pillDrawable(if (state.isPlaying) "#141D54" else "#FF6B05")
+        revEcouteLabel.text = when {
+            state.isPlaying -> if (fr()) "Écoute en cours…" else "Playing…"
+            recapEnded -> if (fr()) "Réécouter" else "Listen again"
+            else -> if (fr()) "ÉCOUTE-MOI" else "LISTEN TO ME"
+        }
+        revEcouteEq.visibility = if (state.isPlaying) View.VISIBLE else View.GONE
+        updateRecapEqAnimation()
+    }
+
+    private fun updateRecapEqAnimation() {
+        if (recapPlaying) {
+            if (recapEqAnimators.isEmpty()) {
+                val durations = listOf(620L, 840L, 510L)
+                revEcouteEqBars.forEachIndexed { index, bar ->
+                    val animator = ObjectAnimator.ofFloat(bar, View.SCALE_Y, 0.35f, 1f, 0.55f, 1f, 0.4f).apply {
+                        duration = durations[index % durations.size]
+                        repeatCount = ObjectAnimator.INFINITE
+                    }
+                    recapEqAnimators.add(animator)
+                }
+            }
+            recapEqAnimators.forEach { if (!it.isStarted) it.start() }
+        } else {
+            recapEqAnimators.forEach { it.cancel() }
+            recapEqAnimators.clear()
+        }
+    }
+
+    // Main animée — chorégraphie du guidage tactile Sandbox (presse 1,6 s +
+    // onde de contact), adaptée au bouton natif : superposition centrée sur
+    // ÉCOUTE-MOI, purement visuelle (jamais tactile), arrêt définitif au
+    // premier appui, désactivée si l'utilisateur a coupé les animations.
+    private fun startRecapHandAnimation() {
+        if (recapHandDismissed || !::revTapHand.isInitialized) return
+        val animatorScale = android.provider.Settings.Global.getFloat(
+            contentResolver,
+            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f
+        )
+        if (animatorScale == 0f) {
+            revTapHand.visibility = View.GONE
+            revTapWave.visibility = View.GONE
+            return
+        }
+        revTapHand.visibility = View.VISIBLE
+        revTapWave.visibility = View.VISIBLE
+        recapHandAnimator?.cancel()
+        val restX = dp(3).toFloat()
+        val restY = dp(5).toFloat()
+        val centerShiftX = -dp(5).toFloat()
+        val animator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 1600L
+            repeatCount = ValueAnimator.INFINITE
+            addUpdateListener { anim ->
+                val fraction = anim.animatedValue as Float
+                val press = recapPressAmount(fraction)
+                revTapHand.translationX = centerShiftX + restX * (1f - press)
+                revTapHand.translationY = restY * (1f - press)
+                val scale = 1f - 0.08f * press
+                revTapHand.scaleX = scale
+                revTapHand.scaleY = scale
+                val wave = recapWaveState(fraction)
+                revTapWave.scaleX = wave.first
+                revTapWave.scaleY = wave.first
+                revTapWave.alpha = wave.second
+            }
+        }
+        recapHandAnimator = animator
+        animator.start()
+    }
+
+    private fun recapPressAmount(fraction: Float): Float = when {
+        fraction < 0.35f -> 0f
+        fraction < 0.45f -> (fraction - 0.35f) / 0.10f
+        fraction < 0.60f -> 1f
+        fraction < 0.75f -> 1f - (fraction - 0.60f) / 0.15f
+        else -> 0f
+    }
+
+    private fun recapWaveState(fraction: Float): Pair<Float, Float> = when {
+        fraction < 0.48f -> 0.25f to 0f
+        fraction < 0.54f -> {
+            val step = (fraction - 0.48f) / 0.06f
+            (0.25f + step * 0.35f) to (step * 0.95f)
+        }
+        fraction < 0.82f -> {
+            val step = (fraction - 0.54f) / 0.28f
+            (0.60f + step * 1.05f) to (0.95f * (1f - step))
+        }
+        else -> 1.65f to 0f
+    }
+
+    private fun dismissRecapHand() {
+        recapHandDismissed = true
+        recapHandAnimator?.cancel()
+        recapHandAnimator = null
+        if (::revTapHand.isInitialized) revTapHand.visibility = View.GONE
+        if (::revTapWave.isInitialized) revTapWave.visibility = View.GONE
     }
 
     private var fsActive = false
@@ -1064,6 +1286,7 @@ class MainActivity : AppCompatActivity() {
             topMargin = dp(12)
         }
         revVoirGrandBtn = makeVoirGrandButton {
+            pauseRecapAudio()
             enterNativeFullscreen(revPlayerFrame, revBody, revScroll, root, rootContainer, revRetourBtn, revVoirGrandBtn, revTextureView, listOf(revHeaderContainer, revFooterContainer))
         }.apply { visibility = View.GONE }
         body.addView(
@@ -1072,6 +1295,58 @@ class MainActivity : AppCompatActivity() {
                 gravity = Gravity.CENTER_HORIZONTAL
                 topMargin = dp(12)
                 bottomMargin = dp(2)
+            }
+        )
+        // UX V3 — ÉCOUTE-MOI entre VOIR GRAND et le lecteur, scène 1 seulement
+        // (visibilité pilotée dans openSceneReview ; GONE ailleurs, aucun espace
+        // réservé). La main et l'onde sont des superpositions visuelles dans le
+        // même conteneur : elles n'interceptent jamais le toucher du bouton.
+        revEcouteWrap = FrameLayout(this).apply {
+            clipChildren = false
+            clipToPadding = false
+            visibility = View.GONE
+        }
+        revEcouteBtn = makeEcouteButton { toggleRecapAudio() }
+        revEcouteWrap.addView(
+            revEcouteBtn,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(46), Gravity.CENTER_HORIZONTAL
+            )
+        )
+        revTapWave = View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setStroke(dp(2), Color.parseColor("#FF8A3D"))
+                setColor(Color.TRANSPARENT)
+            }
+            translationX = -dp(5).toFloat()
+            isClickable = false
+            isFocusable = false
+            visibility = View.GONE
+        }
+        revEcouteWrap.addView(
+            revTapWave,
+            FrameLayout.LayoutParams(dp(36), dp(36), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+                topMargin = -dp(10)
+            }
+        )
+        revTapHand = ImageView(this).apply {
+            setImageResource(R.drawable.ic_tap_hand)
+            isClickable = false
+            isFocusable = false
+            visibility = View.GONE
+        }
+        revEcouteWrap.addView(
+            revTapHand,
+            FrameLayout.LayoutParams(dp(48), dp(57), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+                topMargin = dp(2)
+            }
+        )
+        body.addView(
+            revEcouteWrap,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(46)).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                topMargin = dp(10)
             }
         )
         body.addView(playerFrame, playerLp)
@@ -1694,6 +1969,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun showOverlay(target: OverlayState) {
         if (fsActive) exitNativeFullscreen()
+        // UX V3 — quitter la revue arrête la narration (instance réutilisable,
+        // aucune libération du lecteur vidéo ici).
+        if (target != OverlayState.REVIEW) stopRecapAudio()
         overlayState = target
         cameraOverlay.visibility = if (target == OverlayState.CAMERA) View.VISIBLE else View.GONE
         reviewOverlay.visibility = if (target == OverlayState.REVIEW) View.VISIBLE else View.GONE
@@ -2609,8 +2887,20 @@ class MainActivity : AppCompatActivity() {
         }
         activeSceneIndex = sceneIndex
         guideAudioPlayer.stopAndReset()
+        stopRecapAudio()
         cameraRecorder.unbind()
         showOverlay(OverlayState.REVIEW)
+        // UX V3 — ÉCOUTE-MOI uniquement en scène 1 (logique Sandbox hasGuide
+        // reprise) : voix d'origine pré-préparée hors du thread principal,
+        // main animée tant que le commerçant n'a pas appuyé (une seule fois).
+        if (sceneIndex == 0) {
+            revEcouteWrap.visibility = View.VISIBLE
+            updateEcouteUi(GuideAudioState())
+            prepareRecapAudio()
+            startRecapHandAnimation()
+        } else {
+            revEcouteWrap.visibility = View.GONE
+        }
         revVoirGrandBtn.visibility = View.GONE
 
         val spec = getSceneGuideSpec(sceneIndex)
@@ -2648,6 +2938,9 @@ class MainActivity : AppCompatActivity() {
             listener = object : VitrineMediaPlayer.Listener {
                 override fun onProgress(positionMs: Long, durationMs: Long, isPlaying: Boolean) {
                     if (durationMs > 0L && !fsActive) revVoirGrandBtn.visibility = View.VISIBLE
+                    // UX V3 — jamais deux sons : la vidéo qui (re)démarre met la
+                    // narration en pause en conservant sa position.
+                    if (isPlaying) pauseRecapAudio()
                     val posS = (positionMs / 1000L).toInt()
                     val durS = (durationMs / 1000L).toInt().coerceAtLeast(spec.durationSec)
                     revTimeText.text = "00:${posS.toString().padStart(2, '0')} / 00:${durS.toString().padStart(2, '0')}"
@@ -2776,6 +3069,7 @@ class MainActivity : AppCompatActivity() {
     private fun releasePlayerAndUnbindCamera() {
         runCatching { mediaPlayer.release() }
         runCatching { cameraRecorder.unbind() }
+        stopRecapAudio()
     }
 
     private fun schedulePendingTransitionTimeout(token: Int, jsAction: () -> Unit) {
@@ -2832,19 +3126,24 @@ class MainActivity : AppCompatActivity() {
     // Fermeture de session Sandbox (« Quitter ce modèle ? ») : prise en charge
     // native de la suppression des prises/checkpoint et de l'identité de
     // création ; le retour à la maquette se fait par le seul circuit existant.
-    private fun closeActiveCreationAndExitToTemplates(): Boolean {
+    // Nettoyage vérifié de la session active (fichiers + progression +
+    // identité). Aucune libération du lecteur ni navigation ici : l'appelant
+    // choisit le moment de la bascule (immédiate pour la Sandbox, différée et
+    // atomique via PendingTransitionGuard pour la prévisualisation native).
+    private fun abandonActiveCreationSession(): Boolean {
         if (::recordingCountdown.isInitialized) recordingCountdown.cancel()
-        runCatching { cameraRecorder.unbind() }
-        runCatching { mediaPlayer.release() }
-        // Abandon sécurisé : on ne quitte PAS « comme si » l'opération avait
-        // réussi tant que chaque suppression n'est pas vérifiée. En cas d'échec,
-        // l'état reste récupérable et la Sandbox reçoit une erreur honnête.
-        val abandoned = runCatching { sessionManager.abandonActiveCreation() }
+        // Abandon sécurisé : on ne déclare PAS l'abandon terminé tant que
+        // chaque suppression n'est pas vérifiée. En cas d'échec, l'état reste
+        // récupérable (création et prises intactes, lecteur toujours vivant).
+        return runCatching { sessionManager.abandonActiveCreation() }
             .getOrElse { failure ->
                 android.util.Log.e("VitrineHost", "quit cleanup threw: ${failure.message}", failure)
                 false
             }
-        if (!abandoned) {
+    }
+
+    private fun closeActiveCreationAndExitToTemplates(): Boolean {
+        if (!abandonActiveCreationSession()) {
             pushCreationIdToWeb()
             webView.evaluateJavascript(
                 "window.VitrineNativeCallback && window.VitrineNativeCallback.showQuitCleanupFailed();",
@@ -2852,6 +3151,7 @@ class MainActivity : AppCompatActivity() {
             )
             return false
         }
+        releasePlayerAndUnbindCamera()
         pushCreationIdToWeb()
         webView.evaluateJavascript(
             "window.VitrineNativeCallback && window.VitrineNativeCallback.exitToTemplates();",
@@ -2889,11 +3189,22 @@ class MainActivity : AppCompatActivity() {
         dialog.show()
     }
 
+    // Écran de modèles du secteur de la session, identifié par l'accusé
+    // onScreenChanged de la destination (PendingTransitionGuard) : aucun
+    // masquage d'overlay avant sa confirmation réelle.
+    private fun sectorModelsScreenId(): String {
+        val templateId = sessionManager.templateId
+        return when {
+            templateId in TemplateCatalogue.BEAUTY_IDS -> "s-formats-beaute"
+            templateId.startsWith("RESTAURATION") -> "s-formats-resto"
+            else -> "s-formats-commerce"
+        }
+    }
+
     private fun quitCurrentShootFromPreview() {
-        val abandoned = closeActiveCreationAndExitToTemplates()
-        if (abandoned) {
-            showOverlay(OverlayState.NONE)
-        } else {
+        stopRecapAudio()
+        val abandoned = abandonActiveCreationSession()
+        if (!abandoned) {
             AlertDialog.Builder(this)
                 .setTitle(if (fr()) "Abandon impossible" else "Could not abandon")
                 .setMessage(
@@ -2905,7 +3216,27 @@ class MainActivity : AppCompatActivity() {
                 )
                 .setPositiveButton("OK", null)
                 .show()
+            return
         }
+        // UX V3 — plus de flash « Parle fort » : la revue reste affichée telle
+        // quelle pendant que la WebView charge les modèles du secteur ; le
+        // garde arme l'attente de l'écran réel de destination, et la bascule
+        // (libération différée + retrait du bloqueur + masquage des overlays,
+        // dans le même bloc synchrone) n'intervient qu'à sa confirmation — ou
+        // au timeout borné après une seule réémission, surface toujours
+        // conservée entre-temps. Aucun écran noir, aucune ancienne page.
+        val token = pendingTransitionGuard.armScreen(sectorModelsScreenId())
+        armPendingTransition(
+            token,
+            releaseAction = { releasePlayerAndUnbindCamera() },
+            jsAction = {
+                pushCreationIdToWeb()
+                webView.evaluateJavascript(
+                    "window.VitrineNativeCallback && window.VitrineNativeCallback.exitToTemplates();",
+                    null
+                )
+            }
+        )
     }
 
     // Navigation partagée après une acceptation native (overlay historique ou
@@ -3643,32 +3974,32 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun guideAudioPrepare(assetPath: String) {
-            mainHandler.post { guideAudioPlayer.prepare(assetPath) }
+            ioExec.execute { guideAudioPlayer.prepare(assetPath) }
         }
 
         @JavascriptInterface
         fun guideAudioPlay() {
-            mainHandler.post { guideAudioPlayer.play() }
+            ioExec.execute { guideAudioPlayer.play() }
         }
 
         @JavascriptInterface
         fun guideAudioPause() {
-            mainHandler.post { guideAudioPlayer.pause() }
+            ioExec.execute { guideAudioPlayer.pause() }
         }
 
         @JavascriptInterface
         fun guideAudioSeekTo(positionMs: Long) {
-            mainHandler.post { guideAudioPlayer.seekTo(positionMs) }
+            ioExec.execute { guideAudioPlayer.seekTo(positionMs) }
         }
 
         @JavascriptInterface
         fun guideAudioSeekBy(deltaMs: Long) {
-            mainHandler.post { guideAudioPlayer.seekBy(deltaMs) }
+            ioExec.execute { guideAudioPlayer.seekBy(deltaMs) }
         }
 
         @JavascriptInterface
         fun guideAudioStop() {
-            mainHandler.post { guideAudioPlayer.stopAndReset() }
+            ioExec.execute { guideAudioPlayer.stopAndReset() }
         }
 
         @JavascriptInterface
