@@ -1443,7 +1443,7 @@ class AppIntegrationContractTest {
         assertFalse("onCompleted ne saute plus directement au lecteur final",
             launchBlock.contains("showFinalPlayer(result, mp4File, \"\""))
         assertTrue("le bouton de l'écran gratuit délègue au lecteur final natif",
-            main.contains("mainHandler.post { showFinalPlayer(pending, mp4, \"\" }"))
+            main.contains("mainHandler.post { showFinalPlayer(pending, mp4, \"\") }"))
         assertFalse("onCompleted ne pousse plus 'ready' vers la Sandbox",
             launchBlock.contains("renderStatus = \"ready\""))
         // Les protections de finalisation sont conservées.
