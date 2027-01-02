@@ -75,8 +75,8 @@ class NativeVoirGrandContractTest {
         assertTrue(review.contains("revVoirGrandBtn.visibility = View.GONE"))
         assertTrue(finale.contains("finVoirGrandBtn.visibility = View.GONE"))
         // …visible dès que la durée réelle est connue (média préparé)…
-        assertTrue(review.contains("if (durationMs > 0L) revVoirGrandBtn.visibility = View.VISIBLE"))
-        assertTrue(finale.contains("if (durationMs > 0L) finVoirGrandBtn.visibility = View.VISIBLE"))
+        assertTrue(review.contains("if (durationMs > 0L && !fsActive) revVoirGrandBtn.visibility = View.VISIBLE"))
+        assertTrue(finale.contains("if (durationMs > 0L && !fsActive) finVoirGrandBtn.visibility = View.VISIBLE"))
         // …et masqué si la lecture échoue.
         assertTrue(review.contains("revVoirGrandBtn.visibility = View.GONE\n                    revValidationNote.text = message"))
         assertTrue(finale.contains("finVoirGrandBtn.visibility = View.GONE"))
@@ -96,6 +96,22 @@ class NativeVoirGrandContractTest {
         assertTrue(enter.contains("applyVideoFullscreenBars(true)"))
         assertTrue(enter.contains("retourBtn.visibility = View.VISIBLE"))
 
+        // Anomalie 1 du run #709 : VOIR GRAND est masqué explicitement à
+        // l'entrée et les hooks onProgress ne peuvent plus le réafficher
+        // pendant le mode agrandi (garde !fsActive testée ci-dessus).
+        assertTrue(enter.contains("voirGrandBtn.visibility = View.GONE"))
+        assertTrue(enter.contains("if (fsActive) return"))
+
+        // Anomalie 2 du run #709 : setBackgroundColor mute le ColorDrawable
+        // en place — la sauvegarde doit être un clone fait AVANT le passage
+        // au noir, et la restauration réapplique la couleur d'origine.
+        assertTrue(enter.contains("fsSavedRootBg = bgAtEnter?.constantState?.newDrawable()?.mutate() ?: bgAtEnter"))
+        assertTrue(enter.contains("fsSavedRootBgColor = (bgAtEnter as? ColorDrawable)?.color"))
+        assertTrue(
+            "clone du fond avant le passage au noir",
+            enter.indexOf("fsSavedRootBg =") < enter.indexOf("rootLayout.setBackgroundColor(Color.BLACK)")
+        )
+
         // Aucun arrêt/recréation du lecteur, aucun nouveau rendu, aucun
         // rechargement du fichier pendant l'agrandissement.
         assertFalse(enter.contains("VitrineMediaPlayer("))
@@ -110,6 +126,9 @@ class NativeVoirGrandContractTest {
         assertTrue(exit.contains("fsSavedPlayerLp?.let { fsPlayerFrame?.layoutParams = it }"))
         assertTrue(exit.contains("FrameLayout.LayoutParams(fsSavedBodyW, fsSavedBodyH)"))
         assertTrue(exit.contains("applyVideoFullscreenBars(false)"))
+        assertTrue(exit.contains("fsRootLayout?.setBackgroundColor(savedBgColor)"))
+        assertTrue(exit.contains("fsVoirGrandBtn?.visibility = fsSavedVoirGrandVis"))
+        assertTrue(exit.contains("if (!fsActive) return"))
     }
 
     @Test

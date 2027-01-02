@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -442,6 +443,9 @@ class MainActivity : AppCompatActivity() {
     private var fsSavedBodyGravity: Int = Gravity.NO_GRAVITY
     private var fsSavedBodyPadding: IntArray? = null
     private var fsSavedRootBg: android.graphics.drawable.Drawable? = null
+    private var fsSavedRootBgColor: Int? = null
+    private var fsVoirGrandBtn: View? = null
+    private var fsSavedVoirGrandVis: Int = View.VISIBLE
     private var fsSavedScrollY: Int = 0
     private val fsHiddenViews = mutableListOf<Pair<View, Int>>()
 
@@ -451,6 +455,7 @@ class MainActivity : AppCompatActivity() {
         scroll: ScrollView,
         rootLayout: LinearLayout,
         retourBtn: View,
+        voirGrandBtn: View,
         extraHide: List<View>
     ) {
         if (fsActive) return
@@ -462,7 +467,14 @@ class MainActivity : AppCompatActivity() {
         fsSavedBodyLpGravity = (bodyLp as? FrameLayout.LayoutParams)?.gravity ?: Gravity.NO_GRAVITY
         fsSavedBodyGravity = body.gravity
         fsSavedBodyPadding = intArrayOf(body.paddingLeft, body.paddingTop, body.paddingRight, body.paddingBottom)
-        fsSavedRootBg = rootLayout.background
+        // setBackgroundColor mute le ColorDrawable existant en place : on
+        // sauvegarde un CLONE du fond (et sa couleur), jamais la référence.
+        val bgAtEnter = rootLayout.background
+        fsSavedRootBg = bgAtEnter?.constantState?.newDrawable()?.mutate() ?: bgAtEnter
+        fsSavedRootBgColor = (bgAtEnter as? ColorDrawable)?.color
+        fsVoirGrandBtn = voirGrandBtn
+        fsSavedVoirGrandVis = voirGrandBtn.visibility
+        voirGrandBtn.visibility = View.GONE
         fsSavedScrollY = scroll.scrollY
         fsScrollView = scroll
         fsRootLayout = rootLayout
@@ -476,7 +488,7 @@ class MainActivity : AppCompatActivity() {
         }
         for (i in 0 until body.childCount) {
             val child = body.getChildAt(i)
-            if (child !== playerFrame) {
+            if (child !== playerFrame && child !== voirGrandBtn) {
                 fsHiddenViews.add(child to child.visibility)
                 child.visibility = View.GONE
             }
@@ -512,7 +524,13 @@ class MainActivity : AppCompatActivity() {
             b.gravity = fsSavedBodyGravity
             fsSavedBodyPadding?.let { p -> b.setPadding(p[0], p[1], p[2], p[3]) }
         }
-        fsRootLayout?.background = fsSavedRootBg
+        val savedBgColor = fsSavedRootBgColor
+        if (savedBgColor != null) {
+            fsRootLayout?.setBackgroundColor(savedBgColor)
+        } else {
+            fsRootLayout?.background = fsSavedRootBg
+        }
+        fsVoirGrandBtn?.visibility = fsSavedVoirGrandVis
         for ((v, vis) in fsHiddenViews) v.visibility = vis
         fsHiddenViews.clear()
         fsRetourBtn?.visibility = View.GONE
@@ -525,6 +543,7 @@ class MainActivity : AppCompatActivity() {
         fsScrollView = null
         fsRootLayout = null
         fsRetourBtn = null
+        fsVoirGrandBtn = null
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -930,7 +949,7 @@ class MainActivity : AppCompatActivity() {
             topMargin = dp(12)
         }
         revVoirGrandBtn = makeVoirGrandButton {
-            enterNativeFullscreen(revPlayerFrame, revBody, revScroll, root, revRetourBtn, listOf(revHeaderContainer, revFooterContainer))
+            enterNativeFullscreen(revPlayerFrame, revBody, revScroll, root, revRetourBtn, revVoirGrandBtn, listOf(revHeaderContainer, revFooterContainer))
         }.apply { visibility = View.GONE }
         body.addView(
             revVoirGrandBtn,
@@ -1175,7 +1194,7 @@ class MainActivity : AppCompatActivity() {
 
         val (finW, finH) = responsivePlayerDimensions(heightFraction = 0.42f, minDp = 240, maxDp = 400)
         finVoirGrandBtn = makeVoirGrandButton {
-            enterNativeFullscreen(finPlayerFrame, finBodyContainer, finScroll, root, finRetourBtn, listOf(finFooterContainer))
+            enterNativeFullscreen(finPlayerFrame, finBodyContainer, finScroll, root, finRetourBtn, finVoirGrandBtn, listOf(finFooterContainer))
         }.apply { visibility = View.GONE }
         finBodyContainer.addView(
             finVoirGrandBtn,
@@ -2507,7 +2526,7 @@ class MainActivity : AppCompatActivity() {
             autoPlay = true,
             listener = object : VitrineMediaPlayer.Listener {
                 override fun onProgress(positionMs: Long, durationMs: Long, isPlaying: Boolean) {
-                    if (durationMs > 0L) revVoirGrandBtn.visibility = View.VISIBLE
+                    if (durationMs > 0L && !fsActive) revVoirGrandBtn.visibility = View.VISIBLE
                     val posS = (positionMs / 1000L).toInt()
                     val durS = (durationMs / 1000L).toInt().coerceAtLeast(spec.durationSec)
                     revTimeText.text = "00:${posS.toString().padStart(2, '0')} / 00:${durS.toString().padStart(2, '0')}"
@@ -2524,6 +2543,7 @@ class MainActivity : AppCompatActivity() {
 
                 override fun onPlaybackError(message: String) {
                     revVoirGrandBtn.visibility = View.GONE
+                    if (fsActive && fsVoirGrandBtn === revVoirGrandBtn) fsSavedVoirGrandVis = View.GONE
                     revValidationNote.text = message
                 }
             }
@@ -3135,7 +3155,7 @@ class MainActivity : AppCompatActivity() {
             autoPlay = true,
             listener = object : VitrineMediaPlayer.Listener {
                 override fun onProgress(positionMs: Long, durationMs: Long, isPlaying: Boolean) {
-                    if (durationMs > 0L) finVoirGrandBtn.visibility = View.VISIBLE
+                    if (durationMs > 0L && !fsActive) finVoirGrandBtn.visibility = View.VISIBLE
                     val p = (positionMs / 1000L).toInt()
                     val d = (durationMs / 1000L).toInt().coerceAtLeast(30)
                     finTimeText.text = "00:${p.toString().padStart(2, '0')} / 00:${d.toString().padStart(2, '0')}"
@@ -3147,6 +3167,7 @@ class MainActivity : AppCompatActivity() {
 
                 override fun onPlaybackError(message: String) {
                     finVoirGrandBtn.visibility = View.GONE
+                    if (fsActive && fsVoirGrandBtn === finVoirGrandBtn) fsSavedVoirGrandVis = View.GONE
                     // Technical playback text stays in the logcat/diagnostics;
                     // the merchant only gets an actionable, plain message.
                     android.util.Log.w("VitrineFinalPlayer", "playback error: $message")
