@@ -18,8 +18,11 @@ import org.junit.Test
  *   même bouton (architecture bouton seul validée en maquette), vidéo en
  *   pause au lancement de la narration, VOIR GRAND pausant la narration en
  *   conservant la position.
- * - Main animée centrée : visuelle uniquement, jamais tactile, première
- *   apparition seulement, désactivée si les animations système sont coupées.
+ * - Main animée centrée et réduite de 50 % (Phase A) : visuelle uniquement,
+ *   jamais tactile, synchronisée aux états réels du lecteur (visible en
+ *   pause/prêt/terminé, invisible en lecture et hors scène 1, jamais
+ *   désactivée définitivement), désactivée si les animations système sont
+ *   coupées.
  * - Préparation audio hors thread principal (ioExec) y compris le pont
  *   guide audio : aucun MediaPlayer.prepare() bloquant au toucher.
  * - Flash QUITTER : la garde PendingTransitionGuard est armée sur l'écran
@@ -116,9 +119,12 @@ class RecapListenUxV3ContractTest {
     fun audioNeverOverlapsVideoAndStaysIsolated() {
         val main = read("kotlin/com/vitrinevideo/app/MainActivity.kt")
 
-        // Lancement de la narration : la vidéo est mise en pause.
+        // Lancement de la narration : la vidéo est mise en pause. La main
+        // n'est plus masquée définitivement au toucher (Phase A) : elle suit
+        // l'état réel du lecteur via updateEcouteUi.
         val toggle = segment(main, "fun toggleRecapAudio()", "fun pauseRecapAudio()")
-        assertTrue(toggle.contains("dismissRecapHand()"))
+        assertFalse(toggle.contains("dismissRecapHand()"))
+        assertFalse(main.contains("recapHandDismissed"))
         assertTrue(toggle.contains("ioExec.execute { recapPlayer().togglePlayPause() }"))
         assertTrue(toggle.contains("if (!recapPlaying) runCatching { mediaPlayer.pause() }"))
 
@@ -157,25 +163,52 @@ class RecapListenUxV3ContractTest {
     }
 
     @Test
-    fun handGuideIsCenteredVisualOnlyAndDismissedOnFirstTouch() {
+    fun handGuideIsCenteredVisualOnlyReducedByHalfAndSyncedToAudioState() {
         val hand = read("res/drawable/ic_tap_hand.xml")
         assertTrue(hand.contains("M10,3"))
         assertTrue(hand.contains("fillColor=\"#FFFFFF\""))
 
         val main = read("kotlin/com/vitrinevideo/app/MainActivity.kt")
-        // Main et onde dans le même conteneur que le bouton, centrées.
-        assertTrue(main.contains("Gravity.TOP or Gravity.CENTER_HORIZONTAL"))
+
+        // Phase A — réduction exacte de 50 % : dp(48)/2 × dp(57)/2, même
+        // position centrée et même ancrage (topMargin dp(2)), bouton inchangé.
+        assertTrue(
+            main.contains(
+                "FrameLayout.LayoutParams(dp(48) / 2, dp(57) / 2, Gravity.TOP or Gravity.CENTER_HORIZONTAL)"
+            )
+        )
         assertTrue(main.contains("topMargin = dp(2)"))
+        // Déplacements du geste réduits de moitié avec la main.
+        assertTrue(main.contains("val restX = dp(3).toFloat() / 2f"))
+        assertTrue(main.contains("val restY = dp(5).toFloat() / 2f"))
+        assertTrue(main.contains("val centerShiftX = -dp(5).toFloat() / 2f"))
 
         // Purement visuelle : non clickable, non focusable.
-        assertTrue(main.contains("visibility = View.GONE"))
         assertTrue(main.contains("isClickable = false"))
         assertTrue(main.contains("isFocusable = false"))
+        assertTrue(main.contains("visibility = View.GONE"))
 
-        // Une seule apparition : l'appui déclenche l'arrêt définitif.
-        val toggle = segment(main, "fun toggleRecapAudio()", "fun pauseRecapAudio()")
-        assertTrue(toggle.contains("dismissRecapHand()"))
-        assertTrue(main.contains("if (recapHandDismissed || !::revTapHand.isInitialized) return"))
+        // Synchronisation sur les événements réels du lecteur, aucun délai
+        // simulé : lecture → invisible ; pause/prêt/terminé → elle tapote.
+        val ui = segment(main, "fun updateEcouteUi(", "fun updateRecapEqAnimation()")
+        assertTrue(ui.contains("if (state.isPlaying) hideRecapHand() else showRecapHand()"))
+
+        // Jamais définitivement désactivée : plus aucun dismiss au toucher ni
+        // de drapeau persistant.
+        assertFalse(main.contains("recapHandDismissed"))
+        assertFalse(main.contains("dismissRecapHand"))
+
+        // Visible uniquement dans la revue scène 1 (conteneur visible) ;
+        // idempotente si l'animation tourne déjà.
+        val show = segment(main, "fun showRecapHand()", "fun recapPressAmount(")
+        assertTrue(show.contains("revEcouteWrap.visibility != View.VISIBLE"))
+        assertTrue(show.contains("if (recapHandAnimator?.isRunning == true) return"))
+
+        // Changement de scène / sortie de revue : la main disparaît.
+        val open = segment(main, "fun openSceneReview(", "fun toggleReviewPlayPause()")
+        assertTrue(open.contains("hideRecapHand()"))
+        val stop = segment(main, "fun stopRecapAudio()", "fun updateEcouteUi(")
+        assertTrue(stop.contains("hideRecapHand()"))
 
         // Réduction des animations système : aucun guidage animé.
         assertTrue(main.contains("ANIMATOR_DURATION_SCALE"))

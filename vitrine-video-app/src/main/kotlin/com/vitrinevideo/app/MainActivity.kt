@@ -151,7 +151,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var revTapHand: ImageView
     private lateinit var revTapWave: View
     private var recapHandAnimator: ValueAnimator? = null
-    private var recapHandDismissed = false
     private var recapPlaying = false
     private var recapEnded = false
     private var recapAudioPlayer: GuideAudioPlayer? = null
@@ -548,7 +547,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun toggleRecapAudio() {
-        dismissRecapHand()
+        // La main n'est plus masquée ici : elle suit l'état réel du lecteur
+        // (invisible pendant la lecture, visible en pause — voir updateEcouteUi).
         // Jamais deux sons : si la narration va démarrer/reprendre, la vidéo
         // est mise en pause dès le toucher (retour visuel immédiat), puis la
         // lecture effective la confirme dans updateEcouteUi.
@@ -564,14 +564,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun stopRecapAudio() {
-        recapHandAnimator?.cancel()
-        recapHandAnimator = null
-        if (::revTapHand.isInitialized) revTapHand.visibility = View.GONE
-        if (::revTapWave.isInitialized) revTapWave.visibility = View.GONE
         recapAudioPlayer?.let { ioExec.execute { it.stopAndReset() } }
         recapPlaying = false
         recapEnded = false
         if (::revEcouteBtn.isInitialized) updateEcouteUi(GuideAudioState())
+        hideRecapHand()
     }
 
     private fun updateEcouteUi(state: GuideAudioState) {
@@ -589,6 +586,11 @@ class MainActivity : AppCompatActivity() {
         }
         revEcouteEq.visibility = if (state.isPlaying) View.VISIBLE else View.GONE
         updateRecapEqAnimation()
+        // Phase A — la main suit les événements réels du lecteur, sans délai
+        // simulé : en lecture elle disparaît ; en pause, en fin de lecture ou
+        // prête (non lue) elle tapote à nouveau. La fin de lecture ne la
+        // désactive jamais définitivement.
+        if (state.isPlaying) hideRecapHand() else showRecapHand()
     }
 
     private fun updateRecapEqAnimation() {
@@ -612,10 +614,13 @@ class MainActivity : AppCompatActivity() {
 
     // Main animée — chorégraphie du guidage tactile Sandbox (presse 1,6 s +
     // onde de contact), adaptée au bouton natif : superposition centrée sur
-    // ÉCOUTE-MOI, purement visuelle (jamais tactile), arrêt définitif au
-    // premier appui, désactivée si l'utilisateur a coupé les animations.
-    private fun startRecapHandAnimation() {
-        if (recapHandDismissed || !::revTapHand.isInitialized) return
+    // ÉCOUTE-MOI, purement visuelle (jamais tactile). Pilotée par l'état réel
+    // du lecteur audio (voir updateEcouteUi) : visible tant que l'audio n'est
+    // pas en lecture (prêt, pause, terminé), invisible pendant la lecture et
+    // hors revue scène 1. Désactivée si l'utilisateur a coupé les animations.
+    private fun showRecapHand() {
+        if (!::revTapHand.isInitialized || !::revEcouteWrap.isInitialized) return
+        if (revEcouteWrap.visibility != View.VISIBLE) return
         val animatorScale = android.provider.Settings.Global.getFloat(
             contentResolver,
             android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
@@ -628,10 +633,13 @@ class MainActivity : AppCompatActivity() {
         }
         revTapHand.visibility = View.VISIBLE
         revTapWave.visibility = View.VISIBLE
+        if (recapHandAnimator?.isRunning == true) return
         recapHandAnimator?.cancel()
-        val restX = dp(3).toFloat()
-        val restY = dp(5).toFloat()
-        val centerShiftX = -dp(5).toFloat()
+        // Déplacements réduits de moitié avec la main (Phase A) pour conserver
+        // le même geste relatif sur le bouton, inchangé.
+        val restX = dp(3).toFloat() / 2f
+        val restY = dp(5).toFloat() / 2f
+        val centerShiftX = -dp(5).toFloat() / 2f
         val animator = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = 1600L
             repeatCount = ValueAnimator.INFINITE
@@ -674,8 +682,7 @@ class MainActivity : AppCompatActivity() {
         else -> 1.65f to 0f
     }
 
-    private fun dismissRecapHand() {
-        recapHandDismissed = true
+    private fun hideRecapHand() {
         recapHandAnimator?.cancel()
         recapHandAnimator = null
         if (::revTapHand.isInitialized) revTapHand.visibility = View.GONE
@@ -1336,9 +1343,11 @@ class MainActivity : AppCompatActivity() {
             isFocusable = false
             visibility = View.GONE
         }
+        // Phase A — main réduite de 50 % exactement (même position, même
+        // orientation, bouton inchangé) : dp(48)/2 × dp(57)/2.
         revEcouteWrap.addView(
             revTapHand,
-            FrameLayout.LayoutParams(dp(48), dp(57), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+            FrameLayout.LayoutParams(dp(48) / 2, dp(57) / 2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
                 topMargin = dp(2)
             }
         )
@@ -2891,15 +2900,16 @@ class MainActivity : AppCompatActivity() {
         cameraRecorder.unbind()
         showOverlay(OverlayState.REVIEW)
         // UX V3 — ÉCOUTE-MOI uniquement en scène 1 (logique Sandbox hasGuide
-        // reprise) : voix d'origine pré-préparée hors du thread principal,
-        // main animée tant que le commerçant n'a pas appuyé (une seule fois).
+        // reprise) : voix d'origine pré-préparée hors du thread principal ;
+        // main synchronisée à l'état réel du lecteur (Phase A).
         if (sceneIndex == 0) {
             revEcouteWrap.visibility = View.VISIBLE
             updateEcouteUi(GuideAudioState())
             prepareRecapAudio()
-            startRecapHandAnimation()
+            showRecapHand()
         } else {
             revEcouteWrap.visibility = View.GONE
+            hideRecapHand()
         }
         revVoirGrandBtn.visibility = View.GONE
 
