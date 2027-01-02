@@ -50,14 +50,14 @@ class NativeVoirGrandContractTest {
 
         // Revue des scènes : bande au-dessus du lecteur + RETOUR dans le cadre.
         assertTrue(review.contains("revVoirGrandBtn = makeVoirGrandButton {"))
-        assertTrue(review.contains("enterNativeFullscreen(revPlayerFrame, revBody, revScroll, root, revRetourBtn"))
+        assertTrue(review.contains("enterNativeFullscreen(revPlayerFrame, revBody, revScroll, root, rootContainer, revRetourBtn"))
         assertTrue(review.contains("revRetourBtn, revVoirGrandBtn, revTextureView,"))
         assertTrue(review.contains("revRetourBtn = makeRetourButton { exitNativeFullscreen() }"))
         assertTrue(review.contains("playerFrame.addView(\n            revRetourBtn,"))
 
         // Finale montée : même dispositif, même constructeur partagé.
         assertTrue(finale.contains("finVoirGrandBtn = makeVoirGrandButton {"))
-        assertTrue(finale.contains("enterNativeFullscreen(finPlayerFrame, finBodyContainer, finScroll, root, finRetourBtn"))
+        assertTrue(finale.contains("enterNativeFullscreen(finPlayerFrame, finBodyContainer, finScroll, root, rootContainer, finRetourBtn"))
         assertTrue(finale.contains("finRetourBtn, finVoirGrandBtn, finTextureView,"))
         assertTrue(finale.contains("finRetourBtn = makeRetourButton { exitNativeFullscreen() }"))
 
@@ -95,24 +95,28 @@ class NativeVoirGrandContractTest {
         val enter = segment(main, "fun enterNativeFullscreen(", "fun exitNativeFullscreen()")
         val exit = segment(main, "fun exitNativeFullscreen()", "override fun dispatchKeyEvent")
 
-        // Le conteneur existant occupe TOUTE la surface de l'écran (largeur ET
-        // hauteur) — plus de plafond 9:16 laissant une zone noire sous la
-        // vidéo — en conservant la classe LayoutParams du parent réel, les
-        // barres système sont masquées via le relais déjà utilisé.
-        assertTrue(enter.contains("val frameParams = playerFrame.layoutParams as LinearLayout.LayoutParams"))
-        assertTrue(enter.contains("frameParams.width = ViewGroup.LayoutParams.MATCH_PARENT"))
-        assertTrue(enter.contains("frameParams.height = ViewGroup.LayoutParams.MATCH_PARENT"))
-        assertTrue(enter.contains("playerFrame.requestLayout()"))
+        // V2 (run #712) : le playerFrame quitte le ScrollView (où
+        // MATCH_PARENT ne garantit pas la hauteur d'écran) et est rattaché
+        // directement à rootContainer en pleine surface. Parent, index et
+        // LayoutParams d'origine sont sauvegardés avant le détachement.
+        assertTrue(enter.contains("fsOriginalParent = playerFrame.parent as? ViewGroup"))
+        assertTrue(enter.contains("fsSavedPlayerIndex = body.indexOfChild(playerFrame)"))
+        assertTrue(enter.contains("(playerFrame.parent as? ViewGroup)?.removeView(playerFrame)"))
+        assertTrue(enter.contains("rootContainer.addView("))
         assertFalse(enter.contains("fitH"))
-        assertFalse(enter.contains("coerceAtMost"))
-
-        // CENTER_CROP équivalent TextureView (pas de PlayerView ici) : le
-        // scale non uniforme rétablit les proportions 9:16 d'origine en
-        // couvrant l'écran, centre fixe, sans déformation.
-        assertTrue(enter.contains("videoSurface.scaleX = videoAspect / screenAspect"))
-        assertTrue(enter.contains("videoSurface.scaleY = screenAspect / videoAspect"))
-        assertTrue(enter.contains("val videoAspect = 9f / 16f"))
+        assertFalse(enter.contains("videoSurface.scaleX = videoAspect"))
+        assertFalse(enter.contains("videoSurface.scaleY = screenAspect"))
         assertTrue(enter.contains("applyVideoFullscreenBars(true)"))
+
+        // CENTER_CROP calculé sur la taille vidéo réelle (relayée par
+        // VitrineMediaPlayer) et les dimensions mesurées du conteneur :
+        // la TextureView couvre le cadre au ratio d'origine, centrée,
+        // sans aucun scale approximatif ni déformation.
+        val crop = segment(main, "fun applyFullscreenVideoCrop()", "override fun dispatchKeyEvent")
+        assertTrue(crop.contains("val videoAspect = vw.toFloat() * currentVideoPixelRatio / vh.toFloat()"))
+        assertTrue(crop.contains("videoAspect >= frameAspect"))
+        assertTrue(crop.contains("lp.gravity = Gravity.CENTER"))
+        assertFalse(crop.contains(".scaleX"))
         assertTrue(enter.contains("retourBtn.visibility = View.VISIBLE"))
 
         // Anomalie 1 du run #709 : VOIR GRAND est masqué explicitement à
@@ -141,15 +145,30 @@ class NativeVoirGrandContractTest {
         assertFalse(exit.contains("playFile("))
         assertFalse(exit.contains(".release()"))
 
-        // Sortie : restauration exacte des paramètres et des visibilités.
-        assertTrue(exit.contains("fsSavedPlayerLp?.let { fsPlayerFrame?.layoutParams = it }"))
-        assertTrue(exit.contains("FrameLayout.LayoutParams(fsSavedBodyW, fsSavedBodyH)"))
+        // Sortie V2 : le playerFrame est retiré de rootContainer et
+        // réinséré dans son parent d'origine, à son index d'origine, avec
+        // ses LayoutParams d'origine ; la TextureView retrouve ses
+        // paramètres et un transform identité.
+        assertTrue(exit.contains("(frame.parent as? ViewGroup)?.removeView(frame)"))
+        assertTrue(exit.contains("parent.addView(frame, index, LinearLayout.LayoutParams(savedLp))"))
+        assertTrue(exit.contains("fsSavedSurfaceLp?.let { saved -> it.layoutParams = FrameLayout.LayoutParams(saved) }"))
+        assertTrue(exit.contains("it.setTransform(null)"))
         assertTrue(exit.contains("applyVideoFullscreenBars(false)"))
         assertTrue(exit.contains("fsRootLayout?.setBackgroundColor(savedBgColor)"))
         assertTrue(exit.contains("fsVoirGrandBtn?.visibility = fsSavedVoirGrandVis"))
-        assertTrue(exit.contains("it.scaleX = fsSavedSurfaceScaleX"))
-        assertTrue(exit.contains("it.scaleY = fsSavedSurfaceScaleY"))
         assertTrue(exit.contains("if (!fsActive) return"))
+    }
+
+    @Test
+    fun realVideoSizeIsRelayedFromExoPlayer() {
+        // Le crop plein écran ne suppose plus un format fixe : la taille
+        // réelle vient de Player.Listener.onVideoSizeChanged, relayée par
+        // VitrineMediaPlayer vers les deux listeners d'overlays.
+        val player = text("kotlin/com/vitrinevideo/app/player/VitrineMediaPlayer.kt")
+        assertTrue(player.contains("override fun onVideoSizeChanged(videoSize: VideoSize)"))
+        assertTrue(player.contains("videoSize.pixelWidthHeightRatio"))
+        assertTrue(player.contains("fun onVideoSize(width: Int, height: Int, pixelWidthHeightRatio: Float)"))
+        assertTrue(mainActivityText().contains("override fun onVideoSize(width: Int, height: Int, pixelWidthHeightRatio: Float)"))
     }
 
     @Test

@@ -432,24 +432,26 @@ class MainActivity : AppCompatActivity() {
 
     private var fsActive = false
     private var fsPlayerFrame: FrameLayout? = null
-    private var fsBody: LinearLayout? = null
+    private var fsOriginalParent: ViewGroup? = null
+    private var fsSavedPlayerIndex: Int = -1
     private var fsScrollView: ScrollView? = null
     private var fsRootLayout: LinearLayout? = null
+    private var fsRootContainer: FrameLayout? = null
     private var fsRetourBtn: View? = null
     private var fsSavedPlayerLp: LinearLayout.LayoutParams? = null
-    private var fsSavedBodyW: Int = 0
-    private var fsSavedBodyH: Int = 0
-    private var fsSavedBodyLpGravity: Int = Gravity.NO_GRAVITY
-    private var fsSavedBodyGravity: Int = Gravity.NO_GRAVITY
-    private var fsSavedBodyPadding: IntArray? = null
+    private var fsSavedSurfaceLp: FrameLayout.LayoutParams? = null
+    private var fsSavedFrameBg: android.graphics.drawable.Drawable? = null
+    private var fsSavedFrameClip: Boolean = true
     private var fsSavedRootBg: android.graphics.drawable.Drawable? = null
     private var fsSavedRootBgColor: Int? = null
     private var fsVoirGrandBtn: View? = null
     private var fsSavedVoirGrandVis: Int = View.VISIBLE
     private var fsVideoSurface: TextureView? = null
-    private var fsSavedSurfaceScaleX: Float = 1f
-    private var fsSavedSurfaceScaleY: Float = 1f
     private var fsSavedScrollY: Int = 0
+    private var fsFrameLayoutListener: View.OnLayoutChangeListener? = null
+    private var currentVideoWidth: Int = 0
+    private var currentVideoHeight: Int = 0
+    private var currentVideoPixelRatio: Float = 1f
     private val fsHiddenViews = mutableListOf<Pair<View, Int>>()
 
     private fun enterNativeFullscreen(
@@ -457,6 +459,7 @@ class MainActivity : AppCompatActivity() {
         body: LinearLayout,
         scroll: ScrollView,
         rootLayout: LinearLayout,
+        rootContainer: FrameLayout,
         retourBtn: View,
         voirGrandBtn: View,
         videoSurface: TextureView,
@@ -465,12 +468,12 @@ class MainActivity : AppCompatActivity() {
         if (fsActive) return
         val origLp = playerFrame.layoutParams as? LinearLayout.LayoutParams ?: return
         fsSavedPlayerLp = LinearLayout.LayoutParams(origLp)
-        val bodyLp = body.layoutParams
-        fsSavedBodyW = bodyLp?.width ?: ViewGroup.LayoutParams.MATCH_PARENT
-        fsSavedBodyH = bodyLp?.height ?: ViewGroup.LayoutParams.WRAP_CONTENT
-        fsSavedBodyLpGravity = (bodyLp as? FrameLayout.LayoutParams)?.gravity ?: Gravity.NO_GRAVITY
-        fsSavedBodyGravity = body.gravity
-        fsSavedBodyPadding = intArrayOf(body.paddingLeft, body.paddingTop, body.paddingRight, body.paddingBottom)
+        fsOriginalParent = playerFrame.parent as? ViewGroup
+        fsSavedPlayerIndex = body.indexOfChild(playerFrame)
+        fsSavedSurfaceLp = (videoSurface.layoutParams as? FrameLayout.LayoutParams)
+            ?.let { FrameLayout.LayoutParams(it) }
+        fsSavedFrameBg = playerFrame.background
+        fsSavedFrameClip = playerFrame.clipToOutline
         // setBackgroundColor mute le ColorDrawable existant en place : on
         // sauvegarde un CLONE du fond (et sa couleur), jamais la référence.
         val bgAtEnter = rootLayout.background
@@ -480,14 +483,12 @@ class MainActivity : AppCompatActivity() {
         fsSavedVoirGrandVis = voirGrandBtn.visibility
         voirGrandBtn.visibility = View.GONE
         fsVideoSurface = videoSurface
-        fsSavedSurfaceScaleX = videoSurface.scaleX
-        fsSavedSurfaceScaleY = videoSurface.scaleY
         fsSavedScrollY = scroll.scrollY
         fsScrollView = scroll
         fsRootLayout = rootLayout
+        fsRootContainer = rootContainer
         fsRetourBtn = retourBtn
         fsPlayerFrame = playerFrame
-        fsBody = body
         fsHiddenViews.clear()
         for (v in extraHide) {
             fsHiddenViews.add(v to v.visibility)
@@ -500,57 +501,68 @@ class MainActivity : AppCompatActivity() {
                 child.visibility = View.GONE
             }
         }
-        body.layoutParams = FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT
-        )
-        body.gravity = Gravity.CENTER_VERTICAL
-        body.setPadding(0, 0, 0, 0)
-        val screenW = resources.displayMetrics.widthPixels
-        val screenH = resources.displayMetrics.heightPixels
-        // Le conteneur vidéo occupe TOUTE la surface de l'écran (largeur et
-        // hauteur) : plus de plafond 9:16 qui laissait une zone noire sous la
-        // vidéo sur les écrans plus hauts que 9:16. On conserve la classe de
-        // LayoutParams du parent réel (LinearLayout du body).
-        val frameParams = playerFrame.layoutParams as LinearLayout.LayoutParams
-        frameParams.width = ViewGroup.LayoutParams.MATCH_PARENT
-        frameParams.height = ViewGroup.LayoutParams.MATCH_PARENT
-        playerFrame.layoutParams = frameParams
-        playerFrame.requestLayout()
-        // CENTER_CROP équivalent pour TextureView (ce lecteur n'utilise pas
-        // PlayerView) : sans transform, le flux vidéo est étiré sur les bornes
-        // de la vue. Un scale non uniforme rétablit les proportions d'origine
-        // (sources 1080x1920) en couvrant tout l'écran ; le débordement est
-        // rogné par le FrameLayout parent, le centre reste fixe (pivot par
-        // défaut), l'image n'est jamais déformée ni étirée.
-        val videoAspect = 9f / 16f
-        val screenAspect = screenW.toFloat() / screenH.toFloat()
-        if (videoAspect >= screenAspect) {
-            videoSurface.scaleX = videoAspect / screenAspect
-            videoSurface.scaleY = 1f
-        } else {
-            videoSurface.scaleX = 1f
-            videoSurface.scaleY = screenAspect / videoAspect
-        }
-        videoSurface.requestLayout()
         rootLayout.setBackgroundColor(Color.BLACK)
         scroll.isEnabled = false
         scroll.scrollTo(0, 0)
+        // V2 : le playerFrame est détaché de son body (dans le ScrollView,
+        // où MATCH_PARENT ne garantit pas la hauteur d'écran) et rattaché
+        // directement à rootContainer, au premier plan, en pleine surface.
+        // Même TextureView, même session ExoPlayer : le détachement détruit
+        // l'ancienne SurfaceTexture et VitrineMediaPlayer rattache la
+        // nouvelle via onSurfaceTextureAvailable — aucun release/playFile.
+        videoSurface.setTransform(null)
+        videoSurface.scaleX = 1f
+        videoSurface.scaleY = 1f
+        (playerFrame.parent as? ViewGroup)?.removeView(playerFrame)
+        playerFrame.background = ColorDrawable(Color.BLACK)
+        playerFrame.clipToOutline = false
+        rootContainer.addView(
+            playerFrame,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
         retourBtn.visibility = View.VISIBLE
         fsActive = true
         videoFullscreen = true
         applyVideoFullscreenBars(true)
+        val listener = View.OnLayoutChangeListener { _, left, top, right, bottom, _, _, _, _ ->
+            if (right - left > 0 && bottom - top > 0) applyFullscreenVideoCrop()
+        }
+        fsFrameLayoutListener = listener
+        playerFrame.addOnLayoutChangeListener(listener)
+        playerFrame.post { applyFullscreenVideoCrop() }
     }
 
     private fun exitNativeFullscreen() {
         if (!fsActive) return
-        fsSavedPlayerLp?.let { fsPlayerFrame?.layoutParams = it }
-        fsBody?.let { b ->
-            b.layoutParams = FrameLayout.LayoutParams(fsSavedBodyW, fsSavedBodyH).apply {
-                gravity = fsSavedBodyLpGravity
+        val frame = fsPlayerFrame
+        val listener = fsFrameLayoutListener
+        if (frame != null && listener != null) {
+            frame.removeOnLayoutChangeListener(listener)
+        }
+        fsFrameLayoutListener = null
+        fsVideoSurface?.let {
+            it.setTransform(null)
+            it.scaleX = 1f
+            it.scaleY = 1f
+            fsSavedSurfaceLp?.let { saved -> it.layoutParams = FrameLayout.LayoutParams(saved) }
+        }
+        if (frame != null) {
+            frame.background = fsSavedFrameBg
+            frame.clipToOutline = fsSavedFrameClip
+            (frame.parent as? ViewGroup)?.removeView(frame)
+            val parent = fsOriginalParent
+            if (parent != null) {
+                val index = fsSavedPlayerIndex.coerceIn(0, parent.childCount)
+                val savedLp = fsSavedPlayerLp
+                if (savedLp != null) {
+                    parent.addView(frame, index, LinearLayout.LayoutParams(savedLp))
+                } else {
+                    parent.addView(frame, index)
+                }
             }
-            b.gravity = fsSavedBodyGravity
-            fsSavedBodyPadding?.let { p -> b.setPadding(p[0], p[1], p[2], p[3]) }
         }
         val savedBgColor = fsSavedRootBgColor
         if (savedBgColor != null) {
@@ -559,10 +571,6 @@ class MainActivity : AppCompatActivity() {
             fsRootLayout?.background = fsSavedRootBg
         }
         fsVoirGrandBtn?.visibility = fsSavedVoirGrandVis
-        fsVideoSurface?.let {
-            it.scaleX = fsSavedSurfaceScaleX
-            it.scaleY = fsSavedSurfaceScaleY
-        }
         for ((v, vis) in fsHiddenViews) v.visibility = vis
         fsHiddenViews.clear()
         fsRetourBtn?.visibility = View.GONE
@@ -571,12 +579,54 @@ class MainActivity : AppCompatActivity() {
         videoFullscreen = false
         applyVideoFullscreenBars(false)
         fsPlayerFrame = null
-        fsBody = null
+        fsOriginalParent = null
+        fsSavedPlayerIndex = -1
         fsScrollView = null
         fsRootLayout = null
+        fsRootContainer = null
         fsRetourBtn = null
         fsVoirGrandBtn = null
         fsVideoSurface = null
+        fsSavedSurfaceLp = null
+        fsSavedFrameBg = null
+    }
+
+    /**
+     * CENTER_CROP du plein écran, calculé sur la taille vidéo réelle
+     * (Player.Listener.onVideoSizeChanged relayée par VitrineMediaPlayer)
+     * et les dimensions réellement mesurées du conteneur. La TextureView
+     * est dimensionnée pour couvrir le cadre avec le ratio d'origine
+     * (équivalent RESIZE_MODE_ZOOM de PlayerView) : aucun scale de la vue,
+     * l'image n'est jamais déformée et le débordement est rogné par le
+     * playerFrame parent, centre conservé.
+     */
+    private fun applyFullscreenVideoCrop() {
+        val surface = fsVideoSurface ?: return
+        val frame = fsPlayerFrame ?: return
+        val frameW = frame.width
+        val frameH = frame.height
+        val lp = surface.layoutParams as? FrameLayout.LayoutParams ?: return
+        var targetW = ViewGroup.LayoutParams.MATCH_PARENT
+        var targetH = ViewGroup.LayoutParams.MATCH_PARENT
+        val vw = currentVideoWidth
+        val vh = currentVideoHeight
+        if (vw > 0 && vh > 0 && frameW > 0 && frameH > 0) {
+            val videoAspect = vw.toFloat() * currentVideoPixelRatio / vh.toFloat()
+            val frameAspect = frameW.toFloat() / frameH.toFloat()
+            if (videoAspect >= frameAspect) {
+                targetW = (frameH.toFloat() * videoAspect).toInt().coerceAtLeast(frameW)
+                targetH = frameH
+            } else {
+                targetW = frameW
+                targetH = (frameW.toFloat() / videoAspect).toInt().coerceAtLeast(frameH)
+            }
+        }
+        if (lp.width != targetW || lp.height != targetH || lp.gravity != Gravity.CENTER) {
+            lp.width = targetW
+            lp.height = targetH
+            lp.gravity = Gravity.CENTER
+            surface.layoutParams = lp
+        }
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -982,7 +1032,7 @@ class MainActivity : AppCompatActivity() {
             topMargin = dp(12)
         }
         revVoirGrandBtn = makeVoirGrandButton {
-            enterNativeFullscreen(revPlayerFrame, revBody, revScroll, root, revRetourBtn, revVoirGrandBtn, revTextureView, listOf(revHeaderContainer, revFooterContainer))
+            enterNativeFullscreen(revPlayerFrame, revBody, revScroll, root, rootContainer, revRetourBtn, revVoirGrandBtn, revTextureView, listOf(revHeaderContainer, revFooterContainer))
         }.apply { visibility = View.GONE }
         body.addView(
             revVoirGrandBtn,
@@ -1227,7 +1277,7 @@ class MainActivity : AppCompatActivity() {
 
         val (finW, finH) = responsivePlayerDimensions(heightFraction = 0.42f, minDp = 240, maxDp = 400)
         finVoirGrandBtn = makeVoirGrandButton {
-            enterNativeFullscreen(finPlayerFrame, finBodyContainer, finScroll, root, finRetourBtn, finVoirGrandBtn, finTextureView, listOf(finFooterContainer))
+            enterNativeFullscreen(finPlayerFrame, finBodyContainer, finScroll, root, rootContainer, finRetourBtn, finVoirGrandBtn, finTextureView, listOf(finFooterContainer))
         }.apply { visibility = View.GONE }
         finBodyContainer.addView(
             finVoirGrandBtn,
@@ -2574,6 +2624,13 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
 
+                override fun onVideoSize(width: Int, height: Int, pixelWidthHeightRatio: Float) {
+                    currentVideoWidth = width
+                    currentVideoHeight = height
+                    currentVideoPixelRatio = pixelWidthHeightRatio
+                    if (fsActive) applyFullscreenVideoCrop()
+                }
+
                 override fun onPlaybackError(message: String) {
                     revVoirGrandBtn.visibility = View.GONE
                     if (fsActive && fsVoirGrandBtn === revVoirGrandBtn) fsSavedVoirGrandVis = View.GONE
@@ -3196,6 +3253,13 @@ class MainActivity : AppCompatActivity() {
                         finSeekBar.progress = ((positionMs * 1000L) / durationMs).toInt().coerceIn(0, 1000)
                     }
                     finPlayPauseBtn.text = if (isPlaying) "⏸" else "▶"
+                }
+
+                override fun onVideoSize(width: Int, height: Int, pixelWidthHeightRatio: Float) {
+                    currentVideoWidth = width
+                    currentVideoHeight = height
+                    currentVideoPixelRatio = pixelWidthHeightRatio
+                    if (fsActive) applyFullscreenVideoCrop()
                 }
 
                 override fun onPlaybackError(message: String) {

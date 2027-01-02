@@ -8,6 +8,7 @@ import android.os.Looper
 import android.view.TextureView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.VideoSize
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import java.io.File
@@ -21,6 +22,9 @@ class VitrineMediaPlayer(private val context: Context) {
     interface Listener {
         fun onProgress(positionMs: Long, durationMs: Long, isPlaying: Boolean)
         fun onPlaybackError(message: String)
+
+        /** Real video format reported by ExoPlayer (pixelWidthHeightRatio ~1 for square pixels). */
+        fun onVideoSize(width: Int, height: Int, pixelWidthHeightRatio: Float) {}
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -66,6 +70,14 @@ class VitrineMediaPlayer(private val context: Context) {
                         currentPosition.coerceAtLeast(0L),
                         duration.takeIf { it > 0L } ?: 0L,
                         isPlaying
+                    )
+                }
+
+                override fun onVideoSizeChanged(videoSize: VideoSize) {
+                    currentListener?.onVideoSize(
+                        videoSize.width,
+                        videoSize.height,
+                        videoSize.pixelWidthHeightRatio
                     )
                 }
 
