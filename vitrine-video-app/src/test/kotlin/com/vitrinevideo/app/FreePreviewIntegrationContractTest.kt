@@ -126,8 +126,8 @@ class FreePreviewIntegrationContractTest {
         val show = segment(main, "private fun showFreePreview(", "private fun showFinalPlayer(")
         assertTrue(show.contains("pendingTransitionGuard.armScreen(\"s-free-preview\")"))
         assertTrue(show.contains("armPendingTransition("))
-        assertTrue(show.contains("apercu-gratuit/index.html?lang=$lang"))
-        assertTrue(show.contains("location.replace('$url')"))
+        assertTrue(show.contains("apercu-gratuit/index.html?lang=\$lang"))
+        assertTrue(show.contains("location.replace('\$url')"))
         assertTrue(show.contains("pendingFreePreviewResult = success"))
         assertTrue(show.contains("freePreviewFinalShown = false"))
         // Aucune consommation commerciale sur ce parcours gratuit.
