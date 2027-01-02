@@ -121,7 +121,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var revHeaderTitle: TextView
     private lateinit var revHeaderBadge: TextView
     private lateinit var revMainTitle: TextView
-    private lateinit var revSummaryText: TextView
     private lateinit var revTextureView: TextureView
     private lateinit var revCenterPlayBtn: Button
     private lateinit var revSeekBar: SeekBar
@@ -307,6 +306,15 @@ class MainActivity : AppCompatActivity() {
     @Volatile private var pendingFreePreviewResult: RenderOutcome.Success? = null
     @Volatile private var pendingFreePreviewMp4: File? = null
     @Volatile private var freePreviewFinalShown = false
+    // Confirmation différée de l'écran APERÇU GRATUIT : le pont confirme
+    // l'écran dès son init JS, avant le premier rendu de la page. Le
+    // démasquage attend donc AUSSI la fin de chargement (onPageReady) —
+    // sinon l'ancienne page WebView (« Parle fort », page sous-jacente
+    // pendant tout le tournage natif) transparaît ~0,3 s (mission
+    // corrective V2). Timeout borné de secours si un signal n'arrive jamais.
+    @Volatile private var freePreviewConfirmed = false
+    @Volatile private var freePreviewPageReady = false
+    private var freePreviewUncoverFallback: Runnable? = null
     private val guideTransitionTimeoutMs: Long = 4_000L
     private lateinit var navTransitionCover: FrameLayout
 
@@ -1225,15 +1233,6 @@ class MainActivity : AppCompatActivity() {
         }
         body.addView(revMainTitle)
 
-        revSummaryText = TextView(this).apply {
-            textSize = 14f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#172153"))
-            background = pillDrawable("#FFF0DC", radiusDp = 16)
-            setPadding(dp(14), dp(10), dp(14), dp(10))
-        }
-        body.addView(revSummaryText)
-
         // Responsive 9:16 Video Preview Card
         val playerFrame = FrameLayout(this).apply {
             background = pillDrawable("#030303", radiusDp = 22)
@@ -1704,6 +1703,12 @@ class MainActivity : AppCompatActivity() {
         webView.isVerticalScrollBarEnabled = false
         webView.addJavascriptInterface(VitrineJsBridge(), "VitrineAndroid")
         webView.webViewClient = AssetWebViewClient(this, {
+            // APERÇU GRATUIT : fin de chargement de la page attendue — lève
+            // la dernière condition du démasquage différé (voir onScreenChanged).
+            if (pendingFreePreviewResult != null && !freePreviewFinalShown) {
+                freePreviewPageReady = true
+                maybeUncoverFreePreview()
+            }
             pushSystemInsetsToWeb()
             pushSavedResponsesToWeb()
             pushCreationIdToWeb()
@@ -2925,12 +2930,11 @@ class MainActivity : AppCompatActivity() {
         revHeaderTitle.text = if (fr()) "Scène ${sceneIndex + 1} / 4" else "Scene ${sceneIndex + 1} / 4"
         revHeaderBadge.text = if (fr()) "Vérification" else "Review"
         revMainTitle.text = if (fr()) "Regarde ta vidéo" else "Watch your video"
-        val durSec = (take.durationUs / 1_000_000.0)
-        revSummaryText.text = if (fr()) {
-            "Scène ${sceneIndex + 1} : ${spec.title} · Ta prise : ${"%.1f".format(durSec)} s · 9:16"
-        } else {
-            "Scene ${sceneIndex + 1}: ${spec.title} · Your take: ${"%.1f".format(durSec)} s · 9:16"
-        }
+        // Ligne d'information technique de test (scene, durée de prise,
+        // format) supprimée de l'interface (décision fondateur, 
+        // mission corrective V2) : l'en-tête propre (Scène X/4 + badge de
+        // statut + « Regarde ta vidéo ») suffit. Les données de la prise
+        // (durée, spec) restent utilisées par le moteur ailleurs.
         revSoundBtn.text = if (fr()) "🔊 Revoir avec le son" else "🔊 Watch with sound"
         revPauseBtn.text = if (fr()) "⏸ Pause" else "⏸ Pause"
         revValidationNote.text = if (fr()) {
@@ -3653,6 +3657,10 @@ class MainActivity : AppCompatActivity() {
         pendingFreePreviewResult = success
         pendingFreePreviewMp4 = mp4File
         freePreviewFinalShown = false
+        freePreviewConfirmed = false
+        freePreviewPageReady = false
+        freePreviewUncoverFallback?.let { mainHandler.removeCallbacks(it) }
+        freePreviewUncoverFallback = null
         val lang = if (fr()) "fr" else "en"
         val url = "https://${AssetWebViewClient.HOST}/mockup/v17/apercu-gratuit/index.html?lang=$lang"
         val token = pendingTransitionGuard.armScreen("s-free-preview")
@@ -3660,9 +3668,22 @@ class MainActivity : AppCompatActivity() {
             token,
             releaseAction = { },
             jsAction = {
+                freePreviewPageReady = false
                 webView.evaluateJavascript("location.replace('$url');", null)
             }
         )
+    }
+
+    // Démasquage atomique de l'écran APERÇU GRATUIT uniquement lorsque la
+    // confirmation d'écran ET la fin de chargement de la page sont réunies
+    // (les deux signaux peuvent arriver dans n'importe quel ordre) : ni
+    // l'ancienne page ni un écran noir ne sont jamais présentés.
+    private fun maybeUncoverFreePreview() {
+        if (pendingFreePreviewResult == null || freePreviewFinalShown) return
+        if (!freePreviewConfirmed || !freePreviewPageReady) return
+        freePreviewUncoverFallback?.let { mainHandler.removeCallbacks(it) }
+        freePreviewUncoverFallback = null
+        hidePendingTransitionCover()
     }
 
     private fun showFinalPlayer(success: RenderOutcome.Success, mp4File: File, publishedLocation: String) {
@@ -3901,6 +3922,8 @@ class MainActivity : AppCompatActivity() {
             pendingFreePreviewResult = null
             pendingFreePreviewMp4 = null
             freePreviewFinalShown = true
+            freePreviewUncoverFallback?.let { mainHandler.removeCallbacks(it) }
+            freePreviewUncoverFallback = null
             mainHandler.post { showFinalPlayer(pending, mp4, "") }
             return true
         }
@@ -3958,7 +3981,25 @@ class MainActivity : AppCompatActivity() {
                     guideAudioPlayer.stopAndReset()
                 }
                 if (pendingTransitionGuard.confirmScreen(screenId)) {
-                    hidePendingTransitionCover()
+                    if (screenId == "s-free-preview" && pendingFreePreviewResult != null && !freePreviewFinalShown) {
+                        // Confirmé à l'init JS du pont, avant le premier
+                        // rendu de la page : ne pas démasquer encore (l'ancienne
+                        // page « Parle fort » serait visible ~0,3 s). Le
+                        // démasquage attend la fin de chargement (onPageReady) ;
+                        // un timeout borné libère si ce signal n'arrive jamais.
+                        freePreviewConfirmed = true
+                        val fallback = Runnable {
+                            if (pendingFreePreviewResult != null && !freePreviewFinalShown) {
+                                android.util.Log.w("VitrineHost", "FREE_PREVIEW_UNCOVER_FALLBACK timeout=page-ready absent")
+                                hidePendingTransitionCover()
+                            }
+                        }
+                        freePreviewUncoverFallback = fallback
+                        mainHandler.postDelayed(fallback, guideTransitionTimeoutMs)
+                        maybeUncoverFreePreview()
+                    } else {
+                        hidePendingTransitionCover()
+                    }
                 }
                 updateSystemBarsAppearance()
             }

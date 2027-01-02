@@ -130,6 +130,8 @@ class FreePreviewIntegrationContractTest {
         assertTrue(show.contains("location.replace('\$url')"))
         assertTrue(show.contains("pendingFreePreviewResult = success"))
         assertTrue(show.contains("freePreviewFinalShown = false"))
+        assertTrue(show.contains("freePreviewConfirmed = false"))
+        assertTrue(show.contains("freePreviewPageReady = false"))
         // Aucune consommation commerciale sur ce parcours gratuit.
         assertFalse(show.contains("credit"))
         assertFalse(show.contains("Credit"))
@@ -144,6 +146,58 @@ class FreePreviewIntegrationContractTest {
         assertTrue(bridgeMethod.contains("pendingFreePreviewResult = null"))
         assertTrue(bridgeMethod.contains("mainHandler.post { showFinalPlayer(pending, mp4, \"\") }"))
         assertTrue(bridgeMethod.contains("return true"))
+    }
+
+    @Test
+    fun freePreviewUncoverWaitsForConfirmedScreenAndLoadedPage() {
+        // Mission corrective V2 — flash « Parle fort » : le pont confirme
+        // l'écran dès son init JS, avant le premier rendu. Le démasquage
+        // attend la confirmation ET la fin de chargement (onPageReady) ;
+        // timeout borné de secours. L'ancienne page WebView (« Parle fort »,
+        // page sous-jacente pendant tout le tournage natif) ne doit jamais
+        // redevenir visible entre le montage et l'écran gratuit, ni au
+        // passage à la finale.
+        val main = read("kotlin/com/vitrinevideo/app/MainActivity.kt")
+
+        val maybe = segment(main, "private fun maybeUncoverFreePreview()", "private fun showFinalPlayer(")
+        assertTrue(maybe.contains("if (!freePreviewConfirmed || !freePreviewPageReady) return"))
+        assertTrue(maybe.contains("hidePendingTransitionCover()"))
+
+        val onScreen = segment(main, "fun onScreenChanged(screenId: String)", "updateSystemBarsAppearance()")
+        assertTrue(onScreen.contains("screenId == \"s-free-preview\""))
+        assertTrue(onScreen.contains("freePreviewConfirmed = true"))
+        assertTrue(onScreen.contains("mainHandler.postDelayed(fallback, guideTransitionTimeoutMs)"))
+        assertTrue(onScreen.contains("maybeUncoverFreePreview()"))
+        // Les autres écrans gardent le démasquage immédiat à confirmation.
+        assertTrue(onScreen.contains("hidePendingTransitionCover()"))
+
+        val onReady = segment(main, "webView.webViewClient = AssetWebViewClient(this, {", "pushSavedResponsesToWeb()")
+        assertTrue(onReady.contains("freePreviewPageReady = true"))
+        assertTrue(onReady.contains("maybeUncoverFreePreview()"))
+
+        // Le résultat reste consommé une seule fois côté bouton.
+        val bridgeMethod = segment(main, "fun showNativeFinalPlayer(): Boolean", "@JavascriptInterface\n        fun onWebReady()")
+        assertTrue(bridgeMethod.contains("freePreviewUncoverFallback?.let { mainHandler.removeCallbacks(it) }"))
+        assertTrue(bridgeMethod.contains("mainHandler.post { showFinalPlayer(pending, mp4, \"\") }"))
+    }
+
+    @Test
+    fun sceneReviewHasNoTechnicalSummaryLine() {
+        // Mission corrective V2 — suppression de la ligne technique de test
+        // (« Scène X : … · durée · format ») sur les quatre scènes : la vue
+        // et son texte ont disparu ; l'en-tête propre demeure.
+        val main = read("kotlin/com/vitrinevideo/app/MainActivity.kt")
+        assertFalse(main.contains("revSummaryText"))
+        assertFalse(main.contains("Ta prise"))
+        assertFalse(main.contains("Your take: "))
+        val review = segment(main, "fun buildReviewOverlay()", "fun buildFinalOverlay()")
+        assertFalse(review.contains("revSummaryText"))
+        assertTrue(review.contains("revHeaderTitle = TextView("))
+        assertTrue(review.contains("revMainTitle = TextView("))
+        val open = segment(main, "fun openSceneReview(", "fun toggleReviewPlayPause()")
+        assertTrue(open.contains("revHeaderTitle.text = if (fr())"))
+        assertTrue(open.contains("Regarde ta vidéo"))
+        assertFalse(open.contains("format(durSec)"))
     }
 
     @Test
