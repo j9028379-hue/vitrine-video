@@ -78,7 +78,7 @@ class NativeVoirGrandContractTest {
         assertTrue(review.contains("if (durationMs > 0L && !fsActive) revVoirGrandBtn.visibility = View.VISIBLE"))
         assertTrue(finale.contains("if (durationMs > 0L && !fsActive) finVoirGrandBtn.visibility = View.VISIBLE"))
         // …et masqué si la lecture échoue.
-        assertTrue(review.contains("revVoirGrandBtn.visibility = View.GONE\n                    revValidationNote.text = message"))
+        assertTrue(review.contains("revVoirGrandBtn.visibility = View.GONE\n                    if (fsActive && fsVoirGrandBtn === revVoirGrandBtn) fsSavedVoirGrandVis = View.GONE\n                    revValidationNote.text = message"))
         assertTrue(finale.contains("finVoirGrandBtn.visibility = View.GONE"))
     }
 
