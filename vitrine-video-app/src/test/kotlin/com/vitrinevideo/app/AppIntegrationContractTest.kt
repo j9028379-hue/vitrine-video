@@ -1325,7 +1325,10 @@ class AppIntegrationContractTest {
         // REFAIRE, VALIDER ET CONTINUER, son, barre. Le bouton RETOUR natif est
         // supprimé (V18.8) ; les boutons QUITTER et VOIR EN GRAND (V17.3) sont supprimés.
         val main = mainActivitySource()
-        assertFalse("Le bouton QUITTER est supprimé (revQuitBtn absent)",
+        // UX V2 (décision fondateur validée en Phase 1) — le bouton QUITTER
+        // revient dans l'en-tête de revue, avec confirmation avant abandon
+        // (voir QuitPreviewUxContractTest). Il remplace l'absence V18.
+        assertTrue("Le bouton QUITTER est présent dans l'en-tête de revue (UX V2)",
             main.contains("revQuitBtn"))
         assertFalse("La fonction onQuitReview est supprimée",
             main.contains("onQuitReview()"))
